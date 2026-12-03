@@ -276,7 +276,7 @@ export class GameRoom extends DurableObject {
     }
   }
   async webSocketMessage(ws, m) {
-    if (typeof m !== "string" || m.length > 64000) return;
+    if (typeof m !== "string" || m.length > 256000) return;
     let d;
     try { d = JSON.parse(m); } catch { return; }
     const id = (ws.deserializeAttachment() || {}).id;
@@ -413,7 +413,8 @@ function match(answers, text) {
   for (const a of answers) for (const x of [a.name, ...(a.aliases || [])].map(nkey)) { const tol = x.length >= 9 ? 2 : x.length >= 5 ? 1 : 0; if (tol && dg(x) === dg(k) && lev(k, x) <= tol) return a; }
   return null;
 }
-const parseEntry = (s, tier) => { const [name, ...aliases] = String(s).split("|").map((x) => x.trim()).filter(Boolean); return { name: name.slice(0, 60), aliases: aliases.slice(0, 12), tier }; };
+const R_OF_TIER = { 1: 0.05, 2: 0.45, 3: 0.8 };
+const parseEntry = (s, tier) => { const [name, ...aliases] = String(s).split("|").map((x) => x.trim()).filter(Boolean); return { name: name.slice(0, 60), aliases: aliases.slice(0, 12), tier, r: R_OF_TIER[tier] }; };
 function manualAnswers(c) {
   const out = [];
   for (const t of [1, 2, 3]) for (const s of (c.answers && c.answers[String(t)]) || []) out.push(parseEntry(s, t));
@@ -424,9 +425,9 @@ function applyOverrides(list, c) {
   if (Array.isArray(c.remove) && c.remove.length) { const rm = new Set(c.remove.map(nkey)); A = A.filter((a) => !rm.has(nkey(a.name))); }
   for (const [s, t] of Array.isArray(c.add) ? c.add : []) {
     const e = parseEntry(s, [1, 2, 3].includes(+t) ? +t : 2), ex = A.find((a) => nkey(a.name) === nkey(e.name));
-    if (ex) { ex.tier = e.tier; ex.aliases = [...new Set([...(ex.aliases || []), ...e.aliases])]; } else A.push(e);
+    if (ex) { ex.tier = e.tier; ex.r = e.r; ex.aliases = [...new Set([...(ex.aliases || []), ...e.aliases])]; } else A.push(e);
   }
-  if (c.tiers && typeof c.tiers === "object") for (const [n, t] of Object.entries(c.tiers)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex && [1, 2, 3].includes(+t)) ex.tier = +t; }
+  if (c.tiers && typeof c.tiers === "object") for (const [n, t] of Object.entries(c.tiers)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex && [1, 2, 3].includes(+t)) { ex.tier = +t; ex.r = R_OF_TIER[+t]; } }
   if (c.aliases && typeof c.aliases === "object") for (const [n, al] of Object.entries(c.aliases)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex) ex.aliases = [...new Set([...(ex.aliases || []), ...[].concat(al).map(String)])]; }
   return A;
 }
@@ -500,7 +501,8 @@ async function finishBuild(env, rows, text, playtestOn, report) {
     return s.reduce((x, y) => x + y) / s.length;
   };
   const ranked = A.map((a) => [a, score(a)]).sort((x, y) => y[1] - x[1]), n = ranked.length;
-  ranked.forEach(([a], i) => { a.tier = i < Math.max(1, Math.round(n * 0.15)) ? 1 : i < Math.round(n * 0.5) ? 2 : 3; });
+  // r = popularity percentile (0 = best known); the game maps it to Common/Uncommon/Rare/Epic/Legendary.
+  ranked.forEach(([a], i) => { a.tier = i < Math.max(1, Math.round(n * 0.15)) ? 1 : i < Math.round(n * 0.5) ? 2 : 3; a.r = n > 1 ? +(i / (n - 1)).toFixed(3) : 0; });
   report.ranked = n;
   return A;
 }

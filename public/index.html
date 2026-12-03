@@ -50,7 +50,7 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label inpu
 .stk .who{font-size:13px;color:var(--mute);font-weight:600}.stk .ans{font-weight:800;font-size:19px;overflow-wrap:anywhere}
 .stk .pts{grid-row:span 3;font:400 34px Anton,sans-serif;color:var(--red);white-space:nowrap}
 .stk.me{background:var(--soft)}
-.achs{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1;margin-top:6px}.ach{border:2px solid var(--line);border-radius:8px;padding:3px 8px;font-size:14px;font-weight:600;background:var(--card)}.ach b{font-family:Anton,sans-serif;font-weight:400;margin-left:4px}.ach small{font-weight:400;opacity:.8;margin-left:4px}.ach.t1{background:#9be7a6;color:#141414}.ach.t2{background:#ffc94d;color:#141414}.ach.t3{background:var(--red);color:#fff}.ach.x{text-decoration:line-through;opacity:.6}
+.achs{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1;margin-top:6px}.ach{border:2px solid var(--line);border-radius:8px;padding:3px 8px;font-size:14px;font-weight:600;background:var(--card)}.ach b{font-family:Anton,sans-serif;font-weight:400;margin-left:4px}.ach small{font-weight:400;opacity:.8;margin-left:4px}.ach small.tn{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.02em}.ach.x{text-decoration:line-through;opacity:.6}
 .mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.mine button{min-height:36px;padding:4px 10px;font-size:15px;background:var(--soft);color:var(--ink);box-shadow:2px 2px 0 var(--line)}.stk .tag{font-size:13px}
 @keyframes pop{from{opacity:0;scale:.6}}
 @media(prefers-reduced-motion:reduce){.stk{animation:none}}
@@ -67,6 +67,7 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label inpu
 table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:2px dashed var(--line);vertical-align:middle}
 th{font-size:13px;color:var(--mute)}td.n{text-align:right;white-space:nowrap}
 .tier{min-height:32px;padding:2px 10px;font-size:13px;box-shadow:none;border-width:2px}
+.r0{background:#e4e1d6;color:#141414}.r1{background:#9be7a6;color:#141414}.r2{background:#8fb8ff;color:#141414}.r3{background:#d3a6ff;color:#141414}.r4{background:#ffd23f;color:#141414;box-shadow:0 0 0 2px #141414 inset}
 .t1{background:#9be7a6;color:#141414}.t2{background:#ffc94d;color:#141414}.t3{background:var(--red);color:#fff}
 .x{background:transparent;color:var(--ink);box-shadow:none;min-width:44px;padding:4px}
 .q{border:2px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--soft)}
@@ -135,7 +136,14 @@ const norm=s=>String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase
 const key=s=>norm(s).replace(/ /g,'');
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'');
 const TIER={1:35,2:65,3:100},TNAME={1:'common',2:'mid',3:'deep cut'};
-const ANS_T=60,VOTE_T=20,MAX_ANS=25;
+// Rarity tiers. Popularity percentile p (0 = most known) comes from the build (Wikipedia views + bot playtest),
+// and once a prompt has been played enough, from real pick rates.
+const RT=[{n:'Common',p:10,c:'r0'},{n:'Uncommon',p:25,c:'r1'},{n:'Rare',p:50,c:'r2'},{n:'Epic',p:100,c:'r3'},{n:'Legendary',p:200,c:'r4'}];
+const R_OF_TIER={1:.05,2:.45,3:.8};
+function rarity(a,st){let p=typeof a.r==='number'?a.r:(R_OF_TIER[a.tier]??.45);const total=st?.total||0;
+ if(total>=30){const sh=(st.counts?.[key(a.name)]||0)/total,ps=sh>=.08?.05:sh>=.03?.2:sh>=.01?.45:sh>0?.72:.95,w=Math.min(1,total/150);p=w*ps+(1-w)*p}
+ return p<.10?0:p<.30?1:p<.60?2:p<.85?3:4}
+const ANS_T=60,VOTE_T=20,MAX_ANS=500;
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -145,8 +153,7 @@ function match(P,text){const k=key(text);if(!k)return null;const A=P.answers||[]
  const dg=z=>z.replace(/\D/g,'');
  for(const a of A)for(const x of [a.name,...(a.aliases||[])].map(key)){const tol=x.length>=9?2:x.length>=5?1:0;if(tol&&dg(x)===dg(k)&&lev(k,x)<=tol)return a}
  return null}
-function basePts(a,st){const counts=st?.counts||{},total=st?.total||0,c=counts[key(a.name)]||0,tp=TIER[a.tier]||65;if(!total)return tp;
- const sp=Math.max(10,Math.round(100*(1-Math.sqrt(c/total))));const w=Math.min(1,total/40);return Math.round(w*sp+(1-w)*tp)}
+function basePts(a,st){return RT[rarity(a,st)].p}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
 /* ---------- Wikidata ---------- */
@@ -266,20 +273,24 @@ async function closeAnswers(){if(host.g.ph!=='answer')return;clearInterval(host.
   await pool(keys,6,async k=>{if(!(k in cache))cache[k]=await withTimeout(WD.verify(P.source,pend.find(x=>key(x.t)===k).t),6000).catch(()=>null)});
   if(!host)return;
   pend.forEach(x=>{const v=cache[key(x.t)];if(!v)return;const ex=match(P,v.name);x.m=ex||{name:v.name,aliases:[],tier:3,qid:v.qid,wd:1};if(!ex&&!host.newWd.some(y=>y.qid===v.qid))host.newWd.push(v)})}
- const unk=[...new Set(host.subs.flatMap(s=>s.items.filter(x=>!x.m).map(x=>norm(x.t))))].filter(Boolean).slice(0,12);
+ const unk=[...new Set(host.subs.flatMap(s=>s.items.filter(x=>!x.m).map(x=>norm(x.t))))].filter(Boolean).slice(0,20);
  if(unk.length&&host.subs.length>1){g.ph='vote';g.un=unk;pushG();startTimer(VOTE_T,closeVotes)}else closeVotes()}
 function closeVotes(){if(!host||!['answer','vote','check'].includes(host.g.ph))return;clearInterval(host.timer);const g=host.g,P=host.prompt,tally={};
  if(g.ph==='vote')for(const p of players()){const v=p.presence.v;if(!v||v.r!==g.r)continue;
   for(const i of v.y||[])if(g.un[i]!=null)(tally[g.un[i]]??=[0,0])[0]++;
   for(const i of v.n||[])if(g.un[i]!=null)(tally[g.un[i]]??=[0,0])[1]++}
  const canon=x=>x.m?key(x.m.name):'u'+key(x.t),cnt={};host.subs.forEach(s=>new Set(s.items.map(canon)).forEach(c=>cnt[c]=(cnt[c]||0)+1));
- const approved=new Map(),bump=[],many=host.subs.length>=3;
- // item: [typed text, matched name or '', points, code] code: c/m/d tier, w wikidata, l lobby, x not in list; +j<k> jinx, +u only you
- g.res=host.subs.map(s=>{let total=0;const it=s.items.map(x=>{let pts=0,code='x';
-   if(x.m){pts=basePts(x.m,host.stats);code=x.m.wd?'w':({1:'c',2:'m',3:'d'}[x.m.tier]||'m');bump.push(key(x.m.name))}
-   else{const tv=tally[norm(x.t)]||[0,0];if(tv[0]>tv[1]){pts=80;code='l';approved.set(norm(x.t),[x.t,tv])}}
-   const k=cnt[canon(x)]||0;if(pts&&k>1){pts=Math.round(pts/k);code+='j'+k}else if(pts&&many&&k===1){pts+=15;code+='u'}
-   total+=pts;return[x.t,x.m&&key(x.m.name)!==key(x.t)?x.m.name:'',pts,code]}).sort((a,b)=>b[2]-a[2]);
+ const approved=new Map(),bump=[];
+ // Each answer: rarity tier points, devalued by how many OTHER players said it this round
+ // (worth nothing if everyone did). item = [typed, matched name or '', points, code]
+ // code = tier digit 0-4 (or x = doesn't count) + w (verified on Wikidata) / l (lobby voted in) + s<k> (said by k players)
+ const N=host.subs.length;
+ g.res=host.subs.map(s=>{let total=0;const it=s.items.map(x=>{let tier=-1,extra='';
+   if(x.m){tier=x.m.wd?4:rarity(x.m,host.stats);if(x.m.wd)extra='w';bump.push(key(x.m.name))}
+   else{const tv=tally[norm(x.t)]||[0,0];if(tv[0]>tv[1]){tier=3;extra='l';approved.set(norm(x.t),[x.t,tv])}}
+   if(tier<0)return[x.t,'',0,'x'];
+   const k=cnt[canon(x)]||1,f=N<=1?1:Math.max(0,1-(k-1)/(N-1)),pts=Math.round(RT[tier].p*f);
+   total+=pts;return[x.t,x.m&&key(x.m.name)!==key(x.t)?x.m.name:'',pts,tier+extra+(k>1?'s'+k:'')]}).sort((a,b)=>b[2]-a[2]);
   host.scores[s.peer]=(host.scores[s.peer]||0)+total;return{peer:s.peer,nick:s.nick,pts:total,it}}).sort((a,b)=>b.pts-a.pts);
  const st=host.stats?.counts||{},nm={};(P.answers||[]).forEach(a=>nm[key(a.name)]=a.name);
  g.top=Object.entries(st).filter(([k])=>nm[k]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,c])=>[nm[k],c]);
@@ -318,11 +329,10 @@ function screen(){
  <div class="row" style="max-width:520px;margin:12px auto 0"><input id="code" maxlength="4" placeholder="CODE" aria-label="Game code" style="text-transform:uppercase"><button class="blue" data-act="join">Join game</button></div>
  <p class="note" data-dyn="roomnote"></p><p class="note" data-dyn="hometopics"></p></div>
  <div class="card"><details><summary>How scoring works</summary><ul>
- <li>Each prompt has curated answers tagged <b>common</b> (35), <b>mid</b> (65) or <b>deep cut</b> (100).</li>
- <li>Every answer anyone gives is counted. Once a prompt has about 40 picks, real rarity replaces the tier: the fewer people who say it, the more it's worth.</li>
- <li>Each round, add as many valid answers as you can. Every one scores on its own.</li>
- <li>If someone else in your lobby said the same thing, you split that answer's points. If you're the only one of 3+ players with an answer, it gets +15.</li>
- <li>If an answer isn't in the database, the lobby votes on it. If it passes, it's worth 80 and goes to the Lab for review.</li></ul></details></div>`};
+ <li>Every valid answer has a rarity tier: <b>Common 10</b>, <b>Uncommon 25</b>, <b>Rare 50</b>, <b>Epic 100</b>, <b>Legendary 200</b>. Tiers come from how well known the answer is (Wikipedia views and test plays), then from how often real players pick it.</li>
+ <li>Add as many answers as you like each round. Every valid one scores.</li>
+ <li>Shared answers lose value: an answer is worth less for each other player who also said it, and nothing if everyone did.</li>
+ <li>If an answer isn't in the database, the lobby votes on it. If it passes, it counts as Epic and goes to the Lab for review.</li></ul></details></div>`};
  if(!G)return{sig:'wait',html:`<div class="card"><h3>Connecting to the game…</h3><p class="note">If no host shows up, the code may be wrong.</p><button class="ghost" data-act="leave">Back</button></div>`};
  if(G.gone)return{sig:'gone',html:`<div class="card"><h3>The host left</h3><p>That game's over. Start a new one?</p><button data-act="leave">Back to start</button></div>`};
  const amHost=!!host,solo=R.solo;
@@ -333,7 +343,7 @@ function screen(){
  <p style="margin-top:16px"><button class="ghost" data-act="leave">Leave</button></p></div>`};
  if(G.ph==='answer')return{sig:'ans'+G.r,html:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span data-dyn="locks"></span></div><h2>${esc(G.p)}</h2><div class="timer" data-dyn="timer"></div></div>
  <form class="card" id="ansF"><div class="row"><input id="ans" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="Type an answer, press Enter" aria-label="Add an answer"><button id="addB" style="flex:0 1 110px">Add</button></div>
- <p class="note">Add as many as you can. Every valid one scores, and rarer ones score more. Typos are fine. Tap an answer to remove it.</p>
+ <p class="note">Add as many as you can, no limit. Every valid one scores, rarer ones score more, and answers other players also said are worth less. Typos are fine. Tap an answer to remove it.</p>
  <div class="mine" data-dyn="mine"></div>
  <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div></form>`};
  if(G.ph==='check')return{sig:'check'+G.r,html:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span>Checking</span></div><h2>${esc(G.p)}</h2><p style="margin:0;font-weight:600">Looking up unknown answers on Wikidata…</p></div>`};
@@ -344,18 +354,18 @@ function screen(){
  if(G.ph==='reveal'||G.ph==='final'){const me=meP()?.peer,fin=G.ph==='final';
   return{sig:G.ph+G.r+G.res.length,html:`${fin?`<div class="card hero"><h2>GG</h2><p>${esc(G.sc[0]?.[1]||'Nobody')} found the deepest cuts.</p></div>`:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span>Results</span></div><h2>${esc(G.p)}</h2></div>`}
   ${fin?'':`<div>${G.res.map(r=>`<div class="stk ${r.peer===me?'me':''}"><span class="who">${esc(r.nick)}${r.peer===me?' (you)':''}</span><span class="pts">+${r.pts}</span>
-  <span class="ans">${r.it.length?`${r.it.filter(x=>x[2]>0).length} of ${r.it.length} counted`:'No answers'}</span>
+  <span class="ans">${r.it.length?`${r.it.filter(x=>x[2]>0).length} of ${r.it.length} scored`:'No answers'}</span>
   <div class="achs">${r.it.map(x=>achip(x,r.peer===me)).join('')}</div></div>`).join('')}</div>
-  <p class="note" style="margin:0 0 14px">Green common · yellow mid · red deep cut. ÷2 = split with someone · ★ = only you · ✓ = voted in or verified.</p>
+  <p class="note" style="margin:0 0 14px">${RT.map(r=>`<span class="chip ${r.c}" style="padding:1px 8px;font-size:12px">${r.n} ${r.p}</span>`).join(' ')} · shared answers lose value for each other player who said them.</p>
   <div class="card">${G.top.length?`<p style="margin-top:0"><b>Most picked overall:</b> ${G.top.map(t=>esc(t[0])+' ('+t[1]+')').join(', ')}</p>`:''}${G.miss.length?`<p style="margin:0"><b>Deep cuts nobody said:</b> ${G.miss.map(esc).join(', ')}</p>`:''}</div>`}
   <div class="card"><h3>Scoreboard</h3><ul class="board">${G.sc.map((s,i)=>`<li><span>${i+1}. ${esc(s[1])}${s[0]===me?' (you)':''}</span><b>${s[2]}</b></li>`).join('')}</ul>
   <div class="row" style="margin-top:16px">${host?(fin?'<button data-act="again">Play again</button>':'<button data-act="next">Next round</button>'):'<p class="note">Waiting for the host…</p>'}<button class="ghost" data-act="leave">Leave</button></div></div>`}}
  return{sig:'x',html:''}}
 let myAns=[],lastAns='';
-function achip(x,mine){const [t,c,pts,code]=x,tier=code[0],cls=pts<=0?'x':tier==='c'?'t1':tier==='m'?'t2':'t3',j=code.match(/j(\d+)/);
- const mark=(j?' ÷'+j[1]:'')+(code.includes('u')?' ★':'')+(tier==='l'||tier==='w'?' ✓':'');
- const appeal=mine&&pts<=0&&canWrite&&!sentSug.has(G.r+'|'+t)?` <button class="ghost tier" data-act="sug" data-t="${esc(t)}" style="min-height:28px;padding:0 6px">appeal</button>`:'';
- return `<span class="ach ${cls}">${esc(t)}${c?` <small>= ${esc(c)}</small>`:''}<b>+${pts}</b>${mark?`<small>${mark}</small>`:''}${appeal}</span>`}
+function achip(x,mine){const [t,c,pts,code]=x,bad=code==='x',ti=bad?-1:+code[0],sk=code.match(/s(\d+)/),n=sk?+sk[1]:1;
+ const tags=[bad?'Doesn\'t count':RT[ti].n];if(code.includes('w'))tags.push('verified');if(code.includes('l'))tags.push('voted in');if(n>1)tags.push(pts>0?`said by ${n}`:`everyone said it`);
+ const appeal=mine&&bad&&canWrite&&!sentSug.has(G.r+'|'+t)?` <button class="ghost tier" data-act="sug" data-t="${esc(t)}" style="min-height:28px;padding:0 6px">appeal</button>`:'';
+ return `<span class="ach ${bad?'x':RT[ti].c}">${esc(t)}${c?` <small>= ${esc(c)}</small>`:''}<b>+${pts}</b> <small class="tn">${esc(tags.join(' · '))}</small>${appeal}</span>`}
 function dyn(){if(!R){const ht=$('[data-dyn=hometopics]');if(ht){const tl=topicList();ht.textContent=tl.length?'Topics: '+tl.map(([n,c])=>n+' ('+c+')').join(' · '):''}
   const n=$('[data-dyn=roomnote]');if(n)n.textContent=roomNs===null?'Multiplayer is offline: the game server is not configured or not reachable.':'';return}
  const ps=players();const me=meP()?.peer;
@@ -365,7 +375,7 @@ function dyn(){if(!R){const ht=$('[data-dyn=hometopics]');if(ht){const tl=topicL
  const t=$('[data-dyn=timer]');if(t&&G)t.textContent=G.left>0?G.left+'s':'';
  const lk=$('[data-dyn=locks]');if(lk&&G)lk.textContent=ps.filter(p=>p.presence.a&&p.presence.a.r===G.r&&p.presence.a.l).length+'/'+ps.length+' done';
  if(G&&G.ph==='answer'){const i=$('#ans'),b=$('#addB'),d=$('#doneB');if(i&&b&&d){i.disabled=myLock||myAns.length>=MAX_ANS;b.disabled=i.disabled;d.textContent=myLock?'Wait, add more':'I\'m done'}
-  const mn=$('[data-dyn=mine]');if(mn){const html=myAns.length?myAns.map((t,k)=>`<button type="button" data-rm="${k}" aria-label="Remove ${esc(t)}">${esc(t)} ✕</button>`).join('')+`<span class="note" style="width:100%">${myAns.length} answer${myAns.length===1?'':'s'}${myAns.length>=MAX_ANS?' (max)':''}</span>`:'';if(mn.innerHTML!==html)mn.innerHTML=html}}
+  const mn=$('[data-dyn=mine]');if(mn){const html=myAns.length?myAns.map((t,k)=>`<button type="button" data-rm="${k}" aria-label="Remove ${esc(t)}">${esc(t)} ✕</button>`).join('')+`<span class="note" style="width:100%">${myAns.length} answer${myAns.length===1?'':'s'}</span>`:'';if(mn.innerHTML!==html)mn.innerHTML=html}}
  document.querySelectorAll('[data-vote]').forEach(b=>b.setAttribute('aria-pressed',myVotes[b.dataset.vote].includes(+b.dataset.i)))}
 let draftT;
 const sendAns=()=>pres({a:{r:G.r,t:myAns.slice(),l:myLock?1:0}});
@@ -374,7 +384,7 @@ function bindStage(){
  const f=$('#ansF');if(f){const i=$('#ans');if(!myLock)i.focus();
   f.onsubmit=e=>{e.preventDefault();const t=clean(i.value).trim().slice(0,40);if(!t||myLock)return;
    if(myAns.some(x=>norm(x)===norm(t))){toast('Already added');i.select();return}
-   if(myAns.length>=MAX_ANS){toast('That\'s the max for one round');return}
+   if(myAns.length>=MAX_ANS){toast('Wow. That\'s enough for one round!');return}
    myAns=[...myAns,t];i.value='';sendAns();dyn();i.focus()}}
 }
 $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
@@ -416,9 +426,9 @@ function renderLab(){$('#labPerm').textContent=permText();
  if(hs!==headSig){headSig=hs;$('#pHead').innerHTML=!P?'<p class="note">Pick a prompt to see its answers.</p>':isAdmin?`<div class="row"><input id="ptEdit" maxlength="90" value="${esc(P.text)}" aria-label="Prompt text"><button class="ghost" data-la="rename" style="flex:0 1 100px">Save</button></div>
   <div class="row" style="margin:10px 0"><button class="ghost" data-la="toggle">${P.active===false?'Turn on':'Turn off'}</button><button class="ghost" data-la="delp">Delete prompt</button>${WD.ok(P.source)?'<button class="ghost" data-la="wdref">Refresh from Wikidata</button>':''}<button class="blue" data-la="score">Rescore &amp; playtest</button><button class="ghost" data-la="ai">Draft answers (AI + Wikipedia check)</button></div>${srcLine(P)}${repLine(P)}`:`<h3>${esc(P.text)}</h3>${srcLine(P)}${repLine(P)}`}
  $('#addAns').classList.toggle('hide',!P||!canWrite);$('#addTitle').textContent=isAdmin?'Add an answer':'Suggest an answer';$('#aaTierL').classList.toggle('hide',!isAdmin);
- if(P){const st=stats[P.id]?.counts||{};const A=(P.answers||[]).map((a,i)=>({...a,i,c:st[key(a.name)]||0})).sort((a,b)=>a.tier-b.tier||b.c-a.c);
+ if(P){const st=stats[P.id]?.counts||{};const A=(P.answers||[]).map((a,i)=>({...a,i,c:st[key(a.name)]||0})).sort((a,b)=>rarity(a,stats[P.id])-rarity(b,stats[P.id])||b.c-a.c);
   $('#ansT').innerHTML=`<table class="stack"><thead><tr><th>Answer</th><th>Tier</th><th style="text-align:right">Views/yr</th><th style="text-align:right">Bot picks</th><th style="text-align:right">Picks</th><th>Worth now</th>${isAdmin?'<th></th>':''}</tr></thead><tbody>${A.map(a=>`<tr><td><b>${esc(a.name)}</b>${/^Q\d+$/.test(a.qid||'')?` <a class="note" href="https://www.wikidata.org/wiki/${a.qid}" target="_blank" rel="noopener">wd</a>`:''}${(a.aliases||[]).length?`<br><small class="note">${esc(a.aliases.join(', '))}</small>`:''}</td>
-  <td>${isAdmin?`<button class="tier t${a.tier}" data-la="tier" data-i="${a.i}" title="Change tier">${TNAME[a.tier]||'mid'}</button>`:`<span class="chip t${a.tier}">${TNAME[a.tier]||'mid'}</span>`}</td><td class="n">${a.title?fmtN(a.pv):'—'}</td><td class="n">${P.report&&P.report.bots?(+a.bot||0):'—'}</td><td class="n">${a.c}</td><td class="n">${basePts(a,stats[P.id])}</td>${isAdmin?`<td><button class="x" data-la="dela" data-i="${a.i}" aria-label="Delete ${esc(a.name)}">✕</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+  <td>${(t=>isAdmin?`<button class="tier ${RT[t].c}" data-la="tier" data-i="${a.i}" title="Change tier">${RT[t].n}</button>`:`<span class="chip ${RT[t].c}">${RT[t].n}</span>`)(rarity(a,stats[P.id]))}</td><td class="n">${a.title?fmtN(a.pv):'—'}</td><td class="n">${P.report&&P.report.bots?(+a.bot||0):'—'}</td><td class="n">${a.c}</td><td class="n">${basePts(a,stats[P.id])}</td>${isAdmin?`<td><button class="x" data-la="dela" data-i="${a.i}" aria-label="Delete ${esc(a.name)}">✕</button></td>`:''}</tr>`).join('')}</tbody></table>`}
  else $('#ansT').innerHTML='';
  const pend=sugg;$('#queue').innerHTML=pend.length?pend.map(s=>`<div class="q"><small class="note">${s.kind==='prompt'?'New prompt':esc(s.ptext||'')}${s.src==='lobby'?` · lobby voted ${+s.yes||0}–${+s.no||0}`:s.src==='player'?' · player appeal':s.src==='wikidata'?' · verified on Wikidata':s.src==='ai'?' · AI draft, source checked':''}${/^https:\/\//.test(s.url||'')?` · <a href="${esc(s.url)}" target="_blank" rel="noopener">source</a>`:''}</small><div><b>${esc(s.text)}</b>${s.kind==='prompt'&&s.answers?`<br><small>${esc(s.answers)}</small>`:''}</div>
   ${isAdmin?`<div class="row">${s.kind==='prompt'?`<button data-la="okp" data-s="${esc(s.id)}">Approve</button>`:[1,2,3].map(t=>`<button class="tier t${t}" data-la="oka" data-t="${t}" data-s="${esc(s.id)}">+ ${TNAME[t]}</button>`).join('')}<button class="ghost" data-la="rej" data-s="${esc(s.id)}">Reject</button></div>`:''}</div>`).join(''):'<p class="note">Nothing waiting.</p>'}
@@ -426,7 +436,7 @@ $('#pSearch').oninput=renderLab;
 $('#labView').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.p){sel=b.dataset.p;renderLab();if(innerWidth<760)$('#pDetail').scrollIntoView({behavior:'smooth'});return}
  const a=b.dataset.la;if(!a)return;const P=prompts.find(p=>p.id===sel);
- if(a==='tier'&&P){const p=clone(P);const x=p.answers[+b.dataset.i];x.tier=x.tier%3+1;savePrompt(p)}
+ if(a==='tier'&&P){const p=clone(P);const x=p.answers[+b.dataset.i];x.tier=x.tier%3+1;delete x.r;savePrompt(p)}
  else if(a==='dela'&&P){const p=clone(P);p.answers.splice(+b.dataset.i,1);savePrompt(p)}
  else if(a==='rename'&&P){const t=$('#ptEdit').value.trim();if(t){const p=clone(P);p.text=t;savePrompt(p).then(()=>toast('Saved'))}}
  else if(a==='toggle'&&P){const p=clone(P);p.active=p.active===false;savePrompt(p)}

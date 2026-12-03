@@ -256,10 +256,18 @@ function startTimer(sec,done){clearInterval(host.timer);host.g.left=sec;host.tim
 function hostWatch(){const g=host.g,ps=players();if(!ps.length)return;
  if(g.ph==='answer'&&ps.every(p=>p.presence.a&&p.presence.a.r===g.r&&p.presence.a.l))closeAnswers();
  else if(g.ph==='vote'&&ps.every(p=>p.presence.v&&p.presence.v.r===g.r&&p.presence.v.d))closeVotes()}
+// Pick rounds for variety: never the same kind of question twice in a row, spread kinds out,
+// and prefer questions this device hasn't hosted recently.
+function pickRounds(pool,n){const played=new Set((LS.get('dc-played')||'').split(',').filter(Boolean)),fam=p=>p.fam||p.id;
+ const left=shuffle(pool.slice()),out=[],used=new Map();
+ while(out.length<n&&left.length){let best=0,bc=Infinity;const last=out.length?fam(out[out.length-1]):null;
+  for(let i=0;i<left.length;i++){const f=fam(left[i]),c=(used.get(f)||0)*10+(f===last?100:0)+(played.has(left[i].id)?15:0);if(c<bc){bc=c;best=i;if(c===0)break}}
+  const p=left.splice(best,1)[0];out.push(p);used.set(fam(p),(used.get(fam(p))||0)+1)}
+ LS.set('dc-played',[...out.map(p=>p.id),...[...played].filter(id=>!out.some(p=>p.id===id))].slice(0,500).join(','));return out}
 function startGame(){const sel=pickTopics&&pickTopics.size?pickTopics:null;const pool=playable().filter(p=>!sel||sel.has(topicOf(p)));
  if(!pool.length){toast(sel?'No questions in those topics yet. Pick another, or wait for them to finish building.':'No prompts yet.');return}
  host.g.tp=sel?[...sel]:[];
- host.order=shuffle(pool.slice()).slice(0,host.g.R).map(p=>p.id);host.g.R=host.order.length;host.scores={};host.g.sc=[];host.g.r=0;nextRound()}
+ host.order=pickRounds(pool,host.g.R).map(p=>p.id);host.g.R=host.order.length;host.scores={};host.g.sc=[];host.g.r=0;nextRound()}
 function nextRound(){const g=host.g;if(g.r>=host.order.length){g.ph='final';g.left=0;pushG();return}
  host.prompt=prompts.find(p=>p.id===host.order[g.r])||prompts[0];host.stats=stats[host.prompt.id]||null;
  g.r++;g.p=host.prompt.text;g.ph='answer';g.res=[];g.un=[];g.top=[];g.miss=[];pushG();startTimer(ANS_T,closeAnswers)}
@@ -339,7 +347,7 @@ function screen(){
  if(G.ph==='lobby')return{sig:'lobby'+amHost+(amHost?'':JSON.stringify(G.tp||[])),html:`<div class="card hero">${solo?'<h2 style="font-size:52px">SOLO</h2><p>Play against the database.</p>':`<p class="note" style="margin:0">Game code</p><div class="code">${esc(G.code)}</div><p>Friends open this page and join with the code.</p>`}
  <div class="chips" style="justify-content:center" data-dyn="players"></div>
  ${amHost?`<p style="margin:18px 0 4px;font-weight:800">Topics</p><div class="chips" style="justify-content:center" data-dyn="topics"></div>`:(G.tp&&G.tp.length?`<p class="note">Topics: ${G.tp.map(esc).join(', ')}</p>`:'')}
- ${amHost?`<div class="row" style="max-width:460px;margin:16px auto 0"><label style="margin:0">Rounds<select id="rounds">${[3,5,8,10].map(n=>`<option ${n===5?'selected':''}>${n}</option>`).join('')}</select></label><button data-act="start">Start</button></div>`:'<p class="note">Waiting for the host to start…</p>'}
+ ${amHost?`<div class="row" style="max-width:460px;margin:16px auto 0"><label style="margin:0">Rounds<select id="rounds">${[3,5,8,10,15,20].map(n=>`<option ${n===5?'selected':''}>${n}</option>`).join('')}</select></label><button data-act="start">Start</button></div>`:'<p class="note">Waiting for the host to start…</p>'}
  <p style="margin-top:16px"><button class="ghost" data-act="leave">Leave</button></p></div>`};
  if(G.ph==='answer')return{sig:'ans'+G.r,html:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span data-dyn="locks"></span></div><h2>${esc(G.p)}</h2><div class="timer" data-dyn="timer"></div></div>
  <form class="card" id="ansF"><div class="row"><input id="ans" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="Type an answer, press Enter" aria-label="Add an answer"><button id="addB" style="flex:0 1 110px">Add</button></div>

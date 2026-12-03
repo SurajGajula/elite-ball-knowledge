@@ -27,25 +27,26 @@ Every push to `main` redeploys automatically.
 "topics": [{"id": "vn", "name": "Visual Novels", "wikidata": {"class": "visual novel"}}]
 ```
 
-On deploy, the Worker turns a topic into questions in three groups:
+On deploy, the Worker turns a topic into up to 60 questions, mixing kinds:
 
 - **The main list:** "Name a visual novel".
 - **Related things:** developers, characters, voice actors, composers, series and adaptations.
-- **Slices:** by genre, by maker and by decade.
+- **Slices:** by genre, maker, series, platform, country and decade.
+- **More kinds:** first letter, "got a sequel" or "got an adaptation", and things adapted from the subject.
 
 How the questions are built and checked:
 
 - Each question is built from Wikidata and ranked by Wikipedia pageviews.
-- Questions with too few answers are dropped. The Lab's build log shows what was kept and what was skipped.
+- Questions with too few answers, or with nearly the same answers as another question, are dropped. The Lab's build log shows what was kept and what was skipped.
 - Adult genres are filtered out unless `"safe": false` is set.
 - Only the main question gets a bot playtest, which keeps AI use low.
 
 Optional settings:
 
 - `noun`: how questions refer to the subject.
-- `maxQuestions`: the most questions to keep (default 16).
+- `maxQuestions`: the most questions to keep (default 60).
 
-In the lobby, the host picks topics, and rounds draw only from those.
+In the lobby, the host picks topics, and rounds draw only from those. Rounds never repeat a kind of question back to back, spread kinds across the game, and prefer questions the host hasn't played recently.
 
 ## Adding and editing categories
 

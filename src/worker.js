@@ -148,8 +148,23 @@ export class Store extends DurableObject {
           this.sql.exec("DELETE FROM prompts WHERE id=?", job.id);
           this.sql.exec("UPDATE builds SET status='skipped', error=?, at=? WHERE id=?", `"${sp.text}": ${built.skipped}`, Date.now(), job.id);
         } else {
-          this.savePrompt(job.id, { text: sp.text, pack: "topic", topic: sp.topicName, topicId: sp.topicId, active: true, ...built, origin: "topic" });
-          this.sql.exec("UPDATE builds SET status='done', error=NULL, at=? WHERE id=?", Date.now(), job.id);
+          // Skip a question whose answers are nearly the same as one this topic already has.
+          const mine = new Set(built.answers.map((x) => nkey(x.name)));
+          let dup = null;
+          for (const r of this.sql.exec("SELECT id,data FROM prompts WHERE id != ?", job.id).toArray()) {
+            const d = JSON.parse(r.data);
+            if (d.topicId !== sp.topicId) continue;
+            const other = new Set((d.answers || []).map((x) => nkey(x.name)));
+            let both = 0; for (const k of mine) if (other.has(k)) both++;
+            if (both / Math.max(1, mine.size + other.size - both) > 0.85) { dup = d.text; break; } // near-identical lists only; a smaller slice is fine
+          }
+          if (dup) {
+            this.sql.exec("DELETE FROM prompts WHERE id=?", job.id);
+            this.sql.exec("UPDATE builds SET status='skipped', error=?, at=? WHERE id=?", `"${sp.text}": same answers as "${dup}"`, Date.now(), job.id);
+          } else {
+            this.savePrompt(job.id, { text: sp.text, pack: "topic", topic: sp.topicName, topicId: sp.topicId, fam: sp.fam || "other", active: true, ...built, origin: "topic" });
+            this.sql.exec("UPDATE builds SET status='done', error=NULL, at=? WHERE id=?", Date.now(), job.id);
+          }
         }
       } else {
         const c = (CONTENT.categories || []).find((x) => x.id === job.id);
@@ -577,38 +592,70 @@ async function planTopic(t) {
     } catch { /* no filter */ }
   }
   const safe = (v) => (bad.length ? ` FILTER NOT EXISTS { ?${v} wdt:P136 ?bad . VALUES ?bad { ${bad.map((b) => "wd:" + b).join(" ")} } }` : "");
-  const specs = [{ key: "main", text: `Name ${an(c)}`, inner: `${anchor("item")}${safe("item")}`, need: 20, playtest: true }];
+  const specs = [{ key: "main", fam: "main", text: `Name ${an(c)}`, inner: `${anchor("item")}${safe("item")}`, need: 20, playtest: true }];
+  const A = anchor("item") + safe("item");
   // Related things (developers, characters, voice actors...).
   try {
     const rows = await sparql(`SELECT ?p (COUNT(DISTINCT ?v) AS ?n) WHERE { VALUES ?p { ${Object.keys(ROLES).map((p) => "wdt:" + p).join(" ")} } ${anchor("x")} ?x ?p ?v . ?v wikibase:sitelinks ?vl . FILTER(?vl >= 1) } GROUP BY ?p`);
     for (const r of rows.map((r) => ({ p: qidOf(r.p.value), n: +r.n.value })).filter((r) => r.n >= 15 && ROLES[r.p]).sort((a, b) => b.n - a.n)) {
-      specs.push({ key: r.p.toLowerCase(), text: ROLES[r.p](c), inner: `${anchor("x")}${safe("x")} ?x wdt:${r.p} ?item .`, need: 15 });
+      specs.push({ key: r.p.toLowerCase(), fam: "role", text: ROLES[r.p](c), inner: `${anchor("x")}${safe("x")} ?x wdt:${r.p} ?item .`, need: 15 });
     }
   } catch { /* fewer questions */ }
-  // Slices of the main list: by genre, maker, series.
+  // Things adapted from / based on the topic (anime of a visual novel, films of a book...).
   try {
-    const rows = await sparql(`SELECT ?p ?v (SAMPLE(?vl) AS ?vLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { wdt:P136 wdt:P178 wdt:P123 wdt:P179 } ${anchor("item")} ?item ?p ?v . ?v rdfs:label ?vl . FILTER(LANG(?vl)="en") } GROUP BY ?p ?v HAVING(?n >= 12) ORDER BY DESC(?n) LIMIT 30`);
+    const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("x")} ?item wdt:P144 ?x . }`))[0]?.n?.value || 0);
+    if (n >= 15) specs.push({ key: "based-on", fam: "inverse", text: `Name something adapted from ${an(c)}`, inner: `${anchor("x")}${safe("x")} ?item wdt:P144 ?x .`, need: 15 });
+  } catch { /* skip */ }
+  // Slices of the main list: genre, maker, publisher, series, platform, country.
+  const THE = /^(United States|United Kingdom|Netherlands|Philippines|Czech Republic|People's Republic of China|Republic of China)/;
+  try {
+    const rows = await sparql(`SELECT ?p ?v (SAMPLE(?vl) AS ?vLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { wdt:P136 wdt:P178 wdt:P123 wdt:P179 wdt:P400 wdt:P495 } ${anchor("item")} ?item ?p ?v . ?v rdfs:label ?vl . FILTER(LANG(?vl)="en") } GROUP BY ?p ?v HAVING(?n >= 12) ORDER BY DESC(?n) LIMIT 80`);
     for (const r of rows) {
       const p = qidOf(r.p.value), v = qidOf(r.v.value), label = String(r.vLabel?.value || "");
       if (!label || v === cls || bad.includes(v) || ADULT.test(label)) continue;
-      let text;
-      if (p === "P136") { const g = cleanGenre(label); if (!g || g.toLowerCase().includes(c) || c.includes(g.toLowerCase())) continue; text = `Name ${an(g.toLowerCase() + " " + c)}`; }
-      else if (p === "P179") text = `Name ${an(c)} in the ${label} series`;
-      else text = `Name ${an(c)} by ${label}`;
-      specs.push({ key: slug(p + "-" + label), text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: 12 });
+      let text, fam;
+      if (p === "P136") { const g = cleanGenre(label); if (!g || g.toLowerCase().includes(c) || c.includes(g.toLowerCase())) continue; text = `Name ${an(g.toLowerCase() + " " + c)}`; fam = "genre"; }
+      else if (p === "P179") { text = `Name ${an(c)} in the ${label} series`; fam = "series"; }
+      else if (p === "P400") { text = `Name ${an(c)} on ${label}`; fam = "platform"; }
+      else if (p === "P495") { text = `Name ${an(c)} from ${THE.test(label) ? "the " : ""}${label}`; fam = "country"; }
+      else { text = `Name ${an(c)} by ${label}`; fam = "maker"; }
+      specs.push({ key: slug(p + "-" + label), fam, text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: 12 });
     }
   } catch { /* fewer questions */ }
   // Slices by decade.
   try {
-    const rows = await sparql(`SELECT ?dec (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:P577 ?d . BIND(FLOOR(YEAR(?d) / 10) * 10 AS ?dec) } GROUP BY ?dec HAVING(?n >= 15) ORDER BY DESC(?n) LIMIT 4`);
+    const rows = await sparql(`SELECT ?dec (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:P577 ?d . BIND(FLOOR(YEAR(?d) / 10) * 10 AS ?dec) } GROUP BY ?dec HAVING(?n >= 15) ORDER BY DESC(?n) LIMIT 8`);
     for (const r of rows) {
       const d = +r.dec.value;
       if (!(d >= 1900 && d <= 2030)) continue;
-      specs.push({ key: "decade-" + d, text: `Name ${an(c)} from the ${d}s`, inner: `${anchor("item")} ?item wdt:P577 ?d0 . FILTER(YEAR(?d0) >= ${d} && YEAR(?d0) < ${d + 10})${safe("item")}`, need: 12 });
+      specs.push({ key: "decade-" + d, fam: "decade", text: `Name ${an(c)} from the ${d}s`, inner: `${A} ?item wdt:P577 ?d0 . FILTER(YEAR(?d0) >= ${d} && YEAR(?d0) < ${d + 10})`, need: 12 });
     }
   } catch { /* fewer questions */ }
+  // "Got a sequel", "part of a series", "got an adaptation".
+  const HAS = { P156: `that got a sequel`, P179: `that's part of a series`, P4969: `that got an adaptation` };
+  try {
+    const rows = await sparql(`SELECT ?p (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { wdt:P156 wdt:P179 wdt:P4969 } ${anchor("item")} ?item ?p ?x . } GROUP BY ?p`);
+    for (const r of rows) {
+      const p = qidOf(r.p.value);
+      if (+r.n.value >= 15 && HAS[p]) specs.push({ key: "has-" + p.toLowerCase(), fam: "has", text: `Name ${an(c)} ${HAS[p]}`, inner: `${A} FILTER EXISTS { ?item wdt:${p} ?any }`, need: 15 });
+    }
+  } catch { /* skip */ }
+  // First-letter questions: cheap, endless variety ("Name a visual novel that starts with S").
+  try {
+    const rows = await sparql(`SELECT ?l (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item rdfs:label ?lab . FILTER(LANG(?lab)="en") BIND(UCASE(SUBSTR(STR(?lab), 1, 1)) AS ?l) } GROUP BY ?l HAVING(?n >= 15) ORDER BY DESC(?n) LIMIT 12`);
+    for (const r of rows) {
+      const L = String(r.l.value);
+      if (!/^[A-Z0-9]$/.test(L)) continue;
+      specs.push({ key: "letter-" + L.toLowerCase(), fam: "letter", text: /\d/.test(L) ? `Name ${an(c)} whose title starts with a number` : `Name ${an(c)} that starts with ${L}`, inner: /\d/.test(L) ? `${A} ?item rdfs:label ?lb . FILTER(LANG(?lb)="en" && REGEX(STR(?lb), "^[0-9]"))` : `${A} ?item rdfs:label ?lb . FILTER(LANG(?lb)="en" && UCASE(SUBSTR(STR(?lb), 1, 1)) = "${L}")`, need: 12 });
+    }
+  } catch { /* skip */ }
+  // Interleave families so a cap keeps variety, then drop duplicates.
+  const byFam = new Map();
+  for (const sp of specs) { if (!byFam.has(sp.fam)) byFam.set(sp.fam, []); byFam.get(sp.fam).push(sp); }
+  const mixed = [];
+  for (let k = 0; mixed.length < specs.length; k++) for (const list of byFam.values()) if (list[k]) mixed.push(list[k]);
   const seenText = new Set();
-  const out = specs.filter((s) => !seenText.has(s.text) && seenText.add(s.text)).slice(0, +t.maxQuestions || 16);
+  const out = mixed.filter((s) => !seenText.has(s.text) && seenText.add(s.text)).slice(0, +t.maxQuestions || 60);
   return { anchor: { id: cls, label: best.cand.label, desc: best.cand.desc, rel: best.r, n: best.n }, specs: out };
 }
 

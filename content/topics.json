@@ -151,6 +151,29 @@
       "rel": "instance+sub"
      },
      "min": 3
+    },
+    {
+     "id": "music-genres",
+     "text": "Name a music genre",
+     "wikidata": {
+      "class": "music genre",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "kpop-groups",
+     "text": "Name a K-pop group",
+     "wikidata": {
+      "class": "musical group",
+      "filters": [
+       [
+        "P136",
+        "K-pop"
+       ]
+      ]
+     },
+     "min": 3
     }
    ]
   },
@@ -193,6 +216,51 @@
      "wikidata": {
       "class": "cocktail"
      }
+    },
+    {
+     "id": "pasta",
+     "text": "Name a type of pasta",
+     "wikidata": {
+      "class": "pasta",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    },
+    {
+     "id": "breads",
+     "text": "Name a type of bread",
+     "wikidata": {
+      "class": "bread",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    },
+    {
+     "id": "sauces",
+     "text": "Name a sauce",
+     "wikidata": {
+      "class": "sauce",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    },
+    {
+     "id": "desserts",
+     "text": "Name a dessert",
+     "wikidata": {
+      "class": "dessert",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    },
+    {
+     "id": "soups",
+     "text": "Name a soup",
+     "wikidata": {
+      "class": "soup",
+      "rel": "instance+sub"
+     },
+     "min": 3
     }
    ]
   },
@@ -251,6 +319,47 @@
       "class": "mountain"
      },
      "min": 10
+    },
+    {
+     "id": "capitals",
+     "text": "Name a capital city",
+     "wikidata": {
+      "class": "capital city"
+     },
+     "min": 10
+    },
+    {
+     "id": "deserts",
+     "text": "Name a desert",
+     "wikidata": {
+      "class": "desert"
+     },
+     "min": 3
+    },
+    {
+     "id": "lakes",
+     "text": "Name a lake",
+     "wikidata": {
+      "class": "lake"
+     },
+     "min": 15
+    },
+    {
+     "id": "volcanoes",
+     "text": "Name a volcano",
+     "wikidata": {
+      "class": "volcano",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "national-parks",
+     "text": "Name a national park",
+     "wikidata": {
+      "class": "national park"
+     },
+     "min": 10
     }
    ]
   },
@@ -284,6 +393,57 @@
       "rel": "instance+sub"
      },
      "min": 3
+    },
+    {
+     "id": "nfl-teams",
+     "text": "Name an NFL team",
+     "wikidata": {
+      "class": "American football team",
+      "filters": [
+       [
+        "P118",
+        "National Football League"
+       ]
+      ]
+     },
+     "min": 1
+    },
+    {
+     "id": "mlb-teams",
+     "text": "Name an MLB team",
+     "wikidata": {
+      "class": "baseball team",
+      "filters": [
+       [
+        "P118",
+        "Major League Baseball"
+       ]
+      ]
+     },
+     "min": 1
+    },
+    {
+     "id": "nhl-teams",
+     "text": "Name an NHL team",
+     "wikidata": {
+      "class": "ice hockey team",
+      "filters": [
+       [
+        "P118",
+        "National Hockey League"
+       ]
+      ]
+     },
+     "min": 1
+    },
+    {
+     "id": "f1-drivers",
+     "text": "Name a Formula One driver",
+     "wikidata": {
+      "class": "Formula One driver",
+      "rel": "occupation"
+     },
+     "min": 10
     }
    ]
   },
@@ -303,7 +463,17 @@
     "class": "automobile model"
    },
    "noun": "car",
-   "minLinks": 8
+   "minLinks": 8,
+   "questions": [
+    {
+     "id": "car-brands",
+     "text": "Name a car brand",
+     "wikidata": {
+      "class": "automobile marque"
+     },
+     "min": 10
+    }
+   ]
   },
   {
    "id": "heroes",
@@ -369,6 +539,33 @@
       "rel": "position"
      },
      "min": 1
+    },
+    {
+     "id": "us-vice-presidents",
+     "text": "Name a US vice president",
+     "wikidata": {
+      "class": "Vice President of the United States",
+      "rel": "position"
+     },
+     "min": 1
+    },
+    {
+     "id": "us-secretaries-of-state",
+     "text": "Name a US secretary of state",
+     "wikidata": {
+      "class": "United States Secretary of State",
+      "rel": "position"
+     },
+     "min": 1
+    },
+    {
+     "id": "french-presidents",
+     "text": "Name a president of France",
+     "wikidata": {
+      "class": "President of the French Republic",
+      "rel": "position"
+     },
+     "min": 1
     }
    ]
   },
@@ -409,6 +606,24 @@
       "rel": "instance+sub"
      },
      "min": 1
+    },
+    {
+     "id": "religious-texts",
+     "text": "Name a religious text",
+     "wikidata": {
+      "class": "religious text",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "christian-denominations",
+     "text": "Name a Christian denomination",
+     "wikidata": {
+      "class": "Christian denomination",
+      "rel": "instance+sub"
+     },
+     "min": 5
     }
    ]
   },
@@ -507,6 +722,31 @@
       "class": "natural satellite"
      },
      "min": 3
+    },
+    {
+     "id": "constellations",
+     "text": "Name a constellation",
+     "wikidata": {
+      "class": "constellation"
+     },
+     "min": 3
+    },
+    {
+     "id": "diseases",
+     "text": "Name a disease",
+     "wikidata": {
+      "class": "disease",
+      "rel": "instance+sub"
+     },
+     "min": 30
+    },
+    {
+     "id": "minerals",
+     "text": "Name a mineral",
+     "wikidata": {
+      "class": "mineral species"
+     },
+     "min": 10
     }
    ]
   },
@@ -548,7 +788,45 @@
     "rel": "occupation"
    },
    "noun": "monarch",
-   "minLinks": 25
+   "minLinks": 25,
+   "questions": [
+    {
+     "id": "roman-emperors",
+     "text": "Name a Roman emperor",
+     "wikidata": {
+      "class": "Roman emperor",
+      "rel": "position"
+     },
+     "min": 3
+    },
+    {
+     "id": "pharaohs",
+     "text": "Name an Egyptian pharaoh",
+     "wikidata": {
+      "class": "pharaoh",
+      "rel": "position"
+     },
+     "min": 3
+    },
+    {
+     "id": "english-monarchs",
+     "text": "Name a king or queen of England",
+     "wikidata": {
+      "class": "monarch of England",
+      "rel": "position"
+     },
+     "min": 1
+    },
+    {
+     "id": "french-kings",
+     "text": "Name a king of France",
+     "wikidata": {
+      "class": "King of France",
+      "rel": "position"
+     },
+     "min": 3
+    }
+   ]
   },
   {
    "id": "explorers",
@@ -587,6 +865,40 @@
       "rel": "taxon"
      },
      "min": 10
+    },
+    {
+     "id": "cat-breeds",
+     "text": "Name a cat breed",
+     "wikidata": {
+      "class": "cat breed"
+     },
+     "min": 1
+    },
+    {
+     "id": "horse-breeds",
+     "text": "Name a horse breed",
+     "wikidata": {
+      "class": "horse breed"
+     },
+     "min": 3
+    },
+    {
+     "id": "sharks",
+     "text": "Name a shark",
+     "wikidata": {
+      "class": "Selachimorpha",
+      "rel": "taxon"
+     },
+     "min": 10
+    },
+    {
+     "id": "snakes",
+     "text": "Name a snake",
+     "wikidata": {
+      "class": "Serpentes",
+      "rel": "taxon"
+     },
+     "min": 15
     }
    ]
   },

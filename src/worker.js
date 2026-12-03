@@ -594,6 +594,17 @@ const SLICES = {
   P166: [(c, l, tl, ppl) => `Name ${an(c)} ${ppl ? "who" : "that"} won the ${l}`, "award"],
   P135: [(c, l) => `Name ${an(c)} associated with ${l}`, "movement"],
   P31: [(c, l) => `Name ${an(l.toLowerCase())}`, "type"],
+  // people
+  P19: [(c, l) => `Name ${an(c)} born in ${l}`, "birthplace"], P69: [(c, l) => `Name ${an(c)} who studied at ${l}`, "school"],
+  P106: [(c, l) => `Name ${an(c)} who was also ${an(l.toLowerCase())}`, "also"],
+  // works
+  P161: [(c, l) => `Name ${an(c)} starring ${l}`, "cast"], P86: [(c, l) => `Name ${an(c)} with music by ${l}`, "music"],
+  P840: [(c, l) => `Name ${an(c)} set in ${l}`, "setting"], P921: [(c, l) => `Name ${an(c)} about ${l}`, "subject"],
+  // places
+  P131: [(c, l) => `Name ${an(c)} in ${l}`, "region"], P30: [(c, l) => `Name ${an(c)} in ${l}`, "continent"],
+  // food
+  P2012: [(c, l) => `Name ${an(c)} from ${l}`, "cuisine"], P527: [(c, l) => `Name ${an(c)} made with ${l.toLowerCase()}`, "ingredient"],
+  P186: [(c, l) => `Name ${an(c)} made with ${l.toLowerCase()}`, "ingredient"],
   P118: [(c, l) => `Name ${an(c)} in the ${l}`, "league"], P54: [(c, l) => `Name ${an(c)} who played for ${l}`, "team"],
 };
 const ADULT = /eroge|hentai|porn|adult|nukige|erotic|sexual/i;
@@ -649,19 +660,30 @@ async function planTopic(t) {
       if (!label || v === cls || bad.includes(v) || ADULT.test(label)) continue;
       let text, fam;
       if (p === "P136") { const g = cleanGenre(label); if (!g || g.toLowerCase().includes(c) || c.includes(g.toLowerCase())) continue; text = `Name ${an(g.toLowerCase() + " " + c)}`; fam = "genre"; }
-      else { const sl = SLICES[p]; if (!sl || (p === "P31" && /^(human|taxon|Wikimedia)/i.test(label))) continue; text = sl[0](c, label, (THE.test(label) ? "the " : "") + label, people); fam = sl[1]; }
+      else { const sl = SLICES[p]; if (!sl || (p === "P31" && /^(human|taxon|Wikimedia)/i.test(label)) || (p === "P106" && (v === cls || label.toLowerCase() === c))) continue; text = sl[0](c, label, (THE.test(label) ? "the " : "") + label, people); fam = sl[1]; }
       specs.push({ key: slug(p + "-" + label), fam, text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: MIN_ANSWERS });
     }
   } catch { /* fewer questions */ }
-  // Slices by decade.
-  try {
-    const rows = await sparql(`SELECT ?dec (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:P577 ?d . BIND(FLOOR(YEAR(?d) / 10) * 10 AS ?dec) } GROUP BY ?dec HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 8`);
-    for (const r of rows) {
-      const d = +r.dec.value;
-      if (!(d >= 1900 && d <= 2030)) continue;
-      specs.push({ key: "decade-" + d, fam: "decade", text: `Name ${an(c)} from the ${d}s`, inner: `${A} ?item wdt:P577 ?d0 . FILTER(YEAR(?d0) >= ${d} && YEAR(?d0) < ${d + 10})`, need: MIN_ANSWERS });
-    }
-  } catch { /* fewer questions */ }
+  // Slices by decade: born in (people), released (works) or founded/formed (groups, clubs, companies).
+  const DATES = people ? [["P569", "born in the"]] : [["P577", "from the"], ["P571", "founded in the"]];
+  for (const [dp, phrase] of DATES) {
+    try {
+      const rows = await sparql(`SELECT ?dec (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:${dp} ?d . BIND(FLOOR(YEAR(?d) / 10) * 10 AS ?dec) } GROUP BY ?dec HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 8`);
+      for (const r of rows) {
+        const d = +r.dec.value;
+        if (!(d >= 1000 && d <= 2030)) continue;
+        specs.push({ key: "decade-" + dp.toLowerCase() + "-" + d, fam: "decade", text: `Name ${an(c)} ${phrase} ${d}s`, inner: `${A} ?item wdt:${dp} ?d0 . FILTER(YEAR(?d0) >= ${d} && YEAR(?d0) < ${d + 10})`, need: MIN_ANSWERS });
+      }
+      if (rows.length) break; // one kind of date per topic
+    } catch { /* try the next date kind */ }
+  }
+  // Women in people topics ("Name a female scientist").
+  if (people) {
+    try {
+      const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:P21 wd:Q6581072 . }`))[0]?.n?.value || 0);
+      if (n >= MIN_ANSWERS) specs.push({ key: "female", fam: "gender", text: `Name a female ${c}`, inner: `${A} ?item wdt:P21 wd:Q6581072 .`, need: MIN_ANSWERS });
+    } catch { /* skip */ }
+  }
   // "Got a sequel", "part of a series", "got an adaptation".
   const HAS = { P156: `that got a sequel`, P179: `that's part of a series`, P4969: `that got an adaptation` };
   try {

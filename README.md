@@ -47,7 +47,12 @@ A topic with `wikidata` generates up to 60 questions on deploy, mixing kinds:
 
 - **The main list:** "Name a politician".
 - **Related things:** developers, characters, voice actors, authors and more.
-- **Slices:** by genre, maker, series, platform, country, party, office, award, movement, subtype, decade or first letter.
+- **Slices:** by genre, maker, series, platform, country, party, office, award, movement, subtype or first letter.
+  - For people: birthplace, school, other job ("a politician who was also an actor"), women, and decade born.
+  - For works: cast ("a movie starring…"), composer, setting ("set in Tokyo"), subject ("about World War II") and release decade.
+  - For places: region and continent.
+  - For food: cuisine and ingredient.
+  - For groups, clubs and companies: decade founded.
 - **"Got a…" questions:** "got a sequel" or "got an adaptation".
 
 How generated questions are filtered and ranked:

@@ -1,0 +1,761 @@
+{
+ "_help": "Each category is one prompt. Wikidata ones are built automatically on deploy; hand-made ones list answers by tier (1 common, 2 mid, 3 deep cut) as 'name|alias|alias'. Optional on any: active (false hides it), add [[name|alias, tier]], remove [names], tiers {name: tier}, max, min, playtest (false skips the bot playtest).",
+ "categories": [
+  {
+   "id": "dog-breeds",
+   "text": "Name a dog breed",
+   "wikidata": {
+    "class": "dog breed"
+   }
+  },
+  {
+   "id": "countries",
+   "text": "Name a country",
+   "wikidata": {
+    "class": "sovereign state"
+   }
+  },
+  {
+   "id": "us-states",
+   "text": "Name a US state",
+   "wikidata": {
+    "class": "state of the United States"
+   }
+  },
+  {
+   "id": "chemical-elements",
+   "text": "Name a chemical element",
+   "wikidata": {
+    "class": "chemical element"
+   }
+  },
+  {
+   "id": "programming-languages",
+   "text": "Name a programming language",
+   "wikidata": {
+    "class": "programming language"
+   }
+  },
+  {
+   "id": "pokemon",
+   "text": "Name a Pokémon",
+   "wikidata": {
+    "class": "Pokémon species"
+   }
+  },
+  {
+   "id": "anime-series",
+   "text": "Name an anime series",
+   "wikidata": {
+    "class": "anime television series"
+   }
+  },
+  {
+   "id": "fast-food-chains",
+   "text": "Name a fast food chain",
+   "wikidata": {
+    "class": "fast food restaurant chain"
+   }
+  },
+  {
+   "id": "board-games",
+   "text": "Name a board game",
+   "wikidata": {
+    "class": "board game"
+   }
+  },
+  {
+   "id": "cheeses",
+   "text": "Name a cheese",
+   "wikidata": {
+    "class": "cheese"
+   }
+  },
+  {
+   "id": "cocktails",
+   "text": "Name a cocktail",
+   "wikidata": {
+    "class": "cocktail"
+   }
+  },
+  {
+   "id": "video-game-consoles",
+   "text": "Name a video game console",
+   "wikidata": {
+    "class": "video game console",
+    "rel": "instance+sub"
+   }
+  },
+  {
+   "id": "pixar-movies",
+   "text": "Name a Pixar movie",
+   "wikidata": {
+    "class": "film",
+    "rel": "instance+sub",
+    "filters": [
+     [
+      "P272",
+      "Pixar"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "ghibli-movies",
+   "text": "Name a Studio Ghibli movie",
+   "wikidata": {
+    "class": "film",
+    "rel": "instance+sub",
+    "filters": [
+     [
+      "P272",
+      "Studio Ghibli"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "beatles-songs",
+   "text": "Name a Beatles song",
+   "wikidata": {
+    "class": "song",
+    "filters": [
+     [
+      "P175",
+      "The Beatles"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "taylor-swift-albums",
+   "text": "Name a Taylor Swift album",
+   "wikidata": {
+    "class": "album",
+    "rel": "instance+sub",
+    "filters": [
+     [
+      "P175",
+      "Taylor Swift"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "nba-teams",
+   "text": "Name an NBA team",
+   "wikidata": {
+    "class": "basketball team",
+    "filters": [
+     [
+      "P118",
+      "National Basketball Association"
+     ]
+    ]
+   }
+  },
+  {
+   "id": "acronyms",
+   "text": "An acronym you'd see in a TikTok comment",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "fr",
+     "ngl",
+     "pov",
+     "lmao"
+    ],
+    "2": [
+     "icl",
+     "sybau",
+     "ong",
+     "iykyk",
+     "fyp",
+     "ts pmo|pmo"
+    ],
+    "3": [
+     "istg",
+     "wsg",
+     "gng",
+     "smh",
+     "nfs",
+     "hbu",
+     "wyll"
+    ]
+   }
+  },
+  {
+   "id": "bad-words",
+   "text": "A brainrot way to say something is bad",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "mid",
+     "cooked",
+     "chopped",
+     "l|took an l"
+    ],
+    "2": [
+     "buns",
+     "cheeks",
+     "washed",
+     "cringe"
+    ],
+    "3": [
+     "ts pmo|pmo",
+     "ragebait",
+     "bricked",
+     "unc behavior|unc",
+     "fried",
+     "negative aura|minus aura|-1000 aura"
+    ]
+   }
+  },
+  {
+   "id": "collectibles",
+   "text": "A collectible people lost their minds over",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "labubu",
+     "stanley cup|stanley",
+     "pokemon cards|pokemon"
+    ],
+    "2": [
+     "squishmallow|squishmallows",
+     "jellycat",
+     "sonny angel|sonny angels"
+    ],
+    "3": [
+     "crybaby",
+     "smiski",
+     "skullpanda",
+     "hirono",
+     "owala",
+     "beanie babies",
+     "sylvanian families|calico critters",
+     "crocs jibbitz|jibbitz"
+    ]
+   }
+  },
+  {
+   "id": "cool-words",
+   "text": "A brainrot way to say something is good",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "goated",
+     "fire",
+     "bussin",
+     "peak"
+    ],
+    "2": [
+     "tuff|tough",
+     "hard|goes hard",
+     "valid",
+     "gas",
+     "slaps",
+     "w|dub"
+    ],
+    "3": [
+     "based",
+     "cinema|absolute cinema",
+     "hits different",
+     "elite ball knowledge|ball knowledge",
+     "aura",
+     "sigma"
+    ]
+   }
+  },
+  {
+   "id": "core",
+   "text": "Name a ___core aesthetic",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "cottagecore|cottage",
+     "coquette"
+    ],
+    "2": [
+     "goblincore|goblin",
+     "barbiecore|barbie",
+     "weirdcore|weird",
+     "dreamcore|dream",
+     "fairycore|fairy"
+    ],
+    "3": [
+     "normcore|norm",
+     "gorpcore|gorp",
+     "frogcore|frog",
+     "blokecore|bloke",
+     "grandmacore|grandma",
+     "kidcore|kid",
+     "balletcore|ballet",
+     "cluttercore|clutter"
+    ]
+   }
+  },
+  {
+   "id": "italian-brainrot",
+   "text": "Name an Italian brainrot character",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "tung tung tung sahur|tung tung sahur|tung tung|sahur",
+     "tralalero tralala|tralalero",
+     "bombardiro crocodilo|bombardiro|bombardino crocodilo",
+     "ballerina cappuccina|ballerina capuchina|ballerina"
+    ],
+    "2": [
+     "brr brr patapim|patapim",
+     "lirili larila|lirili",
+     "cappuccino assassino|capuchino assassino",
+     "chimpanzini bananini|chimpanzini"
+    ],
+    "3": [
+     "trippi troppi",
+     "boneca ambalabu|ambalabu",
+     "udin din din dun|udin din din din dun",
+     "la vaca saturno saturnita|vaca saturno saturnita",
+     "bombombini gusini|bombombini",
+     "frigo camelo",
+     "glorbo fruttodrillo|glorbo",
+     "tric trac baraboom|trick track barabum",
+     "strawberry elephant|strawberrita elephanto"
+    ]
+   }
+  },
+  {
+   "id": "its-over",
+   "text": "A way to say 'it's over for you'",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "cooked|you're cooked|bro is cooked",
+     "it's joever|joever",
+     "gg"
+    ],
+    "2": [
+     "rip",
+     "washed",
+     "fried",
+     "pack it up"
+    ],
+    "3": [
+     "it's so over|so over",
+     "crash out|crashing out",
+     "skill issue",
+     "game over",
+     "finished"
+    ]
+   }
+  },
+  {
+   "id": "literally-me",
+   "text": "A 'literally me' sigma character",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "patrick bateman|bateman",
+     "ryan gosling|drive|the driver|gosling",
+     "thomas shelby|shelby|tommy shelby"
+    ],
+    "2": [
+     "tyler durden",
+     "walter white|heisenberg",
+     "joker|arthur fleck",
+     "homelander",
+     "john wick"
+    ],
+    "3": [
+     "officer k|blade runner 2049",
+     "travis bickle",
+     "jordan belfort",
+     "light yagami|light",
+     "saul goodman",
+     "david goggins|goggins",
+     "ken"
+    ]
+   }
+  },
+  {
+   "id": "looksmax-terms",
+   "text": "A looksmaxxing term",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "mewing|mew",
+     "mogging|mog|mogged",
+     "jawline"
+    ],
+    "2": [
+     "hunter eyes",
+     "canthal tilt|positive canthal tilt",
+     "bonesmashing|bone smashing",
+     "mastic gum|jawline gum"
+    ],
+    "3": [
+     "gonial angle",
+     "maxilla",
+     "chad",
+     "halo effect",
+     "psl",
+     "frauding|fraud"
+    ]
+   }
+  },
+  {
+   "id": "maxxing",
+   "text": "Something you can ___maxx",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "looksmaxxing|looks|looksmaxx|looksmaxing",
+     "aura|auramaxxing|auramaxx"
+    ],
+    "2": [
+     "rizz|rizzmaxxing",
+     "jester|jestermaxxing",
+     "sleep|sleepmaxxing",
+     "height|heightmaxxing",
+     "money|moneymaxxing"
+    ],
+    "3": [
+     "skin|skinmaxxing",
+     "fit|fitmaxxing|fitness",
+     "voice|voicemaxxing",
+     "jaw|jawmaxxing",
+     "fraud|fraudmaxxing",
+     "chad|chadmaxxing",
+     "hydration|hydromaxxing|water"
+    ]
+   }
+  },
+  {
+   "id": "meme-animal",
+   "text": "A meme animal",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "moo deng",
+     "chill guy|my new character chill guy",
+     "pedro raccoon|pedro|raccoon",
+     "oiia cat|spinning cat|oia cat"
+    ],
+    "2": [
+     "big floppa|floppa",
+     "smurf cat|shailushai",
+     "capybara",
+     "huh cat",
+     "maxwell the cat|maxwell"
+    ],
+    "3": [
+     "banana cat|crying banana cat",
+     "bingus",
+     "pop cat",
+     "sad hamster",
+     "john pork",
+     "pesto the penguin|pesto",
+     "chipi chipi chapa chapa cat|chipi chipi cat|chipi chapa"
+    ]
+   }
+  },
+  {
+   "id": "meme-food",
+   "text": "A food or drink that became a meme",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "grimace shake",
+     "dubai chocolate",
+     "lunchly",
+     "prime"
+    ],
+    "2": [
+     "lava chicken",
+     "girl dinner",
+     "feastables",
+     "it's corn|corn"
+    ],
+    "3": [
+     "chicken nugget|gegagedigedagedago",
+     "glizzy",
+     "crumbl|crumbl cookie",
+     "rat dinner",
+     "mango",
+     "stanley cup"
+    ]
+   }
+  },
+  {
+   "id": "minecraft-movie",
+   "text": "A Minecraft Movie meme",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "chicken jockey",
+     "i am steve",
+     "flint and steel",
+     "lava chicken"
+    ],
+    "2": [
+     "the nether|nether",
+     "water bucket release|water bucket|release",
+     "this is a crafting table|crafting table"
+    ],
+    "3": [
+     "ender pearl",
+     "the overworld|overworld",
+     "popcorn throwing|popcorn"
+    ]
+   }
+  },
+  {
+   "id": "nicknames",
+   "text": "A brainrot word for a person",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "lil bro|bro",
+     "unc",
+     "twin"
+    ],
+    "2": [
+     "gng|gang",
+     "jit",
+     "pookie",
+     "opp|opps",
+     "npc"
+    ],
+    "3": [
+     "chat",
+     "rizzler",
+     "huzz",
+     "bruzz",
+     "clanker",
+     "sigma",
+     "ahh"
+    ]
+   }
+  },
+  {
+   "id": "roblox",
+   "text": "A Roblox game the brainrot kids are on",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "steal a brainrot",
+     "grow a garden",
+     "brookhaven",
+     "adopt me"
+    ],
+    "2": [
+     "99 nights in the forest|99 nights",
+     "dress to impress|dti",
+     "blox fruits",
+     "doors",
+     "murder mystery 2|mm2"
+    ],
+    "3": [
+     "the strongest battlegrounds|tsb",
+     "jailbreak",
+     "piggy",
+     "rivals",
+     "dead rails",
+     "fisch",
+     "forsaken",
+     "natural disaster survival"
+    ]
+   }
+  },
+  {
+   "id": "skibidi-chars",
+   "text": "Name a Skibidi Toilet character",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "skibidi toilet|toilet",
+     "cameraman|camera man",
+     "speakerman|speaker man",
+     "tv man|tvman"
+    ],
+    "2": [
+     "titan cameraman",
+     "titan speakerman",
+     "titan tv man",
+     "g-toilet|g toilet|gman toilet"
+    ],
+    "3": [
+     "scientist toilet",
+     "astro toilet|astro",
+     "plunger cameraman",
+     "clockman|clock man",
+     "upgraded titan clockman"
+    ]
+   }
+  },
+  {
+   "id": "slang-g",
+   "text": "A brainrot slang word that starts with G",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "gyatt|gyat",
+     "goated|goat",
+     "glazing|glaze|glazer"
+    ],
+    "2": [
+     "goofy ahh|goofy",
+     "gng|gang",
+     "ghosting|ghosted",
+     "glow up"
+    ],
+    "3": [
+     "gatekeep|gatekeeping",
+     "girl dinner",
+     "gegagedigedagedago|gedagedigedagedago",
+     "grimace shake",
+     "gigachad",
+     "gg"
+    ]
+   }
+  },
+  {
+   "id": "slang-s",
+   "text": "A brainrot slang word that starts with S",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "sigma",
+     "skibidi",
+     "sus|sussy",
+     "slay"
+    ],
+    "2": [
+     "sheesh",
+     "simp",
+     "stan",
+     "situationship",
+     "sybau"
+    ],
+    "3": [
+     "salty",
+     "sending me|sent me",
+     "side eye|bombastic side eye",
+     "skill issue",
+     "sauce",
+     "sigma male"
+    ]
+   }
+  },
+  {
+   "id": "streaks",
+   "text": "Something you can have a streak of",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "snapchat|snap streak|snapchat streak",
+     "duolingo|duolingo streak",
+     "mewing|mewing streak"
+    ],
+    "2": [
+     "gym|gym streak",
+     "wordle",
+     "tiktok|tiktok streak"
+    ],
+    "3": [
+     "locking in|lock in",
+     "bereal",
+     "no phone",
+     "monkeytype",
+     "leetcode",
+     "chess|chess.com"
+    ]
+   }
+  },
+  {
+   "id": "streamers",
+   "text": "A streamer brainrot kids are obsessed with",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "kai cenat|kai",
+     "ishowspeed|speed|i show speed",
+     "mrbeast|mr beast"
+    ],
+    "2": [
+     "duke dennis",
+     "adin ross",
+     "caseoh|case oh",
+     "fanum",
+     "jynxzi"
+    ],
+    "3": [
+     "xqc",
+     "agent 00|agent",
+     "plaqueboymax|plaqueboy max",
+     "n3on|neon",
+     "lacy",
+     "jasontheween|jason the ween",
+     "sketch",
+     "druski"
+    ]
+   }
+  },
+  {
+   "id": "tiktok-trend",
+   "text": "A TikTok trend everyone did",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "very demure very mindful|demure|very demure",
+     "brat summer|brat",
+     "apple dance",
+     "6 7|67|six seven"
+    ],
+    "2": [
+     "roman empire",
+     "girl dinner",
+     "mob wife|mob wife aesthetic",
+     "italian brainrot",
+     "jet2 holiday|nothing beats a jet2 holiday"
+    ],
+    "3": [
+     "tube girl",
+     "chill guy",
+     "grimace shake",
+     "mewing",
+     "aura farming|boat kid|aura farming boat",
+     "labubu"
+    ]
+   }
+  },
+  {
+   "id": "viral-person",
+   "text": "A viral internet person (not a streamer)",
+   "pack": "brainrot",
+   "answers": {
+    "1": [
+     "hawk tuah girl|hawk tuah|haliey welch",
+     "baby gronk",
+     "the rizzler|rizzler"
+    ],
+    "2": [
+     "6 7 kid|67 kid",
+     "corn kid",
+     "quandale dingle",
+     "livvy dunne",
+     "costco guys|we bring the boom"
+    ],
+    "3": [
+     "boat kid|aura farming kid|rayyan arkan dikha",
+     "jools lebron|demure girl",
+     "tube girl",
+     "hasbulla",
+     "bombastic side eye girl",
+     "tiktok rizz party|rizz party"
+    ]
+   }
+  }
+ ]
+}

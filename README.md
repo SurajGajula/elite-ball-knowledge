@@ -10,20 +10,47 @@ Everything runs in one free Cloudflare Worker:
 | Prompts, pick counts, review queue | Durable Object `Store` (SQLite) |
 | Bot playtests + AI drafting | Workers AI (free daily allowance) |
 
-Players need no account. Editors sign in to the Lab with one shared password.
+Players need no account and there is no login. Prompts are managed in `content/categories.json`.
 
 ## Deploy
 
 1. In Cloudflare, go to Workers & Pages → Create → Import a repository, and pick this repo.
    - Deploy command: `npx wrangler deploy`
    - Leave the build command empty.
-2. Set the editor password: Worker → Settings → Variables and Secrets → Add → type **Secret**, name `EDITOR_KEY`, value: a long password.
-3. Open the site, go to Lab, and sign in with that password.
-4. Build prompts with **Build from Wikidata**, or import JSON with **Bulk import**.
+2. That's it. On first load the Worker builds every category, one at a time (a few seconds each). The Lab shows progress and any that failed.
 
 Every push to `main` redeploys automatically.
 
+## Adding and editing categories
+
+Edit `content/categories.json` and push (or ask Claude to). On deploy, new or changed categories rebuild automatically.
+
+Wikidata categories:
+```json
+{"id": "dog-breeds", "text": "Name a dog breed", "wikidata": {"class": "dog breed"}}
+{"id": "pixar-movies", "text": "Name a Pixar movie", "wikidata": {"class": "film", "rel": "instance+sub", "filters": [["P272", "Pixar"]]}}
+```
+- **`class`:** a name (it's looked up) or a Q-id.
+- **`rel`:** `instance` (default try), `subclass` or `instance+sub`.
+- **`filters`:** [property, value] pairs.
+
+Hand-made categories list their answers by tier, written as `"name|alias|alias"`:
+```json
+{"id": "meme-animal", "text": "A meme animal", "answers": {"1": ["moo deng"], "2": ["big floppa|floppa"], "3": ["bingus"]}}
+```
+
+Optional tweaks on any category:
+- `"remove": ["name"]`
+- `"add": [["name|alias", 3]]`
+- `"tiers": {"name": 1}`
+- `"aliases": {"name": ["alt"]}`
+- `"active": false` hides the category.
+- `"playtest": false` skips the bot playtest.
+- `"max"` / `"min"` (minimum Wikipedia language links).
+
 ## Optional settings (Worker → Settings → Variables and Secrets)
+
+- `EDITOR_KEY` (secret): turns the in-site Lab editor back on, with this as the password.
 
 - `WORKERS_AI_MODEL`: switches the Workers AI model. The default is `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. A smaller model, such as `@cf/meta/llama-3.1-8b-instruct-fast`, allows many more playtests per day on the free allowance.
 - `AI_API_KEY` (secret), `AI_BASE_URL`, `AI_MODEL`: use any OpenAI-compatible free tier (Groq by default) instead of Workers AI.

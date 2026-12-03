@@ -103,6 +103,7 @@ details ul{padding-left:20px;margin:8px 0}
 <div class="row"><label>Answer<input id="aaName" maxlength="40"></label><label>Other spellings (comma)<input id="aaAli" maxlength="120" placeholder="tung tung, sahur"></label></div>
 <div class="row"><label id="aaTierL">Tier<select id="aaTier"><option value="1">common</option><option value="2" selected>mid</option><option value="3">deep cut</option></select></label><button style="flex:0 1 160px">Add</button></div>
 <p class="note">Re-adding an existing answer merges the new spellings into it.</p></form></div>
+<div class="card hide" id="buildCard"><h3>Building</h3><div id="builds"></div></div>
 <div class="card"><h3>Review queue</h3><div id="queue"><p class="note">Nothing waiting.</p></div></div>
 <div class="card hide" id="wdCard"><h3>Build a prompt from Wikidata</h3>
 <p class="note" style="margin:0 0 10px">For any topic with a clear category (anime series, fast food chains, Pokémon, rappers, countries…). Answers and spellings come from Wikidata. Starting tiers come from how many Wikipedias cover each item.</p>
@@ -152,7 +153,7 @@ const WD={
   const j=await(await fetch(u)).json();return(j.search||[]).map(x=>({id:x.id,label:x.label||x.id,desc:x.description||'',m:(x.match&&x.match.text)||x.label||''}))},
  async sparql(q){const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{headers:{Accept:'application/sparql-results+json'}});
   if(!r.ok)throw new Error('Wikidata query failed ('+r.status+'). Try fewer answers or turn off subtypes.');return(await r.json()).results.bindings},
- path:src=>src.sub?'wdt:P31/wdt:P279*':'wdt:P31',
+ path:src=>src.rel==='subclass'?'wdt:P279':src.sub?'wdt:P31/wdt:P279*':'wdt:P31',
  qid:u=>String(u).split('/').pop(),
  async build(src){const q=`SELECT ?item ?label ?links (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) (SAMPLE(?t) AS ?title) WHERE {
  { SELECT ?item ?links WHERE { ?item ${WD.path(src)} wd:${src.cls} ; wikibase:sitelinks ?links . FILTER(?links >= ${Math.max(0,+src.min||0)}) ${src.extra||''} } ORDER BY DESC(?links) LIMIT ${Math.min(500,Math.max(10,+src.max||200))} }
@@ -363,13 +364,13 @@ $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button'
 
 /* ---------- lab ---------- */
 let sel=null,headSig='';
-function srcLine(P){return WD.ok(P.source)?`<p class="note" style="margin:0 0 8px">Source: <a href="https://www.wikidata.org/wiki/${P.source.cls}" target="_blank" rel="noopener">Wikidata · ${esc(P.source.label||P.source.cls)}</a>. Unknown answers are checked live.</p>`:'<p class="note" style="margin:0 0 8px">Hand-curated. Unknown answers go to a lobby vote.</p>'}
+function srcLine(P){return WD.ok(P.source)?`<p class="note" style="margin:0 0 8px">Source: <a href="https://www.wikidata.org/wiki/${P.source.cls}" target="_blank" rel="noopener">Wikidata · ${esc(P.source.label||P.source.cls)} (${esc(P.source.cls)})</a>${P.report&&P.report.clsDesc?` · ${esc(P.report.clsDesc)}`:''}${P.source.extra?' · filtered':''}. Unknown answers are checked live.</p>`:'<p class="note" style="margin:0 0 8px">Hand-curated. Unknown answers go to a lobby vote.</p>'}
 function repLine(P){const r=P.report;if(!r)return '<p class="note" style="margin:0 0 8px">Not tested yet.</p>';
  const bad=(r.bots&&r.coverage<60)||(r.junk&&r.junk.length)||(r.total<15);
  return `<div class="q" style="margin:0 0 10px"><b>${bad?'Needs work':'Looks good'}</b> <span class="note">· tested ${esc(r.at)}</span><br>
  <small>${+r.total||0} answers · ${+r.wiki||0} found on Wikipedia${r.bots?` · bots covered ${+r.coverage}% of ${+r.bots} answers (${+r.distinct||0} different)`:r.botError?' · bot playtest unavailable':''}${r.junk&&r.junk.length?` · <b>accepted junk:</b> ${r.junk.map(esc).join(', ')}`:r.bots?' · no junk accepted':''}${r.total<15?' · too few answers':''}</small>
  ${r.missing&&r.missing.length?`<div class="chips">${r.missing.map(t=>isAdmin?`<button class="tier ${r.missingReal&&r.missingReal.includes(t)?'t1':'ghost'}" data-la="addmiss" data-t="${esc(t)}" title="Add as an answer">+ ${esc(t)}</button>`:`<span class="chip">${esc(t)}</span>`).join('')}</div><small class="note">Bot answers not in the list${r.missingReal&&r.missingReal.length?'. Green ones are confirmed real on Wikidata':''}.</small>`:''}</div>`}
-function permText(){return !db?(dbReady?'The game server could not be reached.':'Loading…'):isAdmin?"You're an editor: approve suggestions, edit tiers, build prompts and import packs.":'Anyone can suggest prompts and answers. Editors sign in below with the editor password.'}
+function permText(){return !db?(dbReady?'The game server could not be reached.':'Loading…'):isAdmin?"You're an editor: approve suggestions, edit tiers, build prompts and import packs.":editorOn?'Anyone can suggest prompts and answers. Editors sign in below with the editor password.':'This is the prompt library. Categories are managed in the repo (content/categories.json): ask Claude to add, remove or tweak one. Players can still suggest answers below.'}
 function renderLab(){$('#labPerm').textContent=permText();
  $('#newPTitle').textContent=isAdmin?'New prompt':'Suggest a prompt';$('#newP').classList.toggle('hide',!canWrite);
  $('#io').classList.toggle('hide',!isAdmin);$('#wdCard').classList.toggle('hide',!isAdmin);
@@ -471,18 +472,21 @@ function wsRoom(name){const code=String(name).replace(/^dc-/,'');return new Prom
   peers:view,onPeers(f,e){subs.add(f);if(e)errs.add(e);queueMicrotask(()=>f({peers:view()}));return()=>subs.delete(f)},
   leave(){closed=true;subs.clear();clearTimeout(tt);try{ws.close()}catch(e){}return Promise.resolve()}};
  connect();setTimeout(()=>{if(!done){done=true;closed=true;try{ws.close()}catch(e){}rej(new Error('timeout'))}},10000)})}
-let dataV=-1;
+let dataV=-1,builds=[],editorOn=false;
 async function loadAll(){const d=await API.req('GET','/data');dataV=d.v;
  prompts=(d.prompts||[]).map(x=>({...x,answers:x.answers||[]})).sort((a,b)=>String(a.text).localeCompare(b.text));
- stats=d.stats||{};sugg=d.suggestions||[];dbReady=true;renderLab();render()}
-async function checkEditor(){isAdmin=false;if(API.key()){const w=await API.req('GET','/whoami').catch(()=>({}));isAdmin=!!w.editor;if(!isAdmin)LS.set('dc-editor','')}
- $('#signIn').classList.toggle('hide',isAdmin);$('#signedIn').classList.toggle('hide',!isAdmin);$('#siWho').textContent=isAdmin?'Signed in as editor':'';headSig='';renderLab()}
+ stats=d.stats||{};sugg=d.suggestions||[];builds=d.builds||[];dbReady=true;renderBuilds();renderLab();render()}
+function renderBuilds(){$('#buildCard').classList.toggle('hide',!builds.length);
+ $('#builds').innerHTML=builds.map(b=>`<div class="q"><b>${esc(b.id)}</b> · ${b.status==='failed'?'<b>failed</b>':esc(b.status)}${b.error?`<br><small>${esc(b.error)}</small>`:''}</div>`).join('')+(builds.some(b=>b.status!=='failed')?'<p class="note">New categories build one at a time, a few seconds each. This page updates by itself.</p>':'')}
+async function checkEditor(){isAdmin=false;const who=await API.req('GET','/whoami').catch(()=>({}));editorOn=!!who.configured;if(editorOn&&API.key()){const w=await API.req('GET','/whoami').catch(()=>({}));isAdmin=!!w.editor;if(!isAdmin)LS.set('dc-editor','')}
+ $('#signIn').classList.toggle('hide',isAdmin||!editorOn);$('#signedIn').classList.toggle('hide',!isAdmin);$('#siWho').textContent=isAdmin?'Signed in as editor':'';headSig='';renderLab()}
 $('#signIn').onsubmit=async e=>{e.preventDefault();const pw=$('#siPass').value;if(!pw)return;LS.set('dc-editor',pw);await checkEditor();$('#siPass').value='';toast(isAdmin?'Signed in as editor':'Wrong password')};
 $('#signOut').onclick=()=>{LS.set('dc-editor','');checkEditor()};
 (async()=>{try{await loadAll();db=API;canWrite=true;roomNs={join:wsRoom}}catch(e){roomNs=null;dbReady=true}
  render();renderLab();checkEditor();
  setInterval(async()=>{if(document.hidden||!db)return;if($('#labView').classList.contains('hide')&&R)return;
   try{const v=await API.req('GET','/version');if(v.v!==dataV)loadAll()}catch(e){}},15000);
+ setInterval(()=>{if(builds.some(b=>b.status==='pending'||b.status==='building'))loadAll().catch(()=>{})},5000);
 })();
 }
 </script>

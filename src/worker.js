@@ -1,5 +1,6 @@
 // Deep Cut on Cloudflare: one Worker serves the site, the API, live game rooms and free AI.
 import { DurableObject } from "cloudflare:workers";
+import CONTENT from "../content/categories.json";
 
 const J = (b, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -69,22 +70,78 @@ export class Store extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS prompts(id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER);
       CREATE TABLE IF NOT EXISTS stats(pid TEXT PRIMARY KEY, counts TEXT NOT NULL DEFAULT '{}', total INTEGER NOT NULL DEFAULT 0);
       CREATE TABLE IF NOT EXISTS suggestions(id TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER);
-      CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v INTEGER);`);
+      CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v INTEGER);
+      CREATE TABLE IF NOT EXISTS builds(id TEXT PRIMARY KEY, hash TEXT, status TEXT, error TEXT, attempts INTEGER DEFAULT 0, at INTEGER);`);
   }
-  version() {
+  // Compare content/categories.json (bundled at deploy) with what has been built; queue anything new or changed.
+  async ensureSync() {
+    const all = hash(JSON.stringify(CONTENT));
+    const cur = this.sql.exec("SELECT v FROM meta WHERE k='content'").toArray()[0];
+    if (!cur || cur.v !== all) {
+      const cats = (CONTENT.categories || []).filter((c) => c && /^[a-z0-9-]{1,48}$/.test(c.id || ""));
+      const ids = new Set(cats.map((c) => c.id));
+      for (const r of this.sql.exec("SELECT id,data FROM prompts").toArray()) {
+        if (!ids.has(r.id) && JSON.parse(r.data).origin === "repo") { this.sql.exec("DELETE FROM prompts WHERE id=?", r.id); this.sql.exec("DELETE FROM builds WHERE id=?", r.id); }
+      }
+      for (const c of cats) {
+        const h = String(hash(JSON.stringify(c)));
+        const b = this.sql.exec("SELECT hash FROM builds WHERE id=?", c.id).toArray()[0];
+        if (b && b.hash === h) continue;
+        if (c.wikidata) {
+          this.sql.exec("INSERT INTO builds(id,hash,status,error,attempts,at) VALUES(?,?,'pending',NULL,0,?) ON CONFLICT(id) DO UPDATE SET hash=excluded.hash,status='pending',error=NULL,attempts=0,at=excluded.at", c.id, h, Date.now());
+        } else {
+          this.savePrompt(c.id, { text: c.text, pack: c.pack || "custom", active: c.active !== false, answers: applyOverrides(manualAnswers(c), c), source: null, report: { at: today(), total: 0 }, origin: "repo" });
+          this.sql.exec("INSERT INTO builds(id,hash,status,error,attempts,at) VALUES(?,?,'done',NULL,0,?) ON CONFLICT(id) DO UPDATE SET hash=excluded.hash,status='done',error=NULL,at=excluded.at", c.id, h, Date.now());
+        }
+      }
+      this.sql.exec("INSERT INTO meta(k,v) VALUES('content',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", all);
+      this.touch();
+    }
+    if (this.sql.exec("SELECT 1 FROM builds WHERE status='pending' LIMIT 1").toArray().length && !(await this.ctx.storage.getAlarm())) {
+      await this.ctx.storage.setAlarm(Date.now() + 500);
+    }
+  }
+  savePrompt(id, obj) {
+    const data = JSON.stringify(obj);
+    this.sql.exec("INSERT INTO prompts(id,data,updated) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data, updated=excluded.updated", id, data, Date.now());
+  }
+  // Build one queued Wikidata category per alarm (keeps each run well under the free plan's per-run fetch limit).
+  async alarm() {
+    const job = this.sql.exec("SELECT id,attempts FROM builds WHERE status='pending' ORDER BY at LIMIT 1").toArray()[0];
+    if (!job) return;
+    const c = (CONTENT.categories || []).find((x) => x.id === job.id);
+    if (!c) { this.sql.exec("DELETE FROM builds WHERE id=?", job.id); }
+    else {
+      this.sql.exec("UPDATE builds SET status='building', at=? WHERE id=?", Date.now(), job.id);
+      try {
+        const built = await buildWikidata(this.env, c);
+        this.savePrompt(c.id, { text: c.text, pack: c.pack || "custom", active: c.active !== false, ...built, origin: "repo" });
+        this.sql.exec("UPDATE builds SET status='done', error=NULL, at=? WHERE id=?", Date.now(), c.id);
+      } catch (e) {
+        const n = (job.attempts || 0) + 1;
+        this.sql.exec("UPDATE builds SET status=?, error=?, attempts=?, at=? WHERE id=?", n >= 3 ? "failed" : "pending", String((e && e.message) || e).slice(0, 300), n, Date.now(), c.id);
+      }
+      this.touch();
+    }
+    if (this.sql.exec("SELECT 1 FROM builds WHERE status='pending' LIMIT 1").toArray().length) await this.ctx.storage.setAlarm(Date.now() + 2000);
+  }
+  async version() {
+    await this.ensureSync();
     const r = this.sql.exec("SELECT v FROM meta WHERE k='v'").toArray()[0];
     return r ? r.v : 0;
   }
   touch() {
     this.sql.exec("INSERT INTO meta(k,v) VALUES('v',1) ON CONFLICT(k) DO UPDATE SET v=v+1");
   }
-  all() {
+  async all() {
+    await this.ensureSync();
     const prompts = this.sql.exec("SELECT id,data FROM prompts").toArray().map((r) => ({ id: r.id, ...JSON.parse(r.data) }));
     const stats = {};
     for (const r of this.sql.exec("SELECT pid,counts,total FROM stats")) stats[r.pid] = { counts: JSON.parse(r.counts), total: r.total };
     const suggestions = this.sql.exec("SELECT id,data,ts FROM suggestions ORDER BY ts DESC LIMIT 200").toArray()
       .map((r) => ({ id: r.id, ts: r.ts, ...JSON.parse(r.data) }));
-    return { v: this.version(), prompts, stats, suggestions };
+    const builds = this.sql.exec("SELECT id,status,error,attempts FROM builds WHERE status!='done'").toArray();
+    return { v: this.sql.exec("SELECT v FROM meta WHERE k='v'").toArray()[0]?.v || 0, prompts, stats, suggestions, builds };
   }
   putPrompt(b) {
     const id = String(b.id || "");
@@ -298,4 +355,129 @@ Return {"answers":["..."]}`);
     added++;
   }
   return { added, dropped };
+}
+
+/* ---------------- Building prompts from content/categories.json ---------------- */
+const UA = "DeepCutGame/1.0 (party game; https://github.com/SurajGajula/elite-ball-knowledge)";
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const today = () => new Date().toISOString().slice(0, 10);
+const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/(.)\1{2,}/g, "$1$1").trim().replace(/^(the|a|an) /, "");
+const nkey = (s) => norm(s).replace(/ /g, "");
+function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
+function match(answers, text) {
+  const k = nkey(text); if (!k) return null;
+  for (const a of answers) if ([a.name, ...(a.aliases || [])].map(nkey).includes(k)) return a;
+  for (const a of answers) for (const x of [a.name, ...(a.aliases || [])].map(nkey)) { const tol = x.length >= 9 ? 2 : x.length >= 5 ? 1 : 0; if (tol && lev(k, x) <= tol) return a; }
+  return null;
+}
+const parseEntry = (s, tier) => { const [name, ...aliases] = String(s).split("|").map((x) => x.trim()).filter(Boolean); return { name: name.slice(0, 60), aliases: aliases.slice(0, 12), tier }; };
+function manualAnswers(c) {
+  const out = [];
+  for (const t of [1, 2, 3]) for (const s of (c.answers && c.answers[String(t)]) || []) out.push(parseEntry(s, t));
+  return out;
+}
+function applyOverrides(list, c) {
+  let A = list;
+  if (Array.isArray(c.remove) && c.remove.length) { const rm = new Set(c.remove.map(nkey)); A = A.filter((a) => !rm.has(nkey(a.name))); }
+  for (const [s, t] of Array.isArray(c.add) ? c.add : []) {
+    const e = parseEntry(s, [1, 2, 3].includes(+t) ? +t : 2), ex = A.find((a) => nkey(a.name) === nkey(e.name));
+    if (ex) { ex.tier = e.tier; ex.aliases = [...new Set([...(ex.aliases || []), ...e.aliases])]; } else A.push(e);
+  }
+  if (c.tiers && typeof c.tiers === "object") for (const [n, t] of Object.entries(c.tiers)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex && [1, 2, 3].includes(+t)) ex.tier = +t; }
+  if (c.aliases && typeof c.aliases === "object") for (const [n, al] of Object.entries(c.aliases)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex) ex.aliases = [...new Set([...(ex.aliases || []), ...[].concat(al).map(String)])]; }
+  return A;
+}
+async function wdSearch(term) {
+  if (/^Q\d+$/.test(term)) return [{ id: term, label: term, desc: "" }];
+  const r = await fetch("https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=3&search=" + encodeURIComponent(term), { headers: { "User-Agent": UA } });
+  const j = await r.json();
+  return (j.search || []).map((x) => ({ id: x.id, label: x.label || x.id, desc: x.description || "" }));
+}
+async function sparql(q) {
+  const r = await fetch("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(q), { headers: { Accept: "application/sparql-results+json", "User-Agent": UA } });
+  if (!r.ok) throw new Error("Wikidata query failed (" + r.status + ")");
+  return (await r.json()).results.bindings;
+}
+const PATHS = { instance: "wdt:P31", "instance+sub": "wdt:P31/wdt:P279*", subclass: "wdt:P279" };
+async function buildWikidata(env, c) {
+  const w = c.wikidata || {};
+  const max = Math.min(500, Math.max(10, +(c.max || w.max) || 200)), min = Math.max(0, +(c.min ?? w.min ?? 3));
+  // Resolve filters like ["P272","Pixar"] to Wikidata ids.
+  let extra = "";
+  for (const f of Array.isArray(w.filters) ? w.filters : []) {
+    const [prop, val] = f;
+    if (!/^P\d+$/.test(prop || "")) throw new Error("bad filter property " + prop);
+    const hit = (await wdSearch(String(val)))[0];
+    if (!hit) throw new Error("could not find filter value " + val);
+    extra += ` ?item wdt:${prop} wd:${hit.id} .`;
+  }
+  const cands = (await wdSearch(String(w.class || w.cls || ""))).slice(0, w.cls ? 1 : 3);
+  if (!cands.length) throw new Error("could not find a Wikidata class for " + (w.class || w.cls));
+  const rels = w.rel ? [w.rel] : ["instance", "subclass", "instance+sub"];
+  let rows = [], used = null, rel = null;
+  outer: for (const cand of cands) for (const r of rels) {
+    if (!PATHS[r]) throw new Error("unknown rel " + r);
+    const q = `SELECT ?item ?label ?links (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) (SAMPLE(?t) AS ?title) WHERE {
+ { SELECT ?item ?links WHERE { ${extra} ?item ${PATHS[r]} wd:${cand.id} ; wikibase:sitelinks ?links . FILTER(?links >= ${min}) } ORDER BY DESC(?links) LIMIT ${max} }
+ ?item rdfs:label ?label . FILTER(LANG(?label)="en")
+ OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias)="en") }
+ OPTIONAL { ?art schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }
+} GROUP BY ?item ?label ?links ORDER BY DESC(?links)`;
+    rows = await sparql(q);
+    if (rows.length >= 10 || (w.rel && rows.length)) { used = cand; rel = r; break outer; }
+  }
+  if (!used) throw new Error(`no answers found for "${w.class || w.cls}" (tried ${cands.map((x) => x.label + " " + x.id).join(", ")})`);
+  const seen = new Set(), A = [];
+  for (const r of rows) {
+    const name = String(r.label.value).slice(0, 60), k = nkey(name);
+    if (!k || seen.has(k) || /^Q\d+$/.test(name)) continue;
+    seen.add(k);
+    const aliases = String(r.aliases ? r.aliases.value : "").split("|").map((x) => x.trim()).filter((a) => a && a.length <= 40 && nkey(a).length >= 2 && nkey(a) !== k).slice(0, 8);
+    const a = { name, aliases, tier: 2, qid: r.item.value.split("/").pop(), links: +r.links.value };
+    if (r.title) a.title = String(r.title.value);
+    A.push(a);
+  }
+  // Popularity: English Wikipedia pageviews (last 60 days), 50 titles per request.
+  const withT = A.filter((a) => a.title);
+  for (let i = 0; i < withT.length; i += 50) {
+    const b = withT.slice(i, i + 50);
+    try {
+      const r = await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageviews&pvipdays=60&titles=" + encodeURIComponent(b.map((a) => a.title).join("|")), { headers: { "User-Agent": UA } });
+      const q = (await r.json()).query || {};
+      const nmap = new Map((q.normalized || []).map((x) => [x.from, x.to]));
+      const pv = new Map(Object.values(q.pages || {}).map((p) => [p.title, Object.values(p.pageviews || {}).reduce((s, v) => s + (v || 0), 0)]));
+      for (const a of b) a.pv = pv.get(nmap.get(a.title) || a.title) || 0;
+    } catch { /* keep going without views */ }
+  }
+  const report = { at: today(), total: A.length, wiki: withT.length, cls: used.id, clsLabel: used.label, clsDesc: used.desc, rel };
+  // Bot playtest (free Workers AI): what people actually think of first.
+  if (c.playtest !== false) {
+    try {
+      const d = await playtest(env, c.text);
+      const cnt = {}, miss = {};
+      let hit = 0;
+      for (const t of d.answers) { const m = match(A, t); if (m) { hit++; cnt[nkey(m.name)] = (cnt[nkey(m.name)] || 0) + 1; } else { const k = norm(t); if (k) miss[k] = (miss[k] || 0) + 1; } }
+      for (const a of A) a.bot = cnt[nkey(a.name)] || 0;
+      Object.assign(report, {
+        bots: d.answers.length, coverage: d.answers.length ? Math.round((100 * hit) / d.answers.length) : 0,
+        distinct: Object.keys(cnt).length + Object.keys(miss).length,
+        missing: Object.entries(miss).sort((x, y) => y[1] - x[1]).slice(0, 12).map((x) => x[0]),
+        junk: (d.decoys || []).filter((t) => match(A, t)).slice(0, 10),
+      });
+    } catch { report.botError = 1; }
+  }
+  // Blend signals and rank: top 15% common, next 35% mid, rest deep cuts.
+  const mP = Math.max(0, ...A.map((a) => a.pv || 0)), mL = Math.max(0, ...A.map((a) => a.links || 0)), mB = Math.max(0, ...A.map((a) => a.bot || 0));
+  const score = (a) => {
+    const s = [];
+    s.push(a.title && mP > 0 ? Math.log10((a.pv || 0) + 1) / Math.log10(mP + 1) : (mL > 0 ? 0.6 * Math.log10((a.links || 0) + 1) / Math.log10(mL + 1) : 0));
+    if (report.bots && mB > 0) s.push(Math.sqrt((a.bot || 0) / mB));
+    return s.reduce((x, y) => x + y) / s.length;
+  };
+  const ranked = A.map((a) => [a, score(a)]).sort((x, y) => y[1] - x[1]), n = ranked.length;
+  ranked.forEach(([a], i) => { a.tier = i < Math.max(1, Math.round(n * 0.15)) ? 1 : i < Math.round(n * 0.5) ? 2 : 3; });
+  report.ranked = n;
+  const answers = applyOverrides(A, c);
+  report.total = answers.length;
+  return { answers, report, source: { type: "wikidata", cls: used.id, label: used.label, rel, sub: rel === "instance+sub", extra } };
 }

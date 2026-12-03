@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Deep Cut</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Anton&family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: loud, goofy party game — a group chat that turned into a game show.
+   IDEA: a meme sticker sheet; every prompt is an Impact-style caption slapped on a card.
+   PICTURE: the live prompt card itself, huge, tilted, with a hard drop shadow.
+   COLOUR and TYPE: highlighter yellow ground, ink-black outlines, hot red + cobalt accents; Anton captions, Rubik body.
+   LAYOUT: one centred column of stickers (play), two-pane workbench (lab) that stacks on phones. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffe94a,#10204f);--ink:light-dark(#141414,#fff4c2);--card:light-dark(#fff,#1b2f73);
+--line:light-dark(#141414,#05091c);--red:#ff2e4d;--blue:light-dark(#2d5bff,#7fa0ff);--mute:light-dark(#5a5440,#b9b6d8);--soft:light-dark(#fff7b8,#24398a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.cap{font-family:Anton,Impact,sans-serif;font-weight:400;letter-spacing:.01em;line-height:1.05;margin:0}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px max(4vw,14px);border-bottom:3px solid var(--line);background:var(--card)}
+header h1{font-size:34px;transform:rotate(-2deg)}
+header h1 span{color:var(--red)}
+nav{margin-left:auto;display:flex;gap:6px}
+nav button{background:transparent;color:var(--ink);box-shadow:none}
+nav button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+main{max-width:1100px;margin:0 auto;padding:clamp(16px,3vw,36px) max(4vw,14px) 60px}
+.card{background:var(--card);border:3px solid var(--line);border-radius:14px;box-shadow:6px 6px 0 var(--line);padding:clamp(16px,3vw,26px);margin-bottom:22px}
+button,.btn{font:600 16px Rubik,sans-serif;min-height:44px;padding:8px 16px;border:3px solid var(--line);border-radius:10px;background:var(--red);color:#fff;cursor:pointer;box-shadow:3px 3px 0 var(--line)}
+button.ghost{background:var(--card);color:var(--ink)}button.blue{background:var(--blue);color:#fff}
+button:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--line)}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+input,select,textarea{font:16px Rubik,sans-serif;min-height:44px;padding:8px 12px;border:3px solid var(--line);border-radius:10px;background:var(--soft);color:var(--ink);width:100%}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label input,label select{margin-top:4px}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 140px}
+.note{color:var(--mute);font-size:14px;margin:8px 0 0}
+.hero{text-align:center;padding-top:32px}
+.hero h2{font-size:clamp(44px,9vw,84px);transform:rotate(-3deg);text-shadow:4px 4px 0 var(--red)}
+.hero p{font-size:18px;max-width:34ch;margin:14px auto 22px}
+.prompt{background:var(--blue);color:#fff;transform:rotate(-1.2deg);text-align:center;padding:28px 18px}
+.prompt h2{font-size:clamp(30px,6vw,52px);text-wrap:balance;text-shadow:3px 3px 0 var(--line);margin:8px 0}
+.prompt .meta{display:flex;justify-content:space-between;font-weight:800;font-size:14px}
+.timer{font:400 44px Anton,sans-serif;color:#fff;text-shadow:3px 3px 0 var(--line)}
+.code{font:400 clamp(56px,12vw,96px) Anton,sans-serif;letter-spacing:.12em;color:var(--red);text-shadow:4px 4px 0 var(--line)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.chip{border:2px solid var(--line);border-radius:999px;padding:4px 12px;font-weight:600;font-size:14px;background:var(--soft)}
+.chip.on{background:var(--ink);color:var(--card)}
+.stk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center;border:3px solid var(--line);border-radius:12px;padding:12px 14px;margin:10px 0;background:var(--card);box-shadow:4px 4px 0 var(--line);animation:pop .35s cubic-bezier(.3,1.6,.5,1) both}
+.stk:nth-child(odd){transform:rotate(.6deg)}.stk:nth-child(even){transform:rotate(-.6deg)}
+.stk .who{font-size:13px;color:var(--mute);font-weight:600}.stk .ans{font-weight:800;font-size:19px;overflow-wrap:anywhere}
+.stk .pts{grid-row:span 3;font:400 34px Anton,sans-serif;color:var(--red);white-space:nowrap}
+.stk.me{background:var(--soft)}.stk .tag{font-size:13px}
+@keyframes pop{from{opacity:0;scale:.6}}
+@media(prefers-reduced-motion:reduce){.stk{animation:none}}
+.board{list-style:none;padding:0;margin:0}.board li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:2px dashed var(--line);font-weight:600}
+.board li b{font-family:Anton,sans-serif;font-weight:400;font-size:22px;white-space:nowrap}
+.vote{display:flex;gap:8px;align-items:center;padding:8px 0;border-bottom:2px dashed var(--line)}.vote span{flex:1;font-weight:800;overflow-wrap:anywhere}
+.vote button{min-width:56px;padding:6px}.vote button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.lab{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:22px;align-items:start}
+@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}
+.plist{max-height:520px;overflow:auto;margin-top:10px}
+.plist button{display:block;width:100%;text-align:left;margin:0 0 8px;background:var(--card);color:var(--ink);box-shadow:2px 2px 0 var(--line);font-weight:600;font-size:15px}
+.plist button[aria-current=true]{background:var(--ink);color:var(--card)}
+.plist small{display:block;font-weight:400;opacity:.75}
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:2px dashed var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--mute)}td.n{text-align:right;white-space:nowrap}
+.tier{min-height:32px;padding:2px 10px;font-size:13px;box-shadow:none;border-width:2px}
+.t1{background:#9be7a6;color:#141414}.t2{background:#ffc94d;color:#141414}.t3{background:var(--red);color:#fff}
+.x{background:transparent;color:var(--ink);box-shadow:none;min-width:44px;padding:4px}
+.q{border:2px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--soft)}
+.q .row{margin-top:8px}.q button{flex:0 1 auto;min-height:36px;padding:4px 10px;font-size:14px}
+h3{font-size:26px;margin-bottom:10px}
+#toast{position:fixed;left:50%;bottom:20px;translate:-50% 0;background:var(--ink);color:var(--card);padding:10px 16px;border-radius:10px;font-weight:600;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
+#toast.on{opacity:1}
+details summary{cursor:pointer;font-weight:800;min-height:32px}
+details ul{padding-left:20px;margin:8px 0}
+.hide{display:none!important}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}}
+</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head><body>
+<header><h1>DEEP <span>CUT</span></h1>
+<nav><button id="tabPlay" aria-pressed="true">Play</button><button id="tabLab" aria-pressed="false">Lab</button></nav></header>
+<main>
+<section id="play"><div id="stage"></div></section>
+
+<section id="labView" class="hide">
+<div class="card"><h3>The Lab</h3>
+<p style="margin:0">This is where the prompt database lives, for any topic. Every answer has a tier (common, mid or deep cut). Once a prompt has been played enough, live pick counts take over from the tier. Prompts built from Wikidata also check unknown answers live during games.</p>
+<p class="note" id="labPerm">Loading…</p>
+<form id="signIn" class="row" style="margin-top:12px"><input id="siPass" type="password" autocomplete="current-password" placeholder="Editor password" aria-label="Editor password"><button class="ghost" style="flex:0 1 140px">Sign in</button></form>
+<p class="row hide" id="signedIn" style="margin-top:12px"><span class="note" id="siWho"></span><button class="ghost" id="signOut" style="flex:0 1 120px">Sign out</button></p></div>
+<div class="lab">
+<div>
+<div class="card"><input id="pSearch" placeholder="Search prompts" aria-label="Search prompts"><div class="plist" id="pList"></div></div>
+<div class="card"><h3 id="newPTitle">Suggest a prompt</h3>
+<form id="newP"><label>Prompt<input id="npText" maxlength="90" placeholder="Name a pasta shape"></label>
+<label>Answers (comma separated)<input id="npAns" placeholder="penne, farfalle, orecchiette"></label>
+<button>Submit</button></form></div>
+</div>
+<div>
+<div class="card" id="pDetail"><div id="pHead"><p class="note">Pick a prompt to see its answers.</p></div><div id="ansT"></div>
+<form id="addAns" class="hide" style="margin-top:16px"><h3 id="addTitle" style="font-size:22px">Suggest an answer</h3>
+<div class="row"><label>Answer<input id="aaName" maxlength="40"></label><label>Other spellings (comma)<input id="aaAli" maxlength="120" placeholder="tung tung, sahur"></label></div>
+<div class="row"><label id="aaTierL">Tier<select id="aaTier"><option value="1">common</option><option value="2" selected>mid</option><option value="3">deep cut</option></select></label><button style="flex:0 1 160px">Add</button></div>
+<p class="note">Re-adding an existing answer merges the new spellings into it.</p></form></div>
+<div class="card"><h3>Review queue</h3><div id="queue"><p class="note">Nothing waiting.</p></div></div>
+<div class="card hide" id="wdCard"><h3>Build a prompt from Wikidata</h3>
+<p class="note" style="margin:0 0 10px">For any topic with a clear category (anime series, fast food chains, Pokémon, rappers, countries…). Answers and spellings come from Wikidata. Starting tiers come from how many Wikipedias cover each item.</p>
+<form id="wdFind" class="row"><input id="wdQ" placeholder="What kind of thing? e.g. anime television series" aria-label="Category to search"><button style="flex:0 1 110px">Find</button></form>
+<div id="wdClasses"></div>
+<form id="wdForm" class="hide" style="margin-top:12px"><p id="wdPicked" style="margin:0 0 10px;font-weight:600"></p>
+<label>Prompt<input id="wdText" maxlength="90"></label>
+<div class="row"><label>Max answers<input id="wdMax" type="number" min="20" max="500" value="200"></label><label>Min wiki links<input id="wdMin" type="number" min="0" max="200" value="3"></label></div>
+<label style="display:flex;gap:10px;align-items:center"><input id="wdSub" type="checkbox" style="width:22px;min-height:22px"> Include subtypes (broader, slower)</label>
+<label style="display:flex;gap:10px;align-items:center"><input id="wdBots" type="checkbox" checked style="width:22px;min-height:22px"> Run bot playtest (needs the free AI function)</label>
+<details><summary>Extra filter (advanced SPARQL)</summary><textarea id="wdExtra" rows="2" placeholder="?item wdt:P495 wd:Q17 .   # only things from Japan"></textarea></details>
+<div class="row" style="margin-top:10px"><button type="button" class="ghost" id="wdPrev">Preview</button><button id="wdSave">Save prompt</button></div>
+<div id="wdOut"></div></form></div>
+<div class="card hide" id="io"><h3>Bulk import / export</h3>
+<p class="note" style="margin:0 0 8px">Paste a JSON array such as <code>[{"text":"Name a…","answers":[{"name":"x","aliases":["y"],"tier":3},"plain answer"]}]</code>. A good workflow is to have an LLM draft 50 answers, delete the weak ones, then paste them here.</p>
+<textarea id="ioText" rows="6"></textarea>
+<div class="row" style="margin-top:10px"><button id="ioImport">Import</button><button class="ghost" id="ioExport">Copy all as JSON</button></div></div>
+</div></div>
+</section>
+</main>
+<div id="toast" role="status"></div>
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/(.)\1{2,}/g,'$1$1').trim().replace(/^(the|a|an) /,'');
+const key=s=>norm(s).replace(/ /g,'');
+const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'');
+const TIER={1:35,2:65,3:100},TNAME={1:'common',2:'mid',3:'deep cut'};
+const ANS_T=30,VOTE_T=15;
+let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
+const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+
+function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
+function match(P,text){const k=key(text);if(!k)return null;const A=P.answers||[];
+ for(const a of A)if([a.name,...(a.aliases||[])].map(key).includes(k))return a;
+ for(const a of A)for(const x of [a.name,...(a.aliases||[])].map(key)){const tol=x.length>=9?2:x.length>=5?1:0;if(tol&&lev(k,x)<=tol)return a}
+ return null}
+function basePts(a,st){const counts=st?.counts||{},total=st?.total||0,c=counts[key(a.name)]||0,tp=TIER[a.tier]||65;if(!total)return tp;
+ const sp=Math.max(10,Math.round(100*(1-Math.sqrt(c/total))));const w=Math.min(1,total/40);return Math.round(w*sp+(1-w)*tp)}
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
+/* ---------- Wikidata ---------- */
+const WD={
+ ok:src=>src&&src.type==='wikidata'&&/^Q\d+$/.test(src.cls||''),
+ async search(q){const u='https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=8&origin=*&search='+encodeURIComponent(q);
+  const j=await(await fetch(u)).json();return(j.search||[]).map(x=>({id:x.id,label:x.label||x.id,desc:x.description||'',m:(x.match&&x.match.text)||x.label||''}))},
+ async sparql(q){const r=await fetch('https://query.wikidata.org/sparql?format=json&query='+encodeURIComponent(q),{headers:{Accept:'application/sparql-results+json'}});
+  if(!r.ok)throw new Error('Wikidata query failed ('+r.status+'). Try fewer answers or turn off subtypes.');return(await r.json()).results.bindings},
+ path:src=>src.sub?'wdt:P31/wdt:P279*':'wdt:P31',
+ qid:u=>String(u).split('/').pop(),
+ async build(src){const q=`SELECT ?item ?label ?links (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) (SAMPLE(?t) AS ?title) WHERE {
+ { SELECT ?item ?links WHERE { ?item ${WD.path(src)} wd:${src.cls} ; wikibase:sitelinks ?links . FILTER(?links >= ${Math.max(0,+src.min||0)}) ${src.extra||''} } ORDER BY DESC(?links) LIMIT ${Math.min(500,Math.max(10,+src.max||200))} }
+ ?item rdfs:label ?label . FILTER(LANG(?label)="en")
+ OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias)="en") }
+ OPTIONAL { ?art schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }
+} GROUP BY ?item ?label ?links ORDER BY DESC(?links)`;
+  const rows=await WD.sparql(q),n=rows.length,seen=new Set(),out=[];
+  rows.forEach((r,i)=>{const name=String(r.label.value).slice(0,60),k=key(name);if(!k||seen.has(k))return;seen.add(k);
+   const aliases=String(r.aliases?r.aliases.value:'').split('|').map(x=>x.trim()).filter(a=>a&&a.length<=40&&key(a).length>=2&&key(a)!==k).slice(0,8);
+   const a={name,aliases,tier:i<n*.15?1:i<n*.5?2:3,qid:WD.qid(r.item.value)};if(r.title)a.title=String(r.title.value);out.push(a)});
+  return out},
+ async verify(src,text){const k=key(text);if(k.length<3)return null;
+  const c=(await WD.search(text)).filter(x=>{const m=key(x.m);return m===k||(m.length>=5&&lev(m,k)<=1)});if(!c.length)return null;
+  const q=`SELECT ?item ?label WHERE { VALUES ?item { ${c.slice(0,6).map(x=>'wd:'+x.id).join(' ')} } ?item ${WD.path(src)} wd:${src.cls} . ${src.extra||''} ?item rdfs:label ?label . FILTER(LANG(?label)="en") }`;
+  const rows=await WD.sparql(q);const ok=new Map(rows.map(r=>[WD.qid(r.item.value),r.label.value]));const hit=c.find(x=>ok.has(x.id));
+  return hit?{qid:hit.id,name:String(ok.get(hit.id)).slice(0,60)}:null}
+};
+
+/* ---------- rarity scoring: Wikipedia pageviews + bot playtest ---------- */
+async function pool(items,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}}))}
+const PV={
+ range(){const now=new Date(),end=new Date(now.getFullYear(),now.getMonth(),0),start=new Date(end.getFullYear()-1,end.getMonth()+1,1);
+  const f=(x,d)=>''+x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(d).padStart(2,'0')+'00';return[f(start,1),f(end,end.getDate())]},
+ async views(title){const [a,b]=PV.range();try{const r=await fetch(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/user/${encodeURIComponent(title.replace(/ /g,'_'))}/monthly/${a}/${b}`);
+  if(!r.ok)return 0;const j=await r.json();return(j.items||[]).reduce((s,x)=>s+(x.views||0),0)}catch(e){return 0}},
+ async byQid(qids){const out={};for(let i=0;i<qids.length;i+=80){const rows=await WD.sparql(`SELECT ?item ?title WHERE { VALUES ?item { ${qids.slice(i,i+80).map(q=>'wd:'+q).join(' ')} } ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?title }`);
+  rows.forEach(r=>out[WD.qid(r.item.value)]=r.title.value)}return out},
+ async byName(names){const out={};names=[...new Set(names.map(n=>String(n).replace(/[|#<>\[\]{}]/g,'').trim()).filter(Boolean))];
+  for(let i=0;i<names.length;i+=50){const b=names.slice(i,i+50);
+   const j=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageprops&ppprop=disambiguation&titles='+encodeURIComponent(b.join('|')))).json();
+   const q=j.query||{},nm=new Map((q.normalized||[]).map(x=>[x.from,x.to])),rd=new Map((q.redirects||[]).map(x=>[x.from,x.to]));
+   const good=new Set(Object.values(q.pages||{}).filter(p=>!('missing' in p)&&!('invalid' in p)&&!(p.pageprops&&'disambiguation' in p.pageprops)).map(p=>p.title));
+   b.forEach(n=>{let t=nm.get(n)||n;t=rd.get(t)||t;if(good.has(t))out[n]=t})}return out}
+};
+const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n||0);
+async function scoreAnswers(text,answers,opt,prog){prog=prog||(()=>{});const A=answers.map(a=>({...a,aliases:[...(a.aliases||[])]}));
+ prog('Finding Wikipedia articles…');
+ const nq=A.filter(a=>!a.title&&/^Q\d+$/.test(a.qid||''));if(nq.length){const m=await PV.byQid(nq.map(a=>a.qid)).catch(()=>({}));nq.forEach(a=>{if(m[a.qid])a.title=m[a.qid]})}
+ const nn=A.filter(a=>!a.title);if(nn.length){const tc=x=>x.replace(/\b\w/g,c=>c.toUpperCase());const m=await PV.byName(nn.map(a=>a.name)).catch(()=>({}));
+  const miss=nn.filter(a=>!m[a.name]);const m2=miss.length?await PV.byName(miss.map(a=>tc(a.name))).catch(()=>({})):{};nn.forEach(a=>{const t=m[a.name]||m2[tc(a.name)];if(t)a.title=t})}
+ const wt=A.filter(a=>a.title);let done=0;await pool(wt,8,async a=>{a.pv=await PV.views(a.title);prog(`Pageviews ${++done}/${wt.length}`)});
+ const rep={at:new Date().toLocaleDateString('en-CA'),total:A.length,wiki:wt.length};
+ if(opt.bots&&db){prog('Bot playtest (about 20s)…');
+  try{const d=await API.req('POST','/playtest',{prompt:text});
+   const ans=(d.answers||[]).map(String).filter(Boolean).slice(0,120),dec=(d.decoys||[]).map(String).slice(0,20),P={answers:A},cnt={},miss={};let hit=0;
+   ans.forEach(t=>{const m=match(P,t);if(m){hit++;cnt[key(m.name)]=(cnt[key(m.name)]||0)+1}else{const k=norm(t);if(k)miss[k]=(miss[k]||0)+1}});
+   A.forEach(a=>a.bot=cnt[key(a.name)]||0);
+   rep.bots=ans.length;rep.coverage=ans.length?Math.round(100*hit/ans.length):0;rep.distinct=Object.keys(cnt).length+Object.keys(miss).length;
+   rep.missing=Object.entries(miss).sort((x,y)=>y[1]-x[1]).slice(0,12).map(x=>x[0]);rep.junk=dec.filter(t=>match(P,t)).slice(0,10);
+   if(WD.ok(opt.src)&&rep.missing.length){prog('Checking missing answers on Wikidata…');const real=[];
+    await pool(rep.missing.slice(0,8),4,async t=>{const v=await withTimeout(WD.verify(opt.src,t),6000).catch(()=>null);if(v)real.push(t)});rep.missingReal=real}
+  }catch(e){rep.botError=1}}
+ const mP=Math.max(0,...A.map(a=>a.pv||0)),mB=Math.max(0,...A.map(a=>a.bot||0));
+ const sc=A.map(a=>{const s=[];if(a.title&&mP>0)s.push(Math.log10((a.pv||0)+1)/Math.log10(mP+1));if(rep.bots&&mB>0)s.push(Math.sqrt((a.bot||0)/mB));return s.length?s.reduce((x,y)=>x+y)/s.length:null});
+ const rk=A.map((a,i)=>[i,sc[i]]).filter(x=>x[1]!==null).sort((x,y)=>y[1]-x[1]),n=rk.length;
+ rk.forEach(([i],r)=>{A[i].tier=r<Math.max(1,Math.round(n*.15))?1:r<Math.round(n*.5)?2:3});rep.ranked=n;
+ return{answers:A,report:rep}}
+
+/* ---------- state ---------- */
+let roomNs;let db=null,user=null,canWrite=false,isAdmin=false,dbReady=false;
+let prompts=[],stats={},sugg=[];
+let R=null,G=null,host=null,lastR=-1,myLock=false,myVotes={y:[],n:[],d:0},sentSug=new Set();
+let nick=LS.get('dc-nick');
+
+/* ---------- solo shim: same surface as a named room ---------- */
+function soloRoom(){let pres={};const subs=new Set();const mk=()=>[{peer:'solo',by:null,isMe:true,sameTab:true,kind:'viewer',guest:false,presence:{...pres},updatedAt:Date.now()}];let list=mk();
+ return{solo:true,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}list=mk();queueMicrotask(()=>subs.forEach(f=>f({peers:list})));return Promise.resolve()},
+ peers:()=>list,onPeers(f){subs.add(f);queueMicrotask(()=>f({peers:list}));return()=>subs.delete(f)},leave(){subs.clear();return Promise.resolve()}}}
+
+const players=()=>(R?R.peers():[]).filter(p=>p.presence&&p.presence.nick&&p.presence.role!=='spectator');
+const meP=()=>(R?R.peers():[]).find(p=>p.sameTab);
+const pres=p=>R&&R.presence(p).catch(()=>{});
+
+async function enter(r,asHost,code){R=r;lastR=-1;G=null;
+ pres({nick:clean(nick).slice(0,16)||'player',a:null,v:null});
+ if(asHost){host={g:{ph:'lobby',code,r:0,R:5,p:'',left:0,sc:[],res:[],un:[],top:[],miss:[]},order:[],scores:{},nicks:{},timer:null};G=host.g;pushG()}
+ R.onPeers(()=>{onRoom()},()=>{toast('Lost the game room');leave()});render()}
+function onRoom(){if(!R)return;if(host){G=host.g;hostWatch()}else{const h=R.peers().find(p=>p.presence&&p.presence.role==='host'&&!p.sameTab);G=h?h.presence.g:(G?{...G,gone:1}:null)}render()}
+async function leave(){if(host)clearInterval(host.timer);const r=R;R=null;G=null;host=null;if(r)await r.leave().catch(()=>{});render()}
+
+/* ---------- host engine ---------- */
+function pushG(){if(!host)return;G=host.g;pres({role:'host',g:JSON.parse(JSON.stringify(host.g))});render()}
+function startTimer(sec,done){clearInterval(host.timer);host.g.left=sec;host.timer=setInterval(()=>{if(!host)return;host.g.left--;if(host.g.left<=0){clearInterval(host.timer);done()}else pushG()},1000)}
+function hostWatch(){const g=host.g,ps=players();if(!ps.length)return;
+ if(g.ph==='answer'&&ps.every(p=>p.presence.a&&p.presence.a.r===g.r&&p.presence.a.l))closeAnswers();
+ else if(g.ph==='vote'&&ps.every(p=>p.presence.v&&p.presence.v.r===g.r&&p.presence.v.d))closeVotes()}
+function startGame(){const pool=prompts.filter(p=>p.active!==false&&(p.answers||[]).length);
+ if(!pool.length){toast('No prompts yet. Add some in the Lab.');return}
+ host.order=shuffle(pool.slice()).slice(0,host.g.R).map(p=>p.id);host.g.R=host.order.length;host.scores={};host.g.sc=[];host.g.r=0;nextRound()}
+function nextRound(){const g=host.g;if(g.r>=host.order.length){g.ph='final';g.left=0;pushG();return}
+ host.prompt=prompts.find(p=>p.id===host.order[g.r])||prompts[0];host.stats=stats[host.prompt.id]||null;
+ g.r++;g.p=host.prompt.text;g.ph='answer';g.res=[];g.un=[];g.top=[];g.miss=[];pushG();startTimer(ANS_T,closeAnswers)}
+async function closeAnswers(){if(host.g.ph!=='answer')return;clearInterval(host.timer);const g=host.g,P=host.prompt;
+ host.subs=players().map(p=>{const a=p.presence.a,t=(a&&a.r===g.r)?String(a.t||'').trim().slice(0,40):'';host.nicks[p.peer]=String(p.presence.nick).slice(0,16);return{peer:p.peer,nick:host.nicks[p.peer],t,m:t?match(P,t):null}});
+ host.newWd=[];const pend=host.subs.filter(s=>s.t&&!s.m);
+ if(pend.length&&WD.ok(P.source)){g.ph='check';pushG();const cache=host.wdCache||(host.wdCache={});
+  await Promise.all([...new Set(pend.map(s=>key(s.t)))].map(async k=>{if(!(k in cache))cache[k]=await withTimeout(WD.verify(P.source,pend.find(s=>key(s.t)===k).t),6000).catch(()=>null)}));
+  if(!host)return;
+  pend.forEach(s=>{const v=cache[key(s.t)];if(!v)return;const ex=match(P,v.name);s.m=ex||{name:v.name,aliases:[],tier:3,qid:v.qid,wd:1};if(!ex&&!host.newWd.some(x=>x.qid===v.qid))host.newWd.push(v)})}
+ const unk=[...new Set(host.subs.filter(s=>s.t&&!s.m).map(s=>norm(s.t)))].slice(0,8);
+ if(unk.length&&host.subs.length>1){g.ph='vote';g.un=unk;pushG();startTimer(VOTE_T,closeVotes)}else closeVotes()}
+function closeVotes(){if(!host||!['answer','vote','check'].includes(host.g.ph))return;clearInterval(host.timer);const g=host.g,P=host.prompt,tally={};
+ if(g.ph==='vote')for(const p of players()){const v=p.presence.v;if(!v||v.r!==g.r)continue;
+  for(const i of v.y||[])if(g.un[i]!=null)(tally[g.un[i]]??=[0,0])[0]++;
+  for(const i of v.n||[])if(g.un[i]!=null)(tally[g.un[i]]??=[0,0])[1]++}
+ const canon=s=>s.m?key(s.m.name):(s.t?'u'+key(s.t):''),cnt={};host.subs.forEach(s=>{const c=canon(s);if(c)cnt[c]=(cnt[c]||0)+1});
+ const approved=[];
+ g.res=host.subs.map(s=>{let pts=0,tag=s.t?'not in the database':'no answer',label=s.m?s.m.name:'';
+  if(s.m){pts=basePts(s.m,host.stats);tag=s.m.wd?'verified on Wikidata':(TNAME[s.m.tier]||'mid')}
+  else if(s.t){const tv=tally[norm(s.t)]||[0,0];if(tv[0]>tv[1]){pts=80;tag='lobby approved';approved.push([s.t,tv])}}
+  const k=cnt[canon(s)]||0;if(pts&&k>1){pts=Math.round(pts/k);tag+=' · jinx, split '+k+' ways'}else if(pts&&host.subs.length>=3&&k===1){pts+=15;tag+=' · only you'}
+  host.scores[s.peer]=(host.scores[s.peer]||0)+pts;return{peer:s.peer,nick:s.nick,t:s.t,c:label,pts,tag}}).sort((a,b)=>b.pts-a.pts);
+ const st=host.stats?.counts||{},nm={};(P.answers||[]).forEach(a=>nm[key(a.name)]=a.name);
+ g.top=Object.entries(st).filter(([k])=>nm[k]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,c])=>[nm[k],c]);
+ const said=new Set(host.subs.filter(s=>s.m).map(s=>key(s.m.name)));
+ g.miss=shuffle((P.answers||[]).filter(a=>a.tier==3&&!said.has(key(a.name))).map(a=>a.name)).slice(0,3);
+ g.sc=Object.entries(host.scores).map(([p,v])=>[p,host.nicks[p]||'?',v]).sort((a,b)=>b[2]-a[2]);
+ g.ph='reveal';g.left=0;g.un=[];pushG();
+ bumpStats(P.id,host.subs.filter(s=>s.m).map(s=>key(s.m.name)));
+ approved.forEach(([t,tv])=>addSuggestion({kind:'answer',pid:P.id,ptext:P.text,text:t,src:'lobby',yes:tv[0],no:tv[1]}));
+ (host.newWd||[]).forEach(v=>addSuggestion({kind:'answer',pid:P.id,ptext:P.text,text:v.name,src:'wikidata',qid:v.qid,url:'https://www.wikidata.org/wiki/'+v.qid}))}
+
+/* ---------- db writes (Cloudflare API) ---------- */
+const API={key:()=>LS.get('dc-editor'),
+ async req(method,path,body){const r=await fetch('/api'+path,{method,headers:{'content-type':'application/json','x-editor-key':API.key()},body:body?JSON.stringify(body):undefined});
+  const j=await r.json().catch(()=>({}));if(!r.ok)throw Object.assign(new Error(j.error||('HTTP '+r.status)),{status:r.status});return j}};
+let wq=Promise.resolve();
+function W(fn){wq=wq.then(fn).catch(e=>toast(e&&e.status===403?"You don't have permission to change that":'Save failed: '+((e&&e.message)||'try again')));return wq}
+function bumpStats(pid,keys){if(!db||!keys.length)return;W(()=>API.req('POST','/bump',{pid,keys}))}
+function addSuggestion(o){if(!db)return Promise.resolve(false);let ok=false;
+ const row={kind:o.kind,pid:o.pid||null,ptext:o.ptext||null,text:String(o.text).slice(0,120),answers:o.answers?String(o.answers).slice(0,400):null,src:o.src||null,yes:o.yes??null,no:o.no??null,qid:o.qid||null,url:/^https:\/\//.test(o.url||'')?o.url:null};
+ return W(async()=>{await API.req('POST','/suggestions',row);ok=true;loadAll()}).then(()=>ok)}
+const clone=p=>JSON.parse(JSON.stringify(p));
+function savePrompt(p){return W(async()=>{await API.req('PUT','/prompts',{id:p.id,text:p.text,pack:p.pack||'custom',active:p.active!==false,answers:p.answers||[],source:p.source||null,report:p.report||null});await loadAll()})}
+function delRow(t,id){return W(async()=>{await API.req('DELETE','/'+t+'/'+encodeURIComponent(id));await loadAll()})}
+const newId=t=>(key(t).slice(0,24)||'p')+'-'+Math.random().toString(36).slice(2,7);
+function mergeAnswer(p,name,aliases,tier){const k=key(name);const ex=p.answers.find(a=>key(a.name)===k);
+ if(ex){ex.aliases=[...new Set([...(ex.aliases||[]),...aliases])];if(tier)ex.tier=tier}else p.answers.push({name,aliases,tier:tier||2})}
+
+/* ---------- play rendering ---------- */
+let sig='';
+function render(){const s=screen();if(s.sig!==sig){sig=s.sig;$('#stage').innerHTML=s.html;bindStage()}dyn()}
+function screen(){
+ if(!R)return{sig:'home',html:`<div class="card hero"><h2>DEEP CUT</h2><p>Name something real that nobody else would think of. The rarer your answer, the more points you get.</p>
+ <label style="max-width:360px;margin:0 auto 14px;text-align:left">Your name<input id="nick" maxlength="16" value="${esc(nick)}" placeholder="Your name"></label>
+ <div class="row" style="max-width:520px;margin:0 auto"><button data-act="create">Host a game</button><button class="ghost" data-act="solo">Solo practice</button></div>
+ <div class="row" style="max-width:520px;margin:12px auto 0"><input id="code" maxlength="4" placeholder="CODE" aria-label="Game code" style="text-transform:uppercase"><button class="blue" data-act="join">Join game</button></div>
+ <p class="note" data-dyn="roomnote"></p></div>
+ <div class="card"><details><summary>How scoring works</summary><ul>
+ <li>Each prompt has curated answers tagged <b>common</b> (35), <b>mid</b> (65) or <b>deep cut</b> (100).</li>
+ <li>Every answer anyone gives is counted. Once a prompt has about 40 picks, real rarity replaces the tier: the fewer people who say it, the more it's worth.</li>
+ <li>If you match someone in your lobby, it's a jinx and you split the points. If you're the only one of 3+ players with an answer, you get +15.</li>
+ <li>If an answer isn't in the database, the lobby votes on it. If it passes, it's worth 80 and goes to the Lab for review.</li></ul></details></div>`};
+ if(!G)return{sig:'wait',html:`<div class="card"><h3>Connecting to the game…</h3><p class="note">If no host shows up, the code may be wrong.</p><button class="ghost" data-act="leave">Back</button></div>`};
+ if(G.gone)return{sig:'gone',html:`<div class="card"><h3>The host left</h3><p>That game's over. Start a new one?</p><button data-act="leave">Back to start</button></div>`};
+ const amHost=!!host,solo=R.solo;
+ if(G.ph==='lobby')return{sig:'lobby'+amHost,html:`<div class="card hero">${solo?'<h2 style="font-size:52px">SOLO</h2><p>Play against the database.</p>':`<p class="note" style="margin:0">Game code</p><div class="code">${esc(G.code)}</div><p>Friends open this page and join with the code.</p>`}
+ <div class="chips" style="justify-content:center" data-dyn="players"></div>
+ ${amHost?`<div class="row" style="max-width:460px;margin:16px auto 0"><label style="margin:0">Rounds<select id="rounds">${[3,5,8,10].map(n=>`<option ${n===5?'selected':''}>${n}</option>`).join('')}</select></label><button data-act="start">Start</button></div>`:'<p class="note">Waiting for the host to start…</p>'}
+ <p style="margin-top:16px"><button class="ghost" data-act="leave">Leave</button></p></div>`};
+ if(G.ph==='answer')return{sig:'ans'+G.r,html:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span data-dyn="locks"></span></div><h2>${esc(G.p)}</h2><div class="timer" data-dyn="timer"></div></div>
+ <form class="card" id="ansF"><div class="row"><input id="ans" maxlength="40" autocomplete="off" placeholder="Your rarest valid answer" aria-label="Your answer"><button id="lockB" style="flex:0 1 150px">Lock in</button></div><p class="note">Typos are fine. Close spellings still count.</p></form>`};
+ if(G.ph==='check')return{sig:'check'+G.r,html:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span>Checking</span></div><h2>${esc(G.p)}</h2><p style="margin:0;font-weight:600">Looking up unknown answers on Wikidata…</p></div>`};
+ if(G.ph==='vote'){const mine=norm($('#ans')?.value||lastAns);return{sig:'vote'+G.r,html:`<div class="card prompt"><div class="meta"><span>Lobby vote</span><span class="timer" style="font-size:28px" data-dyn="timer"></span></div><h2>${esc(G.p)}</h2></div>
+ <div class="card"><h3>Do these count?</h3><p class="note" style="margin-top:0">These aren't in the database yet. A majority yes gives the answer 80 points and sends it to the Lab.</p>
+ ${G.un.map((u,i)=>`<div class="vote"><span>${esc(u)}</span>${u===mine?'<em class="note">yours</em>':`<button class="ghost" data-vote="y" data-i="${i}">Valid</button><button class="ghost" data-vote="n" data-i="${i}">Nah</button>`}</div>`).join('')}
+ <p><button data-act="vdone">Done voting</button></p></div>`}}
+ if(G.ph==='reveal'||G.ph==='final'){const me=meP()?.peer,fin=G.ph==='final';
+  return{sig:G.ph+G.r+G.res.length,html:`${fin?`<div class="card hero"><h2>GG</h2><p>${esc(G.sc[0]?.[1]||'Nobody')} found the deepest cuts.</p></div>`:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span>Results</span></div><h2>${esc(G.p)}</h2></div>`}
+  ${fin?'':`<div>${G.res.map(r=>`<div class="stk ${r.peer===me?'me':''}"><span class="who">${esc(r.nick)}${r.peer===me?' (you)':''}</span><span class="pts">+${r.pts}</span>
+  <span class="ans">${esc(r.t||'—')}${r.c&&key(r.c)!==key(r.t)?` <span class="note">= ${esc(r.c)}</span>`:''}</span><span class="tag">${esc(r.tag)}${r.peer===me&&r.t&&!r.pts&&canWrite&&!sentSug.has(G.r)?` <button class="ghost tier" data-act="sug" data-t="${esc(r.t)}">This counts, send to Lab</button>`:''}</span></div>`).join('')}</div>
+  <div class="card">${G.top.length?`<p style="margin-top:0"><b>Most picked overall:</b> ${G.top.map(t=>esc(t[0])+' ('+t[1]+')').join(', ')}</p>`:''}${G.miss.length?`<p style="margin:0"><b>Deep cuts nobody said:</b> ${G.miss.map(esc).join(', ')}</p>`:''}</div>`}
+  <div class="card"><h3>Scoreboard</h3><ul class="board">${G.sc.map((s,i)=>`<li><span>${i+1}. ${esc(s[1])}${s[0]===me?' (you)':''}</span><b>${s[2]}</b></li>`).join('')}</ul>
+  <div class="row" style="margin-top:16px">${host?(fin?'<button data-act="again">Play again</button>':'<button data-act="next">Next round</button>'):'<p class="note">Waiting for the host…</p>'}<button class="ghost" data-act="leave">Leave</button></div></div>`}}
+ return{sig:'x',html:''}}
+let lastAns='';
+function dyn(){if(!R){const n=$('[data-dyn=roomnote]');if(n)n.textContent=roomNs===null?'Multiplayer is offline: the game server is not configured or not reachable.':'';return}
+ const ps=players();const me=meP()?.peer;
+ const pl=$('[data-dyn=players]');if(pl)pl.innerHTML=ps.length?ps.map(p=>`<span class="chip ${p.peer===me?'on':''}">${esc(p.presence.nick)}</span>`).join(''):'<span class="note">No one here yet</span>';
+ const t=$('[data-dyn=timer]');if(t&&G)t.textContent=G.left>0?G.left+'s':'';
+ const lk=$('[data-dyn=locks]');if(lk&&G)lk.textContent=ps.filter(p=>p.presence.a&&p.presence.a.r===G.r&&p.presence.a.l).length+'/'+ps.length+' locked';
+ if(G&&G.ph==='answer'){const i=$('#ans'),b=$('#lockB');if(i&&b){i.disabled=myLock;b.textContent=myLock?'Change':'Lock in'}}
+ document.querySelectorAll('[data-vote]').forEach(b=>b.setAttribute('aria-pressed',myVotes[b.dataset.vote].includes(+b.dataset.i)))}
+let draftT;
+function bindStage(){
+ if(G&&G.r!==lastR&&G.ph==='answer'){lastR=G.r;myLock=false;myVotes={y:[],n:[],d:0};lastAns='';pres({a:null,v:null})}
+ const f=$('#ansF');if(f){const i=$('#ans');i.value=lastAns;if(!myLock)i.focus();
+  i.oninput=()=>{lastAns=i.value;clearTimeout(draftT);draftT=setTimeout(()=>pres({a:{r:G.r,t:clean(i.value).slice(0,40),l:0}}),300)};
+  f.onsubmit=e=>{e.preventDefault();if(!myLock&&!i.value.trim())return;myLock=!myLock;lastAns=i.value;pres({a:{r:G.r,t:clean(i.value).slice(0,40),l:myLock?1:0}});dyn();if(!myLock)i.focus()}}
+}
+$('#stage').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.vote){const i=+b.dataset.i,v=b.dataset.vote,o=v==='y'?'n':'y';myVotes[o]=myVotes[o].filter(x=>x!==i);myVotes[v]=myVotes[v].includes(i)?myVotes[v].filter(x=>x!==i):[...myVotes[v],i];pres({v:{r:G.r,...myVotes}});dyn();return}
+ const a=b.dataset.act;if(!a)return;
+ if(['create','solo','join'].includes(a)){const n=($('#nick').value||'').trim();if(!n){toast('Pick a name first');$('#nick').focus();return}nick=n.slice(0,16);LS.set('dc-nick',nick)}
+ if(a==='solo'){if(!prompts.length){toast(dbReady?'No prompts in the database yet':'Still loading prompts…');return}enter(soloRoom(),true,'')}
+ else if(a==='create'){if(!roomNs){toast('Multiplayer is not available in this view. Try solo.');return}const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
+  try{enter(await roomNs.join('dc-'+code.toLowerCase()),true,code)}catch(err){toast("Couldn't open a room")}}
+ else if(a==='join'){const code=($('#code').value||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code)){toast('Codes are 4 letters');return}if(!roomNs){toast('Multiplayer is not available in this view');return}
+  try{enter(await roomNs.join('dc-'+code.toLowerCase()),false,code)}catch(err){toast("Couldn't join that room")}}
+ else if(a==='leave')leave();
+ else if(a==='start'){host.g.R=+$('#rounds').value;startGame()}
+ else if(a==='next')nextRound();
+ else if(a==='again'){host.g.ph='lobby';host.g.r=0;host.g.sc=[];pushG()}
+ else if(a==='vdone'){myVotes.d=1;pres({v:{r:G.r,...myVotes}});b.disabled=true;b.textContent='Waiting for others…'}
+ else if(a==='sug'){const ok=await addSuggestion({kind:'answer',pid:host?host.prompt.id:(prompts.find(p=>p.text===G.p)||{}).id||'',ptext:G.p,text:b.dataset.t,src:'player'});if(ok){sentSug.add(G.r);toast('Sent to the Lab for review');b.remove()}}
+});
+
+/* ---------- lab ---------- */
+let sel=null,headSig='';
+function srcLine(P){return WD.ok(P.source)?`<p class="note" style="margin:0 0 8px">Source: <a href="https://www.wikidata.org/wiki/${P.source.cls}" target="_blank" rel="noopener">Wikidata · ${esc(P.source.label||P.source.cls)}</a>. Unknown answers are checked live.</p>`:'<p class="note" style="margin:0 0 8px">Hand-curated. Unknown answers go to a lobby vote.</p>'}
+function repLine(P){const r=P.report;if(!r)return '<p class="note" style="margin:0 0 8px">Not tested yet.</p>';
+ const bad=(r.bots&&r.coverage<60)||(r.junk&&r.junk.length)||(r.total<15);
+ return `<div class="q" style="margin:0 0 10px"><b>${bad?'Needs work':'Looks good'}</b> <span class="note">· tested ${esc(r.at)}</span><br>
+ <small>${+r.total||0} answers · ${+r.wiki||0} found on Wikipedia${r.bots?` · bots covered ${+r.coverage}% of ${+r.bots} answers (${+r.distinct||0} different)`:r.botError?' · bot playtest unavailable':''}${r.junk&&r.junk.length?` · <b>accepted junk:</b> ${r.junk.map(esc).join(', ')}`:r.bots?' · no junk accepted':''}${r.total<15?' · too few answers':''}</small>
+ ${r.missing&&r.missing.length?`<div class="chips">${r.missing.map(t=>isAdmin?`<button class="tier ${r.missingReal&&r.missingReal.includes(t)?'t1':'ghost'}" data-la="addmiss" data-t="${esc(t)}" title="Add as an answer">+ ${esc(t)}</button>`:`<span class="chip">${esc(t)}</span>`).join('')}</div><small class="note">Bot answers not in the list${r.missingReal&&r.missingReal.length?'. Green ones are confirmed real on Wikidata':''}.</small>`:''}</div>`}
+function permText(){return !db?(dbReady?'The game server could not be reached.':'Loading…'):isAdmin?"You're an editor: approve suggestions, edit tiers, build prompts and import packs.":'Anyone can suggest prompts and answers. Editors sign in below with the editor password.'}
+function renderLab(){$('#labPerm').textContent=permText();
+ $('#newPTitle').textContent=isAdmin?'New prompt':'Suggest a prompt';$('#newP').classList.toggle('hide',!canWrite);
+ $('#io').classList.toggle('hide',!isAdmin);$('#wdCard').classList.toggle('hide',!isAdmin);
+ const q=norm($('#pSearch').value);const list=prompts.filter(p=>!q||norm(p.text).includes(q));
+ $('#pList').innerHTML=list.length?list.map(p=>`<button data-p="${esc(p.id)}" aria-current="${p.id===sel}">${esc(p.text)}<small>${(p.answers||[]).length} answers · ${stats[p.id]?.total||0} picks${p.active===false?' · off':''}</small></button>`).join(''):`<p class="note">${dbReady?'No prompts yet.':'Loading…'}</p>`;
+ const P=prompts.find(p=>p.id===sel);
+ const hs=P?P.id+P.text+P.active+isAdmin+JSON.stringify(P.source||'')+JSON.stringify(P.report||''):'none';
+ if(hs!==headSig){headSig=hs;$('#pHead').innerHTML=!P?'<p class="note">Pick a prompt to see its answers.</p>':isAdmin?`<div class="row"><input id="ptEdit" maxlength="90" value="${esc(P.text)}" aria-label="Prompt text"><button class="ghost" data-la="rename" style="flex:0 1 100px">Save</button></div>
+  <div class="row" style="margin:10px 0"><button class="ghost" data-la="toggle">${P.active===false?'Turn on':'Turn off'}</button><button class="ghost" data-la="delp">Delete prompt</button>${WD.ok(P.source)?'<button class="ghost" data-la="wdref">Refresh from Wikidata</button>':''}<button class="blue" data-la="score">Rescore &amp; playtest</button><button class="ghost" data-la="ai">Draft answers (AI + Wikipedia check)</button></div>${srcLine(P)}${repLine(P)}`:`<h3>${esc(P.text)}</h3>${srcLine(P)}${repLine(P)}`}
+ $('#addAns').classList.toggle('hide',!P||!canWrite);$('#addTitle').textContent=isAdmin?'Add an answer':'Suggest an answer';$('#aaTierL').classList.toggle('hide',!isAdmin);
+ if(P){const st=stats[P.id]?.counts||{};const A=(P.answers||[]).map((a,i)=>({...a,i,c:st[key(a.name)]||0})).sort((a,b)=>a.tier-b.tier||b.c-a.c);
+  $('#ansT').innerHTML=`<table class="stack"><thead><tr><th>Answer</th><th>Tier</th><th style="text-align:right">Views/yr</th><th style="text-align:right">Bot picks</th><th style="text-align:right">Picks</th><th>Worth now</th>${isAdmin?'<th></th>':''}</tr></thead><tbody>${A.map(a=>`<tr><td><b>${esc(a.name)}</b>${/^Q\d+$/.test(a.qid||'')?` <a class="note" href="https://www.wikidata.org/wiki/${a.qid}" target="_blank" rel="noopener">wd</a>`:''}${(a.aliases||[]).length?`<br><small class="note">${esc(a.aliases.join(', '))}</small>`:''}</td>
+  <td>${isAdmin?`<button class="tier t${a.tier}" data-la="tier" data-i="${a.i}" title="Change tier">${TNAME[a.tier]||'mid'}</button>`:`<span class="chip t${a.tier}">${TNAME[a.tier]||'mid'}</span>`}</td><td class="n">${a.title?fmtN(a.pv):'—'}</td><td class="n">${P.report&&P.report.bots?(+a.bot||0):'—'}</td><td class="n">${a.c}</td><td class="n">${basePts(a,stats[P.id])}</td>${isAdmin?`<td><button class="x" data-la="dela" data-i="${a.i}" aria-label="Delete ${esc(a.name)}">✕</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+ else $('#ansT').innerHTML='';
+ const pend=sugg;$('#queue').innerHTML=pend.length?pend.map(s=>`<div class="q"><small class="note">${s.kind==='prompt'?'New prompt':esc(s.ptext||'')}${s.src==='lobby'?` · lobby voted ${+s.yes||0}–${+s.no||0}`:s.src==='player'?' · player appeal':s.src==='wikidata'?' · verified on Wikidata':s.src==='ai'?' · AI draft, source checked':''}${/^https:\/\//.test(s.url||'')?` · <a href="${esc(s.url)}" target="_blank" rel="noopener">source</a>`:''}</small><div><b>${esc(s.text)}</b>${s.kind==='prompt'&&s.answers?`<br><small>${esc(s.answers)}</small>`:''}</div>
+  ${isAdmin?`<div class="row">${s.kind==='prompt'?`<button data-la="okp" data-s="${esc(s.id)}">Approve</button>`:[1,2,3].map(t=>`<button class="tier t${t}" data-la="oka" data-t="${t}" data-s="${esc(s.id)}">+ ${TNAME[t]}</button>`).join('')}<button class="ghost" data-la="rej" data-s="${esc(s.id)}">Reject</button></div>`:''}</div>`).join(''):'<p class="note">Nothing waiting.</p>'}
+$('#pSearch').oninput=renderLab;
+$('#labView').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.p){sel=b.dataset.p;renderLab();if(innerWidth<760)$('#pDetail').scrollIntoView({behavior:'smooth'});return}
+ const a=b.dataset.la;if(!a)return;const P=prompts.find(p=>p.id===sel);
+ if(a==='tier'&&P){const p=clone(P);const x=p.answers[+b.dataset.i];x.tier=x.tier%3+1;savePrompt(p)}
+ else if(a==='dela'&&P){const p=clone(P);p.answers.splice(+b.dataset.i,1);savePrompt(p)}
+ else if(a==='rename'&&P){const t=$('#ptEdit').value.trim();if(t){const p=clone(P);p.text=t;savePrompt(p).then(()=>toast('Saved'))}}
+ else if(a==='toggle'&&P){const p=clone(P);p.active=p.active===false;savePrompt(p)}
+ else if(a==='delp'&&P){if(b.dataset.sure){delRow('prompts',P.id);sel=null}else{b.dataset.sure=1;b.textContent='Tap again to delete'}}
+ else if(a==='rej')delRow('suggestions',b.dataset.s);
+ else if(a==='score'&&P){b.disabled=true;scoreAnswers(P.text,P.answers||[],{bots:true,src:P.source},m=>{b.textContent=m})
+   .then(({answers,report})=>{const p=clone(P);p.answers=answers;p.report=report;savePrompt(p);toast('Rescored: tiers updated')}).catch(()=>toast('Rescore failed, try again'))
+   .finally(()=>{b.disabled=false;b.textContent='Rescore & playtest'})}
+ else if(a==='addmiss'&&P){const p=clone(P);mergeAnswer(p,b.dataset.t,[],2);if(p.report&&p.report.missing)p.report.missing=p.report.missing.filter(x=>x!==b.dataset.t);savePrompt(p);toast('Added. Rescore to set its tier.')}
+ else if(a==='wdref'&&P){b.disabled=true;b.textContent='Refreshing…';WD.build(P.source).then(list=>{const p=clone(P);const before=p.answers.length;
+   list.forEach(x=>{if(!match(p,x.name))p.answers.push(x);else{const ex=match(p,x.name);ex.aliases=[...new Set([...(ex.aliases||[]),...x.aliases])].slice(0,12);if(!ex.qid)ex.qid=x.qid}});
+   savePrompt(p);toast((p.answers.length-before)+' new answers added')}).catch(e=>toast(e.message)).finally(()=>{b.disabled=false;b.textContent='Refresh from Wikidata'})}
+ else if(a==='ai'&&P){b.disabled=true;b.textContent='Researching… (up to a minute)';
+   API.req('POST','/draft',{pid:P.id,prompt:P.text,existing:(P.answers||[]).map(x=>x.name).slice(0,150)})
+   .then(d=>{toast(`${d.added||0} answers with Wikipedia pages sent to the queue · ${d.dropped||0} dropped (no page found)`);loadSugg()})
+   .catch(e=>toast('AI drafting failed: '+((e&&e.message)||'try again'))).finally(()=>{b.disabled=false;b.textContent='Draft answers (AI + Wikipedia check)'})}
+ else if(a==='oka'){const s=sugg.find(x=>x.id===b.dataset.s),T=s&&prompts.find(p=>p.id===s.pid);if(!T){toast('That prompt no longer exists');return}
+  const p=clone(T),mm=String(s.text).match(/^(.*?)\s*\((.*)\)$/);mergeAnswer(p,mm?mm[1]:s.text,mm?mm[2].split(',').map(x=>x.trim()).filter(Boolean):[],+b.dataset.t);if(/^Q\d+$/.test(s.qid||'')){const x=p.answers.find(z=>key(z.name)===key(mm?mm[1]:s.text));if(x)x.qid=s.qid}savePrompt(p);delRow('suggestions',s.id);toast('Added to “'+T.text+'”')}
+ else if(a==='okp'){const s=sugg.find(x=>x.id===b.dataset.s);if(!s)return;const p={id:newId(s.text),text:s.text,pack:'custom',active:true,answers:[]};
+  String(s.answers||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(n=>mergeAnswer(p,n,[],2));savePrompt(p);delRow('suggestions',s.id);toast('Prompt created')}
+});
+$('#addAns').onsubmit=e=>{e.preventDefault();const P=prompts.find(p=>p.id===sel);const n=$('#aaName').value.trim();if(!P||!n)return;
+ const ali=$('#aaAli').value.split(',').map(x=>x.trim()).filter(Boolean);
+ if(isAdmin){const p=clone(P);mergeAnswer(p,n,ali,+$('#aaTier').value);savePrompt(p)}
+ else addSuggestion({kind:'answer',pid:P.id,ptext:P.text,text:n+(ali.length?' ('+ali.join(', ')+')':''),src:'lab'}).then(ok=>ok&&toast('Suggested. An editor will review it.'));
+ $('#aaName').value='';$('#aaAli').value=''};
+$('#newP').onsubmit=e=>{e.preventDefault();const t=$('#npText').value.trim(),ans=$('#npAns').value.trim();if(!t)return;
+ if(isAdmin){const p={id:newId(t),text:t,pack:'custom',active:true,answers:[]};ans.split(',').map(x=>x.trim()).filter(Boolean).forEach(n=>mergeAnswer(p,n,[],2));savePrompt(p).then(()=>{sel=p.id;toast('Prompt created')})}
+ else addSuggestion({kind:'prompt',text:t,answers:ans,src:'lab'}).then(ok=>ok&&toast('Suggested. An editor will review it.'));
+ $('#npText').value='';$('#npAns').value=''};
+$('#ioExport').onclick=()=>{const out=JSON.stringify(prompts.map(({id,updated,...r})=>r),null,1);$('#ioText').value=out;navigator.clipboard?.writeText(out).then(()=>toast('Copied'),()=>toast('Copy blocked. Select the text above instead.'))};
+$('#ioImport').onclick=()=>{let arr;try{arr=JSON.parse($('#ioText').value);if(arr&&arr.prompts)arr=arr.prompts;if(!Array.isArray(arr))throw 0}catch(e){toast("That isn't valid JSON");return}
+ let n=0;arr.forEach(r=>{if(!r||!r.text)return;const ex=prompts.find(p=>norm(p.text)===norm(r.text));const p=ex?clone(ex):{id:newId(r.text),text:String(r.text).slice(0,90),pack:r.pack||'custom',active:true,answers:[]};
+  (r.answers||[]).forEach(a=>typeof a==='string'?mergeAnswer(p,a,[],2):a&&a.name&&mergeAnswer(p,String(a.name),(a.aliases||[]).map(String),[1,2,3].includes(+a.tier)?+a.tier:2));savePrompt(p);n++});
+ toast('Importing '+n+' prompts…')};
+
+/* ---------- wikidata builder ---------- */
+let wdPick=null,wdList=null,wdRep=null;
+const wdSrc=()=>({type:'wikidata',cls:wdPick.id,label:wdPick.label,sub:$('#wdSub').checked,min:+$('#wdMin').value||0,max:+$('#wdMax').value||200,extra:$('#wdExtra').value.trim().slice(0,400)});
+$('#wdFind').onsubmit=async e=>{e.preventDefault();const q=$('#wdQ').value.trim();if(!q)return;$('#wdClasses').innerHTML='<p class="note">Searching…</p>';
+ try{const r=await WD.search(q);$('#wdClasses').innerHTML=r.length?`<div class="plist">${r.map(x=>`<button type="button" data-wd="${esc(x.id)}" data-l="${esc(x.label)}">${esc(x.label)}<small>${esc(x.desc)} · ${esc(x.id)}</small></button>`).join('')}</div>`:'<p class="note">No matches. Try another word.</p>'}
+ catch(err){$('#wdClasses').innerHTML='<p class="note">Wikidata could not be reached.</p>'}};
+$('#wdClasses').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;wdPick={id:b.dataset.wd,label:b.dataset.l};wdList=null;
+ $('#wdPicked').textContent='Category: '+wdPick.label+' ('+wdPick.id+')';$('#wdText').value='Name a '+wdPick.label.toLowerCase();$('#wdForm').classList.remove('hide');$('#wdClasses').innerHTML='';$('#wdOut').innerHTML=''});
+['wdSub','wdMin','wdMax','wdExtra','wdBots'].forEach(id=>$('#'+id).addEventListener('change',()=>{wdList=null}));
+async function wdRun(){const st=m=>{$('#wdOut').innerHTML=`<p class="note">${esc(m)}</p>`};st('Querying Wikidata…');const raw=await WD.build(wdSrc());
+ const sc=await scoreAnswers($('#wdText').value.trim()||('Name a '+wdPick.label),raw,{bots:$('#wdBots').checked,src:wdSrc()},st);wdList=sc.answers;wdRep=sc.report;
+ const c=[1,2,3].map(t=>wdList.filter(x=>x.tier===t).length);
+ $('#wdOut').innerHTML=wdList.length?`<p class="note">${wdList.length} answers · ${c[0]} common · ${c[1]} mid · ${c[2]} deep cut · ranked by Wikipedia views${wdRep.bots?` + ${wdRep.bots} bot answers (bots covered ${wdRep.coverage}%)`:''}</p><div class="chips">${wdList.slice(0,45).map(x=>`<span class="chip t${x.tier}">${esc(x.name)}</span>`).join('')}${wdList.length>45?'<span class="note">…</span>':''}</div>`:'<p class="note">No results. Lower “Min wiki links”, turn on subtypes, or pick a different category.</p>';return wdList}
+$('#wdPrev').onclick=()=>{if(wdPick)wdRun().catch(e=>{$('#wdOut').innerHTML=`<p class="note">${esc(e.message)}</p>`})};
+$('#wdForm').onsubmit=async e=>{e.preventDefault();if(!wdPick)return;const t=$('#wdText').value.trim();if(!t){toast('Write the prompt first');return}
+ try{const list=wdList||await wdRun();if(!list.length)return;const p={id:newId(t),text:t,pack:'custom',active:true,answers:list,source:wdSrc(),report:wdRep};
+  await savePrompt(p);sel=p.id;toast('Saved with '+list.length+' answers');$('#wdForm').classList.add('hide');wdPick=null;wdList=null;renderLab()}
+ catch(err){$('#wdOut').innerHTML=`<p class="note">${esc(err.message)}</p>`}};
+
+/* ---------- tabs ---------- */
+function tab(lab){$('#play').classList.toggle('hide',lab);$('#labView').classList.toggle('hide',!lab);$('#tabPlay').setAttribute('aria-pressed',!lab);$('#tabLab').setAttribute('aria-pressed',lab);if(lab)renderLab();try{history.replaceState(null,'',lab?'#lab':'#play')}catch(e){}}
+$('#tabPlay').onclick=()=>tab(false);$('#tabLab').onclick=()=>tab(true);
+if(location.hash==='#lab')tab(true);
+render();
+
+/* ---------- Cloudflare boot ---------- */
+const MYID=(()=>{let v='';try{v=sessionStorage.getItem('dc-cid')||''}catch(e){}if(!/^[a-z0-9]{10,16}$/.test(v)){v=Math.random().toString(36).slice(2,14).padEnd(12,'x');try{sessionStorage.setItem('dc-cid',v)}catch(e){}}return v})();
+function wsRoom(name){const code=String(name).replace(/^dc-/,'');return new Promise((res,rej)=>{
+ const url=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/api/room/'+code+'?cid='+MYID;
+ let ws=null,peers=new Map(),pres={},done=false,tt=null,last=0,closed=false,retry=0;const subs=new Set(),errs=new Set();
+ const view=()=>{const out=[];for(const [k,p] of peers)if(k!==MYID)out.push({peer:k,sameTab:false,isMe:false,presence:p||{},updatedAt:Date.now()});out.push({peer:MYID,sameTab:true,isMe:true,presence:{...pres},updatedAt:Date.now()});return out};
+ const emit=()=>{const v=view();subs.forEach(f=>f({peers:v}))};
+ const flush=()=>{tt=null;last=Date.now();if(ws&&ws.readyState===1)ws.send(JSON.stringify({t:'p',p:pres}))};
+ const connect=()=>{ws=new WebSocket(url);
+  ws.onmessage=e=>{let d;try{d=JSON.parse(e.data)}catch(x){return}
+   if(d.t==='hello'){peers=new Map((d.peers||[]).map(x=>[x.peer,x.presence]));retry=0;flush();if(!done){done=true;res(api)}emit()}
+   else if(d.t==='peer'){peers.set(d.peer,d.presence||{});if(d.peer!==MYID)emit()}
+   else if(d.t==='left'){peers.delete(d.peer);emit()}};
+  ws.onclose=()=>{if(closed)return;if(!done){done=true;rej(new Error('closed'));return}if(retry>8){errs.forEach(f=>f({code:'closed'}));return}setTimeout(connect,Math.min(5000,400*2**retry++))};
+  ws.onerror=()=>{}};
+ const api={presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}emit();if(!tt)tt=setTimeout(flush,Math.max(0,150-(Date.now()-last)));return Promise.resolve()},
+  peers:view,onPeers(f,e){subs.add(f);if(e)errs.add(e);queueMicrotask(()=>f({peers:view()}));return()=>subs.delete(f)},
+  leave(){closed=true;subs.clear();clearTimeout(tt);try{ws.close()}catch(e){}return Promise.resolve()}};
+ connect();setTimeout(()=>{if(!done){done=true;closed=true;try{ws.close()}catch(e){}rej(new Error('timeout'))}},10000)})}
+let dataV=-1;
+async function loadAll(){const d=await API.req('GET','/data');dataV=d.v;
+ prompts=(d.prompts||[]).map(x=>({...x,answers:x.answers||[]})).sort((a,b)=>String(a.text).localeCompare(b.text));
+ stats=d.stats||{};sugg=d.suggestions||[];dbReady=true;renderLab();render()}
+async function checkEditor(){isAdmin=false;if(API.key()){const w=await API.req('GET','/whoami').catch(()=>({}));isAdmin=!!w.editor;if(!isAdmin)LS.set('dc-editor','')}
+ $('#signIn').classList.toggle('hide',isAdmin);$('#signedIn').classList.toggle('hide',!isAdmin);$('#siWho').textContent=isAdmin?'Signed in as editor':'';headSig='';renderLab()}
+$('#signIn').onsubmit=async e=>{e.preventDefault();const pw=$('#siPass').value;if(!pw)return;LS.set('dc-editor',pw);await checkEditor();$('#siPass').value='';toast(isAdmin?'Signed in as editor':'Wrong password')};
+$('#signOut').onclick=()=>{LS.set('dc-editor','');checkEditor()};
+(async()=>{try{await loadAll();db=API;canWrite=true;roomNs={join:wsRoom}}catch(e){roomNs=null;dbReady=true}
+ render();renderLab();checkEditor();
+ setInterval(async()=>{if(document.hidden||!db)return;if($('#labView').classList.contains('hide')&&R)return;
+  try{const v=await API.req('GET','/version');if(v.v!==dataV)loadAll()}catch(e){}},15000);
+})();
+}
+</script>
+</body></html>

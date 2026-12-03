@@ -1,0 +1,301 @@
+// Deep Cut on Cloudflare: one Worker serves the site, the API, live game rooms and free AI.
+import { DurableObject } from "cloudflare:workers";
+
+const J = (b, status = 200) =>
+  new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
+
+// Same normalisation as the game page.
+const key = (s) =>
+  String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+    .replace(/[^a-z0-9]+/g, "").replace(/(.)\1{2,}/g, "$1$1");
+const str = (v, n) => (v == null ? null : String(v).slice(0, n));
+
+function isEditor(req, env) {
+  const k = req.headers.get("x-editor-key") || "";
+  const s = env.EDITOR_KEY || "";
+  if (!k || !s || k.length !== s.length) return false;
+  let d = 0;
+  for (let i = 0; i < s.length; i++) d |= k.charCodeAt(i) ^ s.charCodeAt(i);
+  return d === 0;
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    const p = url.pathname;
+    if (!p.startsWith("/api/")) return env.ASSETS.fetch(req);
+
+    // Live game rooms: one Durable Object per 4-letter code.
+    if (p.startsWith("/api/room/")) {
+      const code = p.split("/")[3] || "";
+      if (!/^[a-z]{4}$/.test(code)) return J({ error: "bad room code" }, 400);
+      if (req.headers.get("Upgrade") !== "websocket") return J({ error: "expected websocket" }, 426);
+      return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
+    }
+
+    const store = env.STORE.get(env.STORE.idFromName("main"));
+    const ed = isEditor(req, env);
+    try {
+      if (p === "/api/data" && req.method === "GET") return J(await store.all());
+      if (p === "/api/version" && req.method === "GET") return J({ v: await store.version() });
+      if (p === "/api/whoami") return J({ editor: ed, configured: !!env.EDITOR_KEY });
+      if (p === "/api/suggestions" && req.method === "POST") return J(await store.addSuggestion(await req.json()));
+      if (p === "/api/bump" && req.method === "POST") {
+        const b = await req.json();
+        await store.bump(String(b.pid || ""), Array.isArray(b.keys) ? b.keys : []);
+        return J({ ok: 1 });
+      }
+      // Everything below is editors only.
+      if (!ed) return J({ error: "editors only" }, 403);
+      if (p === "/api/prompts" && req.method === "PUT") return J(await store.putPrompt(await req.json()));
+      if (p.startsWith("/api/prompts/") && req.method === "DELETE")
+        return J(await store.del("prompts", decodeURIComponent(p.slice(13))));
+      if (p.startsWith("/api/suggestions/") && req.method === "DELETE")
+        return J(await store.del("suggestions", decodeURIComponent(p.slice(17))));
+      if (p === "/api/playtest" && req.method === "POST") return J(await playtest(env, (await req.json()).prompt));
+      if (p === "/api/draft" && req.method === "POST") return J(await draft(env, store, await req.json()));
+      return J({ error: "not found" }, 404);
+    } catch (e) {
+      return J({ error: String((e && e.message) || e) }, 500);
+    }
+  },
+};
+
+/* ---------------- Store: prompts, pick counts, suggestion queue (SQLite) ---------------- */
+export class Store extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.sql = ctx.storage.sql;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS prompts(id TEXT PRIMARY KEY, data TEXT NOT NULL, updated INTEGER);
+      CREATE TABLE IF NOT EXISTS stats(pid TEXT PRIMARY KEY, counts TEXT NOT NULL DEFAULT '{}', total INTEGER NOT NULL DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS suggestions(id TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER);
+      CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v INTEGER);`);
+  }
+  version() {
+    const r = this.sql.exec("SELECT v FROM meta WHERE k='v'").toArray()[0];
+    return r ? r.v : 0;
+  }
+  touch() {
+    this.sql.exec("INSERT INTO meta(k,v) VALUES('v',1) ON CONFLICT(k) DO UPDATE SET v=v+1");
+  }
+  all() {
+    const prompts = this.sql.exec("SELECT id,data FROM prompts").toArray().map((r) => ({ id: r.id, ...JSON.parse(r.data) }));
+    const stats = {};
+    for (const r of this.sql.exec("SELECT pid,counts,total FROM stats")) stats[r.pid] = { counts: JSON.parse(r.counts), total: r.total };
+    const suggestions = this.sql.exec("SELECT id,data,ts FROM suggestions ORDER BY ts DESC LIMIT 200").toArray()
+      .map((r) => ({ id: r.id, ts: r.ts, ...JSON.parse(r.data) }));
+    return { v: this.version(), prompts, stats, suggestions };
+  }
+  putPrompt(b) {
+    const id = String(b.id || "");
+    if (!/^[a-z0-9-]{1,48}$/.test(id)) throw new Error("bad prompt id");
+    const text = String(b.text || "").trim().slice(0, 120);
+    if (!text) throw new Error("prompt text required");
+    const data = JSON.stringify({
+      text, pack: str(b.pack, 40) || "custom", active: b.active !== false,
+      answers: Array.isArray(b.answers) ? b.answers.slice(0, 600) : [],
+      source: b.source && typeof b.source === "object" ? b.source : null,
+      report: b.report && typeof b.report === "object" ? b.report : null,
+    });
+    if (data.length > 1_500_000) throw new Error("prompt too large");
+    this.sql.exec("INSERT INTO prompts(id,data,updated) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data, updated=excluded.updated", id, data, Date.now());
+    this.touch();
+    return { ok: 1 };
+  }
+  del(table, id) {
+    if (table === "prompts") { this.sql.exec("DELETE FROM prompts WHERE id=?", id); this.sql.exec("DELETE FROM stats WHERE pid=?", id); }
+    else this.sql.exec("DELETE FROM suggestions WHERE id=?", id);
+    this.touch();
+    return { ok: 1 };
+  }
+  addSuggestion(b) {
+    const n = this.sql.exec("SELECT COUNT(*) AS n FROM suggestions").toArray()[0].n;
+    if (n >= 2000) throw new Error("review queue is full");
+    const kind = b.kind === "prompt" ? "prompt" : "answer";
+    const text = String(b.text || "").trim().slice(0, 120);
+    if (!text) throw new Error("text required");
+    const src = ["lobby", "player", "lab", "wikidata", "ai"].includes(b.src) ? b.src : "lab";
+    const url = typeof b.url === "string" && /^https:\/\//.test(b.url) ? b.url.slice(0, 500) : null;
+    const data = {
+      kind, text, src, url, pid: str(b.pid, 48), ptext: str(b.ptext, 120), answers: str(b.answers, 400),
+      yes: Number.isFinite(+b.yes) ? +b.yes : null, no: Number.isFinite(+b.no) ? +b.no : null,
+      qid: /^Q\d+$/.test(b.qid || "") ? b.qid : null,
+    };
+    this.sql.exec("INSERT INTO suggestions(id,data,ts) VALUES(?,?,?)", crypto.randomUUID(), JSON.stringify(data), Date.now());
+    this.touch();
+    return { ok: 1 };
+  }
+  bump(pid, keys) {
+    if (!pid || !keys.length || keys.length > 20) return;
+    if (!this.sql.exec("SELECT 1 FROM prompts WHERE id=?", pid).toArray().length) return;
+    const row = this.sql.exec("SELECT counts,total FROM stats WHERE pid=?", pid).toArray()[0];
+    const counts = row ? JSON.parse(row.counts) : {};
+    let total = row ? row.total : 0;
+    for (const k of keys) if (typeof k === "string" && /^[a-z0-9]{1,60}$/.test(k)) { counts[k] = (counts[k] || 0) + 1; total++; }
+    this.sql.exec("INSERT INTO stats(pid,counts,total) VALUES(?,?,?) ON CONFLICT(pid) DO UPDATE SET counts=excluded.counts,total=excluded.total", pid, JSON.stringify(counts), total);
+    this.touch();
+  }
+}
+
+/* ---------------- GameRoom: live presence for one room code ---------------- */
+// Each player keeps one presence object (name, answer, votes; the host's also holds the game state).
+// The room relays changes to everyone. Hibernation keeps idle rooms free; presence is saved to storage.
+export class GameRoom extends DurableObject {
+  constructor(ctx, env) {
+    super(ctx, env);
+    this.pres = new Map();
+    ctx.blockConcurrencyWhile(async () => {
+      const live = new Set(ctx.getWebSockets().map((w) => (w.deserializeAttachment() || {}).id));
+      const saved = await ctx.storage.list({ prefix: "p:" });
+      for (const [k, v] of saved) {
+        const id = k.slice(2);
+        if (live.has(id)) this.pres.set(id, v);
+        else await ctx.storage.delete(k);
+      }
+    });
+  }
+  async fetch(req) {
+    const cid = new URL(req.url).searchParams.get("cid") || "";
+    if (!/^[a-z0-9]{10,16}$/.test(cid)) return new Response("bad client id", { status: 400 });
+    if (this.ctx.getWebSockets().length >= 40) return new Response("room full", { status: 429 });
+    // A reconnect from the same tab replaces its old socket and keeps its seat.
+    for (const w of this.ctx.getWebSockets()) {
+      if ((w.deserializeAttachment() || {}).id === cid) { try { w.close(4000, "replaced"); } catch {} }
+    }
+    const [client, server] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(server);
+    server.serializeAttachment({ id: cid });
+    const peers = [...this.pres].map(([peer, presence]) => ({ peer, presence }));
+    server.send(JSON.stringify({ t: "hello", id: cid, peers }));
+    return new Response(null, { status: 101, webSocket: client });
+  }
+  send(msg, except) {
+    const s = JSON.stringify(msg);
+    for (const w of this.ctx.getWebSockets()) {
+      if (w === except) continue;
+      try { w.send(s); } catch {}
+    }
+  }
+  async webSocketMessage(ws, m) {
+    if (typeof m !== "string" || m.length > 8000) return;
+    let d;
+    try { d = JSON.parse(m); } catch { return; }
+    const id = (ws.deserializeAttachment() || {}).id;
+    if (!id || d.t !== "p" || !d.p || typeof d.p !== "object" || Array.isArray(d.p)) return;
+    this.pres.set(id, d.p);
+    await this.ctx.storage.put("p:" + id, d.p);
+    this.send({ t: "peer", peer: id, presence: d.p });
+  }
+  async gone(ws) {
+    const id = (ws.deserializeAttachment() || {}).id;
+    if (!id) return;
+    const still = this.ctx.getWebSockets().some((w) => w !== ws && (w.deserializeAttachment() || {}).id === id && w.readyState === 1);
+    if (still) return;
+    this.pres.delete(id);
+    await this.ctx.storage.delete("p:" + id);
+    this.send({ t: "left", peer: id }, ws);
+  }
+  async webSocketClose(ws) { try { ws.close(); } catch {} await this.gone(ws); }
+  async webSocketError(ws) { await this.gone(ws); }
+}
+
+/* ---------------- Free AI (Workers AI, or any OpenAI-compatible free tier) ---------------- */
+async function chatJSON(env, system, user) {
+  if (env.AI_API_KEY) {
+    // Optional: a free external provider such as Groq. Set AI_API_KEY (secret), AI_BASE_URL, AI_MODEL.
+    const base = env.AI_BASE_URL || "https://api.groq.com/openai/v1";
+    const r = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.AI_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: env.AI_MODEL || "llama-3.3-70b-versatile", temperature: 1, response_format: { type: "json_object" },
+        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+      }),
+    });
+    if (!r.ok) throw new Error("AI provider error " + r.status);
+    const d = await r.json();
+    return parseJSON(d.choices?.[0]?.message?.content);
+  }
+  const out = await env.AI.run(env.WORKERS_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+    messages: [{ role: "system", content: system }, { role: "user", content: user }],
+    max_tokens: 900, temperature: 1,
+  });
+  return parseJSON(typeof out?.response === "string" ? out.response : JSON.stringify(out?.response ?? out));
+}
+function parseJSON(t) {
+  const m = String(t || "").match(/\{[\s\S]*\}/);
+  try { return m ? JSON.parse(m[0]) : {}; } catch { return {}; }
+}
+
+const PERSONAS = [
+  "a 13-year-old who lives on TikTok", "a 70-year-old grandparent", "a hardcore superfan of this topic",
+  "a casual person who barely knows the topic", "a college student", "a trivia night regular", "a busy parent",
+  "someone who learned English as a second language", "a 9-year-old kid", "a Reddit power user",
+  "a sports fan", "a gamer", "an anime fan", "a music nerd", "a teacher", "a nurse on a night shift",
+  "a retired engineer", "a fashion-obsessed 20-something", "a farmer", "a hipster who avoids anything mainstream",
+  "someone from the UK", "someone from Australia", "someone from India", "a Gen X office worker",
+  "a millennial podcaster", "a chef", "a history buff", "a scientist", "a stand-up comedian", "a truck driver",
+  "a 16-year-old on Discord", "a librarian", "a personal trainer", "a nervous first-time player",
+  "a competitive player trying to be unique", "someone half paying attention", "a meme lord", "a film critic",
+  "a theatre kid", "a software developer",
+];
+
+async function playtest(env, prompt) {
+  prompt = String(prompt || "").slice(0, 120);
+  if (!prompt) throw new Error("prompt required");
+  const groups = [0, 1, 2, 3].map((i) => PERSONAS.slice(i * 10, i * 10 + 10));
+  const sys = "You simulate party-game players. Reply with a JSON object only.";
+  const results = await Promise.allSettled(groups.map((g, i) => chatJSON(env, sys,
+    `Party game prompt: "${prompt}".
+For each persona, give the FIRST answer that would pop into their head in 10 seconds — realistic, not clever. Each must be a real, valid answer.
+Personas:
+${g.map((x, j) => `${j + 1}. ${x}`).join("\n")}
+${i === 0 ? 'Also give 6 "decoys": answers that SOUND right for this prompt but are wrong (wrong category, fictional or misremembered).' : ""}
+Return {"answers":["one per persona, in order"]${i === 0 ? ',"decoys":["..."]' : ""}}`)));
+  const answers = [];
+  let decoys = [];
+  for (const r of results) {
+    if (r.status !== "fulfilled") continue;
+    for (const a of r.value.answers || []) if (typeof a === "string" && a.trim()) answers.push(a.trim().slice(0, 60));
+    if (Array.isArray(r.value.decoys)) decoys = r.value.decoys.map((x) => String(x).slice(0, 60));
+  }
+  if (!answers.length) throw new Error("the AI returned no answers (daily free limit reached?)");
+  return { answers, decoys };
+}
+
+// Free drafting: AI brainstorms, then only answers with a real (non-disambiguation) Wikipedia page survive.
+async function draft(env, store, b) {
+  const prompt = String(b.prompt || "").slice(0, 120);
+  const pid = String(b.pid || "");
+  if (!prompt || !pid) throw new Error("prompt and pid required");
+  const have = new Set((Array.isArray(b.existing) ? b.existing : []).map(key));
+  const out = await chatJSON(env, "You research answers for a party game. Reply with a JSON object only.",
+    `Prompt: "${prompt}". List 40 real, valid answers: a mix of obvious ones and genuine deep cuts.
+Use each answer's exact English Wikipedia article title where one exists.
+Skip these: ${[...have].slice(0, 120).join(", ") || "(none)"}.
+Return {"answers":["..."]}`);
+  const cands = [...new Set((out.answers || []).map((x) => String(x).trim().slice(0, 80)).filter(Boolean))]
+    .filter((x) => !have.has(key(x))).slice(0, 40);
+  if (!cands.length) return { added: 0, dropped: 0 };
+  const api = "https://en.wikipedia.org/w/api.php?action=query&format=json&redirects=1&prop=pageprops|description&ppprop=disambiguation&titles="
+    + encodeURIComponent(cands.map((c) => c.replace(/[|#<>[\]{}]/g, "")).join("|"));
+  const r = await fetch(api, { headers: { "User-Agent": "DeepCutGame/1.0 (party game; contact via site)" } });
+  const q = (await r.json()).query || {};
+  const nm = new Map((q.normalized || []).map((x) => [x.from, x.to]));
+  const rd = new Map((q.redirects || []).map((x) => [x.from, x.to]));
+  const pages = new Map(Object.values(q.pages || {}).map((pg) => [pg.title, pg]));
+  let added = 0, dropped = 0;
+  for (const c of cands) {
+    let t = nm.get(c) || c;
+    t = rd.get(t) || t;
+    const pg = pages.get(t);
+    if (!pg || "missing" in pg || "invalid" in pg || (pg.pageprops && "disambiguation" in pg.pageprops)) { dropped++; continue; }
+    await store.addSuggestion({
+      kind: "answer", pid, ptext: prompt, src: "ai",
+      text: (pg.description ? `${c} (${pg.description})` : c).slice(0, 120),
+      url: "https://en.wikipedia.org/wiki/" + encodeURIComponent(t.replace(/ /g, "_")),
+    });
+    added++;
+  }
+  return { added, dropped };
+}

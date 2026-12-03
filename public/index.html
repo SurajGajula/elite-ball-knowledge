@@ -168,7 +168,8 @@ const WD={
   return out},
  async verify(src,text){const k=key(text);if(k.length<3)return null;
   const c=(await WD.search(text)).filter(x=>{const m=key(x.m);return m===k||(m.length>=5&&lev(m,k)<=1)});if(!c.length)return null;
-  const q=`SELECT ?item ?label WHERE { VALUES ?item { ${c.slice(0,6).map(x=>'wd:'+x.id).join(' ')} } ?item ${WD.path(src)} wd:${src.cls} . ${src.extra||''} ?item rdfs:label ?label . FILTER(LANG(?label)="en") }`;
+  const pat=src.vpattern||`?item ${WD.path(src)} wd:${src.cls} . ${src.extra||''}`;
+  const q=`SELECT DISTINCT ?item ?label WHERE { VALUES ?item { ${c.slice(0,6).map(x=>'wd:'+x.id).join(' ')} } ${pat} ?item rdfs:label ?label . FILTER(LANG(?label)="en") }`;
   const rows=await WD.sparql(q);const ok=new Map(rows.map(r=>[WD.qid(r.item.value),r.label.value]));const hit=c.find(x=>ok.has(x.id));
   return hit?{qid:hit.id,name:String(ok.get(hit.id)).slice(0,60)}:null}
 };
@@ -224,6 +225,10 @@ function soloRoom(){let pres={};const subs=new Set();const mk=()=>[{peer:'solo',
  return{solo:true,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}list=mk();queueMicrotask(()=>subs.forEach(f=>f({peers:list})));return Promise.resolve()},
  peers:()=>list,onPeers(f){subs.add(f);queueMicrotask(()=>f({peers:list}));return()=>subs.delete(f)},leave(){subs.clear();return Promise.resolve()}}}
 
+const topicOf=p=>p.topic||(p.pack==='brainrot'?'Brainrot':'Classic');
+const playable=()=>prompts.filter(p=>p.active!==false&&(p.answers||[]).length);
+function topicList(){const m=new Map();playable().forEach(p=>m.set(topicOf(p),(m.get(topicOf(p))||0)+1));return[...m].sort((a,b)=>b[1]-a[1])}
+let pickTopics=null;
 const players=()=>(R?R.peers():[]).filter(p=>p.presence&&p.presence.nick&&p.presence.role!=='spectator');
 const meP=()=>(R?R.peers():[]).find(p=>p.sameTab);
 const pres=p=>R&&R.presence(p).catch(()=>{});
@@ -241,8 +246,9 @@ function startTimer(sec,done){clearInterval(host.timer);host.g.left=sec;host.tim
 function hostWatch(){const g=host.g,ps=players();if(!ps.length)return;
  if(g.ph==='answer'&&ps.every(p=>p.presence.a&&p.presence.a.r===g.r&&p.presence.a.l))closeAnswers();
  else if(g.ph==='vote'&&ps.every(p=>p.presence.v&&p.presence.v.r===g.r&&p.presence.v.d))closeVotes()}
-function startGame(){const pool=prompts.filter(p=>p.active!==false&&(p.answers||[]).length);
- if(!pool.length){toast('No prompts yet. Add some in the Lab.');return}
+function startGame(){const sel=pickTopics&&pickTopics.size?pickTopics:null;const pool=playable().filter(p=>!sel||sel.has(topicOf(p)));
+ if(!pool.length){toast(sel?'No questions in those topics yet. Pick another, or wait for them to finish building.':'No prompts yet.');return}
+ host.g.tp=sel?[...sel]:[];
  host.order=shuffle(pool.slice()).slice(0,host.g.R).map(p=>p.id);host.g.R=host.order.length;host.scores={};host.g.sc=[];host.g.r=0;nextRound()}
 function nextRound(){const g=host.g;if(g.r>=host.order.length){g.ph='final';g.left=0;pushG();return}
  host.prompt=prompts.find(p=>p.id===host.order[g.r])||prompts[0];host.stats=stats[host.prompt.id]||null;
@@ -302,7 +308,7 @@ function screen(){
  <label style="max-width:360px;margin:0 auto 14px;text-align:left">Your name<input id="nick" maxlength="16" value="${esc(nick)}" placeholder="Your name"></label>
  <div class="row" style="max-width:520px;margin:0 auto"><button data-act="create">Host a game</button><button class="ghost" data-act="solo">Solo practice</button></div>
  <div class="row" style="max-width:520px;margin:12px auto 0"><input id="code" maxlength="4" placeholder="CODE" aria-label="Game code" style="text-transform:uppercase"><button class="blue" data-act="join">Join game</button></div>
- <p class="note" data-dyn="roomnote"></p></div>
+ <p class="note" data-dyn="roomnote"></p><p class="note" data-dyn="hometopics"></p></div>
  <div class="card"><details><summary>How scoring works</summary><ul>
  <li>Each prompt has curated answers tagged <b>common</b> (35), <b>mid</b> (65) or <b>deep cut</b> (100).</li>
  <li>Every answer anyone gives is counted. Once a prompt has about 40 picks, real rarity replaces the tier: the fewer people who say it, the more it's worth.</li>
@@ -311,8 +317,9 @@ function screen(){
  if(!G)return{sig:'wait',html:`<div class="card"><h3>Connecting to the game…</h3><p class="note">If no host shows up, the code may be wrong.</p><button class="ghost" data-act="leave">Back</button></div>`};
  if(G.gone)return{sig:'gone',html:`<div class="card"><h3>The host left</h3><p>That game's over. Start a new one?</p><button data-act="leave">Back to start</button></div>`};
  const amHost=!!host,solo=R.solo;
- if(G.ph==='lobby')return{sig:'lobby'+amHost,html:`<div class="card hero">${solo?'<h2 style="font-size:52px">SOLO</h2><p>Play against the database.</p>':`<p class="note" style="margin:0">Game code</p><div class="code">${esc(G.code)}</div><p>Friends open this page and join with the code.</p>`}
+ if(G.ph==='lobby')return{sig:'lobby'+amHost+(amHost?'':JSON.stringify(G.tp||[])),html:`<div class="card hero">${solo?'<h2 style="font-size:52px">SOLO</h2><p>Play against the database.</p>':`<p class="note" style="margin:0">Game code</p><div class="code">${esc(G.code)}</div><p>Friends open this page and join with the code.</p>`}
  <div class="chips" style="justify-content:center" data-dyn="players"></div>
+ ${amHost?`<p style="margin:18px 0 4px;font-weight:800">Topics</p><div class="chips" style="justify-content:center" data-dyn="topics"></div>`:(G.tp&&G.tp.length?`<p class="note">Topics: ${G.tp.map(esc).join(', ')}</p>`:'')}
  ${amHost?`<div class="row" style="max-width:460px;margin:16px auto 0"><label style="margin:0">Rounds<select id="rounds">${[3,5,8,10].map(n=>`<option ${n===5?'selected':''}>${n}</option>`).join('')}</select></label><button data-act="start">Start</button></div>`:'<p class="note">Waiting for the host to start…</p>'}
  <p style="margin-top:16px"><button class="ghost" data-act="leave">Leave</button></p></div>`};
  if(G.ph==='answer')return{sig:'ans'+G.r,html:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span data-dyn="locks"></span></div><h2>${esc(G.p)}</h2><div class="timer" data-dyn="timer"></div></div>
@@ -331,9 +338,12 @@ function screen(){
   <div class="row" style="margin-top:16px">${host?(fin?'<button data-act="again">Play again</button>':'<button data-act="next">Next round</button>'):'<p class="note">Waiting for the host…</p>'}<button class="ghost" data-act="leave">Leave</button></div></div>`}}
  return{sig:'x',html:''}}
 let lastAns='';
-function dyn(){if(!R){const n=$('[data-dyn=roomnote]');if(n)n.textContent=roomNs===null?'Multiplayer is offline: the game server is not configured or not reachable.':'';return}
+function dyn(){if(!R){const ht=$('[data-dyn=hometopics]');if(ht){const tl=topicList();ht.textContent=tl.length?'Topics: '+tl.map(([n,c])=>n+' ('+c+')').join(' · '):''}
+  const n=$('[data-dyn=roomnote]');if(n)n.textContent=roomNs===null?'Multiplayer is offline: the game server is not configured or not reachable.':'';return}
  const ps=players();const me=meP()?.peer;
  const pl=$('[data-dyn=players]');if(pl)pl.innerHTML=ps.length?ps.map(p=>`<span class="chip ${p.peer===me?'on':''}">${esc(p.presence.nick)}</span>`).join(''):'<span class="note">No one here yet</span>';
+ const tc=$('[data-dyn=topics]');if(tc){const tl=topicList();if(!pickTopics&&tl.length){pickTopics=new Set(tl.some(t=>t[0]==='Visual Novels')?['Visual Novels']:[]);if(host&&host.g.ph==='lobby'){host.g.tp=[...pickTopics];pushG();return}}
+  const html=tl.length?tl.map(([n,c])=>`<button class="chip ${pickTopics&&pickTopics.has(n)?'on':''}" data-topic="${esc(n)}" aria-pressed="${!!(pickTopics&&pickTopics.has(n))}">${esc(n)} · ${c}</button>`).join('')+`<span class="note" style="width:100%">${pickTopics&&pickTopics.size?'':'None picked = everything'}</span>`:'<span class="note">Loading topics…</span>';if(tc.innerHTML!==html)tc.innerHTML=html}
  const t=$('[data-dyn=timer]');if(t&&G)t.textContent=G.left>0?G.left+'s':'';
  const lk=$('[data-dyn=locks]');if(lk&&G)lk.textContent=ps.filter(p=>p.presence.a&&p.presence.a.r===G.r&&p.presence.a.l).length+'/'+ps.length+' locked';
  if(G&&G.ph==='answer'){const i=$('#ans'),b=$('#lockB');if(i&&b){i.disabled=myLock;b.textContent=myLock?'Change':'Lock in'}}
@@ -346,6 +356,7 @@ function bindStage(){
   f.onsubmit=e=>{e.preventDefault();if(!myLock&&!i.value.trim())return;myLock=!myLock;lastAns=i.value;pres({a:{r:G.r,t:clean(i.value).slice(0,40),l:myLock?1:0}});dyn();if(!myLock)i.focus()}}
 }
 $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
+ if(b.dataset.topic){pickTopics=pickTopics||new Set();const n=b.dataset.topic;pickTopics.has(n)?pickTopics.delete(n):pickTopics.add(n);if(host){host.g.tp=[...pickTopics];pushG()}dyn();return}
  if(b.dataset.vote){const i=+b.dataset.i,v=b.dataset.vote,o=v==='y'?'n':'y';myVotes[o]=myVotes[o].filter(x=>x!==i);myVotes[v]=myVotes[v].includes(i)?myVotes[v].filter(x=>x!==i):[...myVotes[v],i];pres({v:{r:G.r,...myVotes}});dyn();return}
  const a=b.dataset.act;if(!a)return;
  if(['create','solo','join'].includes(a)){const n=($('#nick').value||'').trim();if(!n){toast('Pick a name first');$('#nick').focus();return}nick=n.slice(0,16);LS.set('dc-nick',nick)}
@@ -375,7 +386,7 @@ function renderLab(){$('#labPerm').textContent=permText();
  $('#newPTitle').textContent=isAdmin?'New prompt':'Suggest a prompt';$('#newP').classList.toggle('hide',!canWrite);
  $('#io').classList.toggle('hide',!isAdmin);$('#wdCard').classList.toggle('hide',!isAdmin);
  const q=norm($('#pSearch').value);const list=prompts.filter(p=>!q||norm(p.text).includes(q));
- $('#pList').innerHTML=list.length?list.map(p=>`<button data-p="${esc(p.id)}" aria-current="${p.id===sel}">${esc(p.text)}<small>${(p.answers||[]).length} answers · ${stats[p.id]?.total||0} picks${p.active===false?' · off':''}</small></button>`).join(''):`<p class="note">${dbReady?'No prompts yet.':'Loading…'}</p>`;
+ $('#pList').innerHTML=list.length?list.map(p=>`<button data-p="${esc(p.id)}" aria-current="${p.id===sel}">${esc(p.text)}<small>${esc(topicOf(p))} · ${(p.answers||[]).length} answers · ${stats[p.id]?.total||0} picks${p.active===false?' · off':''}</small></button>`).join(''):`<p class="note">${dbReady?'No prompts yet.':'Loading…'}</p>`;
  const P=prompts.find(p=>p.id===sel);
  const hs=P?P.id+P.text+P.active+isAdmin+JSON.stringify(P.source||'')+JSON.stringify(P.report||''):'none';
  if(hs!==headSig){headSig=hs;$('#pHead').innerHTML=!P?'<p class="note">Pick a prompt to see its answers.</p>':isAdmin?`<div class="row"><input id="ptEdit" maxlength="90" value="${esc(P.text)}" aria-label="Prompt text"><button class="ghost" data-la="rename" style="flex:0 1 100px">Save</button></div>
@@ -476,8 +487,8 @@ let dataV=-1,builds=[],editorOn=false;
 async function loadAll(){const d=await API.req('GET','/data');dataV=d.v;
  prompts=(d.prompts||[]).map(x=>({...x,answers:x.answers||[]})).sort((a,b)=>String(a.text).localeCompare(b.text));
  stats=d.stats||{};sugg=d.suggestions||[];builds=d.builds||[];dbReady=true;renderBuilds();renderLab();render()}
-function renderBuilds(){$('#buildCard').classList.toggle('hide',!builds.length);
- $('#builds').innerHTML=builds.map(b=>`<div class="q"><b>${esc(b.id)}</b> · ${b.status==='failed'?'<b>failed</b>':esc(b.status)}${b.error?`<br><small>${esc(b.error)}</small>`:''}</div>`).join('')+(builds.some(b=>b.status!=='failed')?'<p class="note">New categories build one at a time, a few seconds each. This page updates by itself.</p>':'')}
+function renderBuilds(){$('#buildCard').classList.toggle('hide',!builds.length);$('#buildCard h3').textContent=builds.some(b=>b.status==='pending'||b.status==='building')?'Building':'Build log';
+ $('#builds').innerHTML=builds.map(b=>`<div class="q"><b>${esc(b.id.replace(/^topic:/,'Topic: '))}</b> · ${b.status==='failed'?'<b>failed</b>':b.status==='done'?'planned':esc(b.status)}${b.error?`<br><small>${esc(b.error)}</small>`:''}</div>`).join('')+(builds.some(b=>b.status!=='failed')?'<p class="note">New categories build one at a time, a few seconds each. This page updates by itself.</p>':'')}
 async function checkEditor(){isAdmin=false;const who=await API.req('GET','/whoami').catch(()=>({}));editorOn=!!who.configured;if(editorOn&&API.key()){const w=await API.req('GET','/whoami').catch(()=>({}));isAdmin=!!w.editor;if(!isAdmin)LS.set('dc-editor','')}
  $('#signIn').classList.toggle('hide',isAdmin||!editorOn);$('#signedIn').classList.toggle('hide',!isAdmin);$('#siWho').textContent=isAdmin?'Signed in as editor':'';headSig='';renderLab()}
 $('#signIn').onsubmit=async e=>{e.preventDefault();const pw=$('#siPass').value;if(!pw)return;LS.set('dc-editor',pw);await checkEditor();$('#siPass').value='';toast(isAdmin?'Signed in as editor':'Wrong password')};

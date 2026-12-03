@@ -72,27 +72,37 @@ export class Store extends DurableObject {
       CREATE TABLE IF NOT EXISTS suggestions(id TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER);
       CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v INTEGER);
       CREATE TABLE IF NOT EXISTS builds(id TEXT PRIMARY KEY, hash TEXT, status TEXT, error TEXT, attempts INTEGER DEFAULT 0, at INTEGER);`);
+    try { this.sql.exec("ALTER TABLE builds ADD COLUMN spec TEXT"); } catch { /* already there */ }
+  }
+  queue(id, h, spec) {
+    this.sql.exec("INSERT INTO builds(id,hash,status,error,attempts,at,spec) VALUES(?,?,'pending',NULL,0,?,?) ON CONFLICT(id) DO UPDATE SET hash=excluded.hash,status='pending',error=NULL,attempts=0,at=excluded.at,spec=excluded.spec", id, h, Date.now(), spec ? JSON.stringify(spec) : null);
   }
   // Compare content/categories.json (bundled at deploy) with what has been built; queue anything new or changed.
   async ensureSync() {
     const all = hash(JSON.stringify(CONTENT));
     const cur = this.sql.exec("SELECT v FROM meta WHERE k='content'").toArray()[0];
     if (!cur || cur.v !== all) {
-      const cats = (CONTENT.categories || []).filter((c) => c && /^[a-z0-9-]{1,48}$/.test(c.id || ""));
-      const ids = new Set(cats.map((c) => c.id));
+      const ok = (x) => x && /^[a-z0-9-]{1,40}$/.test(x.id || "");
+      const cats = (CONTENT.categories || []).filter(ok), topics = (CONTENT.topics || []).filter(ok);
+      const ids = new Set(cats.map((c) => c.id)), tids = new Set(topics.map((t) => t.id));
       for (const r of this.sql.exec("SELECT id,data FROM prompts").toArray()) {
-        if (!ids.has(r.id) && JSON.parse(r.data).origin === "repo") { this.sql.exec("DELETE FROM prompts WHERE id=?", r.id); this.sql.exec("DELETE FROM builds WHERE id=?", r.id); }
+        const d = JSON.parse(r.data);
+        if ((d.origin === "repo" && !ids.has(r.id)) || (d.origin === "topic" && !tids.has(d.topicId))) { this.sql.exec("DELETE FROM prompts WHERE id=?", r.id); this.sql.exec("DELETE FROM builds WHERE id=?", r.id); }
       }
       for (const c of cats) {
         const h = String(hash(JSON.stringify(c)));
         const b = this.sql.exec("SELECT hash FROM builds WHERE id=?", c.id).toArray()[0];
         if (b && b.hash === h) continue;
-        if (c.wikidata) {
-          this.sql.exec("INSERT INTO builds(id,hash,status,error,attempts,at) VALUES(?,?,'pending',NULL,0,?) ON CONFLICT(id) DO UPDATE SET hash=excluded.hash,status='pending',error=NULL,attempts=0,at=excluded.at", c.id, h, Date.now());
-        } else {
-          this.savePrompt(c.id, { text: c.text, pack: c.pack || "custom", active: c.active !== false, answers: applyOverrides(manualAnswers(c), c), source: null, report: { at: today(), total: 0 }, origin: "repo" });
+        if (c.wikidata) this.queue(c.id, h, null);
+        else {
+          this.savePrompt(c.id, { text: c.text, pack: c.pack || "custom", topic: c.topic || (c.pack === "brainrot" ? "Brainrot" : "Classic"), active: c.active !== false, answers: applyOverrides(manualAnswers(c), c), source: null, report: { at: today(), total: 0 }, origin: "repo" });
           this.sql.exec("INSERT INTO builds(id,hash,status,error,attempts,at) VALUES(?,?,'done',NULL,0,?) ON CONFLICT(id) DO UPDATE SET hash=excluded.hash,status='done',error=NULL,at=excluded.at", c.id, h, Date.now());
         }
+      }
+      for (const t of topics) {
+        const h = String(hash(JSON.stringify(t)));
+        const b = this.sql.exec("SELECT hash FROM builds WHERE id=?", "topic:" + t.id).toArray()[0];
+        if (!b || b.hash !== h) this.queue("topic:" + t.id, h, null);
       }
       this.sql.exec("INSERT INTO meta(k,v) VALUES('content',?) ON CONFLICT(k) DO UPDATE SET v=excluded.v", all);
       this.touch();
@@ -105,25 +115,57 @@ export class Store extends DurableObject {
     const data = JSON.stringify(obj);
     this.sql.exec("INSERT INTO prompts(id,data,updated) VALUES(?,?,?) ON CONFLICT(id) DO UPDATE SET data=excluded.data, updated=excluded.updated", id, data, Date.now());
   }
-  // Build one queued Wikidata category per alarm (keeps each run well under the free plan's per-run fetch limit).
+  // One job per alarm run (keeps each run well under the free plan's per-run fetch limit).
   async alarm() {
-    const job = this.sql.exec("SELECT id,attempts FROM builds WHERE status='pending' ORDER BY at LIMIT 1").toArray()[0];
+    const job = this.sql.exec("SELECT id,attempts,hash,spec FROM builds WHERE status='pending' ORDER BY at LIMIT 1").toArray()[0];
     if (!job) return;
-    const c = (CONTENT.categories || []).find((x) => x.id === job.id);
-    if (!c) { this.sql.exec("DELETE FROM builds WHERE id=?", job.id); }
-    else {
-      this.sql.exec("UPDATE builds SET status='building', at=? WHERE id=?", Date.now(), job.id);
-      try {
-        const built = await buildWikidata(this.env, c);
-        this.savePrompt(c.id, { text: c.text, pack: c.pack || "custom", active: c.active !== false, ...built, origin: "repo" });
-        this.sql.exec("UPDATE builds SET status='done', error=NULL, at=? WHERE id=?", Date.now(), c.id);
-      } catch (e) {
-        const n = (job.attempts || 0) + 1;
-        this.sql.exec("UPDATE builds SET status=?, error=?, attempts=?, at=? WHERE id=?", n >= 3 ? "failed" : "pending", String((e && e.message) || e).slice(0, 300), n, Date.now(), c.id);
+    this.sql.exec("UPDATE builds SET status='building', at=? WHERE id=?", Date.now(), job.id);
+    try {
+      if (job.id.startsWith("topic:")) {
+        // Plan a topic: decide its questions, then queue each one as its own job.
+        const t = (CONTENT.topics || []).find((x) => "topic:" + x.id === job.id);
+        if (!t) { this.sql.exec("DELETE FROM builds WHERE id=?", job.id); }
+        else {
+          const plan = await planTopic(t);
+          const keep = new Set();
+          for (const sp of plan.specs) {
+            const qid = (t.id + "-" + slug(sp.key)).slice(0, 48).replace(/-$/, "");
+            if (keep.has(qid)) continue;
+            keep.add(qid);
+            this.queue(qid, job.hash, { ...sp, topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel });
+          }
+          for (const r of this.sql.exec("SELECT id,data FROM prompts").toArray()) {
+            const d = JSON.parse(r.data);
+            if (d.topicId === t.id && !keep.has(r.id)) this.sql.exec("DELETE FROM prompts WHERE id=?", r.id);
+          }
+          this.sql.exec("UPDATE builds SET status='done', error=?, at=? WHERE id=?", `${plan.specs.length} questions planned from ${plan.anchor.label} (${plan.anchor.id}, ${plan.anchor.rel}, ${plan.anchor.n} items)`, Date.now(), job.id);
+        }
+      } else if (job.spec) {
+        // A topic question.
+        const sp = JSON.parse(job.spec);
+        const built = await buildTopicQuestion(this.env, sp);
+        if (built.skipped) {
+          this.sql.exec("DELETE FROM prompts WHERE id=?", job.id);
+          this.sql.exec("UPDATE builds SET status='skipped', error=?, at=? WHERE id=?", `"${sp.text}": ${built.skipped}`, Date.now(), job.id);
+        } else {
+          this.savePrompt(job.id, { text: sp.text, pack: "topic", topic: sp.topicName, topicId: sp.topicId, active: true, ...built, origin: "topic" });
+          this.sql.exec("UPDATE builds SET status='done', error=NULL, at=? WHERE id=?", Date.now(), job.id);
+        }
+      } else {
+        const c = (CONTENT.categories || []).find((x) => x.id === job.id);
+        if (!c) this.sql.exec("DELETE FROM builds WHERE id=?", job.id);
+        else {
+          const built = await buildWikidata(this.env, c);
+          this.savePrompt(c.id, { text: c.text, pack: c.pack || "custom", topic: c.topic || "Classic", active: c.active !== false, ...built, origin: "repo" });
+          this.sql.exec("UPDATE builds SET status='done', error=NULL, at=? WHERE id=?", Date.now(), c.id);
+        }
       }
-      this.touch();
+    } catch (e) {
+      const n = (job.attempts || 0) + 1;
+      this.sql.exec("UPDATE builds SET status=?, error=?, attempts=?, at=? WHERE id=?", n >= 3 ? "failed" : "pending", String((e && e.message) || e).slice(0, 300), n, Date.now(), job.id);
     }
-    if (this.sql.exec("SELECT 1 FROM builds WHERE status='pending' LIMIT 1").toArray().length) await this.ctx.storage.setAlarm(Date.now() + 2000);
+    this.touch();
+    if (this.sql.exec("SELECT 1 FROM builds WHERE status='pending' LIMIT 1").toArray().length) await this.ctx.storage.setAlarm(Date.now() + 1500);
   }
   async version() {
     await this.ensureSync();
@@ -140,7 +182,7 @@ export class Store extends DurableObject {
     for (const r of this.sql.exec("SELECT pid,counts,total FROM stats")) stats[r.pid] = { counts: JSON.parse(r.counts), total: r.total };
     const suggestions = this.sql.exec("SELECT id,data,ts FROM suggestions ORDER BY ts DESC LIMIT 200").toArray()
       .map((r) => ({ id: r.id, ts: r.ts, ...JSON.parse(r.data) }));
-    const builds = this.sql.exec("SELECT id,status,error,attempts FROM builds WHERE status!='done'").toArray();
+    const builds = this.sql.exec("SELECT id,status,error,attempts FROM builds WHERE status!='done' OR id LIKE 'topic:%'").toArray();
     return { v: this.sql.exec("SELECT v FROM meta WHERE k='v'").toArray()[0]?.v || 0, prompts, stats, suggestions, builds };
   }
   putPrompt(b) {
@@ -398,46 +440,31 @@ async function sparql(q) {
   if (!r.ok) throw new Error("Wikidata query failed (" + r.status + ")");
   return (await r.json()).results.bindings;
 }
-const PATHS = { instance: "wdt:P31", "instance+sub": "wdt:P31/wdt:P279*", subclass: "wdt:P279" };
-async function buildWikidata(env, c) {
-  const w = c.wikidata || {};
-  const max = Math.min(500, Math.max(10, +(c.max || w.max) || 200)), min = Math.max(0, +(c.min ?? w.min ?? 3));
-  // Resolve filters like ["P272","Pixar"] to Wikidata ids.
-  let extra = "";
-  for (const f of Array.isArray(w.filters) ? w.filters : []) {
-    const [prop, val] = f;
-    if (!/^P\d+$/.test(prop || "")) throw new Error("bad filter property " + prop);
-    const hit = (await wdSearch(String(val)))[0];
-    if (!hit) throw new Error("could not find filter value " + val);
-    extra += ` ?item wdt:${prop} wd:${hit.id} .`;
-  }
-  const cands = (await wdSearch(String(w.class || w.cls || ""))).slice(0, w.cls ? 1 : 3);
-  if (!cands.length) throw new Error("could not find a Wikidata class for " + (w.class || w.cls));
-  const rels = w.rel ? [w.rel] : ["instance", "subclass", "instance+sub"];
-  let rows = [], used = null, rel = null;
-  outer: for (const cand of cands) for (const r of rels) {
-    if (!PATHS[r]) throw new Error("unknown rel " + r);
-    const q = `SELECT ?item ?label ?links (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) (SAMPLE(?t) AS ?title) WHERE {
- { SELECT ?item ?links WHERE { ${extra} ?item ${PATHS[r]} wd:${cand.id} ; wikibase:sitelinks ?links . FILTER(?links >= ${min}) } ORDER BY DESC(?links) LIMIT ${max} }
+const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*" };
+const qidOf = (u) => String(u).split("/").pop();
+
+// Fetch candidate answers for a SPARQL pattern that binds ?item (best known first).
+async function patternRows(inner, min, max) {
+  return sparql(`SELECT ?item ?label ?links (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) (SAMPLE(?t) AS ?title) WHERE {
+ { SELECT DISTINCT ?item ?links WHERE { ${inner} ?item wikibase:sitelinks ?links . FILTER(?links >= ${min}) } ORDER BY DESC(?links) LIMIT ${max} }
  ?item rdfs:label ?label . FILTER(LANG(?label)="en")
  OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias)="en") }
  OPTIONAL { ?art schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }
-} GROUP BY ?item ?label ?links ORDER BY DESC(?links)`;
-    rows = await sparql(q);
-    if (rows.length >= 10 || (w.rel && rows.length)) { used = cand; rel = r; break outer; }
-  }
-  if (!used) throw new Error(`no answers found for "${w.class || w.cls}" (tried ${cands.map((x) => x.label + " " + x.id).join(", ")})`);
+} GROUP BY ?item ?label ?links ORDER BY DESC(?links)`);
+}
+
+// Turn rows into ranked answers: pageviews + (optional) bot playtest -> tiers.
+async function finishBuild(env, rows, text, playtestOn, report) {
   const seen = new Set(), A = [];
   for (const r of rows) {
     const name = String(r.label.value).slice(0, 60), k = nkey(name);
     if (!k || seen.has(k) || /^Q\d+$/.test(name)) continue;
     seen.add(k);
     const aliases = String(r.aliases ? r.aliases.value : "").split("|").map((x) => x.trim()).filter((a) => a && a.length <= 40 && nkey(a).length >= 2 && nkey(a) !== k).slice(0, 8);
-    const a = { name, aliases, tier: 2, qid: r.item.value.split("/").pop(), links: +r.links.value };
+    const a = { name, aliases, tier: 2, qid: qidOf(r.item.value), links: +r.links.value };
     if (r.title) a.title = String(r.title.value);
     A.push(a);
   }
-  // Popularity: English Wikipedia pageviews (last 60 days), 50 titles per request.
   const withT = A.filter((a) => a.title);
   for (let i = 0; i < withT.length; i += 50) {
     const b = withT.slice(i, i + 50);
@@ -449,11 +476,10 @@ async function buildWikidata(env, c) {
       for (const a of b) a.pv = pv.get(nmap.get(a.title) || a.title) || 0;
     } catch { /* keep going without views */ }
   }
-  const report = { at: today(), total: A.length, wiki: withT.length, cls: used.id, clsLabel: used.label, clsDesc: used.desc, rel };
-  // Bot playtest (free Workers AI): what people actually think of first.
-  if (c.playtest !== false) {
+  Object.assign(report, { at: today(), total: A.length, wiki: withT.length });
+  if (playtestOn) {
     try {
-      const d = await playtest(env, c.text);
+      const d = await playtest(env, text);
       const cnt = {}, miss = {};
       let hit = 0;
       for (const t of d.answers) { const m = match(A, t); if (m) { hit++; cnt[nkey(m.name)] = (cnt[nkey(m.name)] || 0) + 1; } else { const k = norm(t); if (k) miss[k] = (miss[k] || 0) + 1; } }
@@ -466,18 +492,128 @@ async function buildWikidata(env, c) {
       });
     } catch { report.botError = 1; }
   }
-  // Blend signals and rank: top 15% common, next 35% mid, rest deep cuts.
   const mP = Math.max(0, ...A.map((a) => a.pv || 0)), mL = Math.max(0, ...A.map((a) => a.links || 0)), mB = Math.max(0, ...A.map((a) => a.bot || 0));
   const score = (a) => {
-    const s = [];
-    s.push(a.title && mP > 0 ? Math.log10((a.pv || 0) + 1) / Math.log10(mP + 1) : (mL > 0 ? 0.6 * Math.log10((a.links || 0) + 1) / Math.log10(mL + 1) : 0));
+    const s = [a.title && mP > 0 ? Math.log10((a.pv || 0) + 1) / Math.log10(mP + 1) : (mL > 0 ? 0.6 * Math.log10((a.links || 0) + 1) / Math.log10(mL + 1) : 0)];
     if (report.bots && mB > 0) s.push(Math.sqrt((a.bot || 0) / mB));
     return s.reduce((x, y) => x + y) / s.length;
   };
   const ranked = A.map((a) => [a, score(a)]).sort((x, y) => y[1] - x[1]), n = ranked.length;
   ranked.forEach(([a], i) => { a.tier = i < Math.max(1, Math.round(n * 0.15)) ? 1 : i < Math.round(n * 0.5) ? 2 : 3; });
   report.ranked = n;
+  return A;
+}
+
+// Single categories from content/categories.json.
+async function buildWikidata(env, c) {
+  const w = c.wikidata || {};
+  const max = Math.min(500, Math.max(10, +(c.max || w.max) || 200)), min = Math.max(0, +(c.min ?? w.min ?? 3));
+  let extra = "";
+  for (const f of Array.isArray(w.filters) ? w.filters : []) {
+    const [prop, val] = f;
+    if (!/^P\d+$/.test(prop || "")) throw new Error("bad filter property " + prop);
+    const hit = (await wdSearch(String(val)))[0];
+    if (!hit) throw new Error("could not find filter value " + val);
+    extra += ` ?item wdt:${prop} wd:${hit.id} .`;
+  }
+  const cands = (await wdSearch(String(w.class || w.cls || ""))).slice(0, w.cls ? 1 : 3);
+  if (!cands.length) throw new Error("could not find a Wikidata class for " + (w.class || w.cls));
+  const rels = w.rel ? [w.rel] : ["instance", "subclass", "instance+sub"];
+  let rows = [], used = null, rel = null, inner = "";
+  outer: for (const cand of cands) for (const r of rels) {
+    if (!PATHS[r]) throw new Error("unknown rel " + r);
+    inner = `${extra} ?item ${PATHS[r]} wd:${cand.id} .`;
+    rows = await patternRows(inner, min, max);
+    if (rows.length >= 10 || (w.rel && rows.length)) { used = cand; rel = r; break outer; }
+  }
+  if (!used) throw new Error(`no answers found for "${w.class || w.cls}" (tried ${cands.map((x) => x.label + " " + x.id).join(", ")})`);
+  const report = { cls: used.id, clsLabel: used.label, clsDesc: used.desc, rel };
+  const A = await finishBuild(env, rows, c.text, c.playtest !== false, report);
   const answers = applyOverrides(A, c);
   report.total = answers.length;
-  return { answers, report, source: { type: "wikidata", cls: used.id, label: used.label, rel, sub: rel === "instance+sub", extra } };
+  return { answers, report, source: { type: "wikidata", cls: used.id, label: used.label, rel, sub: rel === "instance+sub", extra, vpattern: inner } };
+}
+
+/* ---------------- Topics: one subject -> many questions ---------------- */
+const an = (s) => (/^[aeiou]/i.test(s) ? "an " : "a ") + s;
+// Things linked from the topic's items that make good "Name a ..." questions.
+const ROLES = {
+  P178: (c) => `Name ${an(c)} developer`, P123: (c) => `Name ${an(c)} publisher`, P674: (c) => `Name ${an(c)} character`,
+  P725: (c) => `Name a voice actor from ${an(c)}`, P86: (c) => `Name a composer who wrote music for ${an(c)}`,
+  P57: (c) => `Name ${an(c)} director`, P58: (c) => `Name ${an(c)} writer`, P50: (c) => `Name ${an(c)} author`,
+  P110: (c) => `Name ${an(c)} illustrator`, P162: (c) => `Name ${an(c)} producer`, P170: (c) => `Name ${an(c)} creator`,
+  P179: (c) => `Name ${an(c)} series`, P4969: (c) => `Name an adaptation of ${an(c)}`, P175: (c) => `Name ${an(c)} performer`,
+  P161: (c) => `Name an actor from ${an(c)}`, P272: (c) => `Name ${an(c)} production company`, P176: (c) => `Name ${an(c)} manufacturer`,
+  P287: (c) => `Name ${an(c)} designer`,
+};
+const ADULT = /eroge|hentai|porn|adult|nukige|erotic|sexual/i;
+const cleanGenre = (g) => String(g).replace(/\s*\(.*?\)\s*/g, " ").replace(/\b(video game|computer game|game|fiction)\b/gi, "").replace(/\s+/g, " ").trim();
+const slug = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+
+// Decide which questions a topic gets. Cheap: a handful of Wikidata queries, no AI.
+async function planTopic(t) {
+  const w = t.wikidata || {};
+  const cands = (await wdSearch(String(w.class || w.cls || t.name))).slice(0, w.cls ? 1 : 3);
+  if (!cands.length) throw new Error("could not find a Wikidata class for " + (w.class || t.name));
+  let best = null;
+  const rels = w.rel ? [w.rel] : ["instance", "genre", "subclass"];
+  for (const cand of cands) for (const r of rels) {
+    try {
+      const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ?item ${PATHS[r]} wd:${cand.id} . ?item wikibase:sitelinks ?l . FILTER(?l >= 1) }`))[0]?.n?.value || 0);
+      if (!best || n > best.n) best = { cand, r, n };
+    } catch { /* try the next */ }
+  }
+  if (!best || best.n < 20) throw new Error(`not enough Wikidata items for "${w.class || t.name}" (best: ${best ? best.cand.label + " " + best.cand.id + " " + best.r + " = " + best.n : "none"})`);
+  const cls = best.cand.id, c = String(t.noun || best.cand.label).toLowerCase(), path = PATHS[best.r];
+  const anchor = (v) => `?${v} ${path} wd:${cls} .`;
+  // Keep adult content out (common in some topics, e.g. visual novels).
+  let bad = [];
+  if (t.safe !== false) {
+    try {
+      bad = (await sparql(`SELECT DISTINCT ?g WHERE { ${anchor("item")} ?item wdt:P136 ?g . ?g rdfs:label ?gl . FILTER(LANG(?gl)="en" && REGEX(?gl, "eroge|hentai|porn|adult|nukige|erotic", "i")) }`)).map((r) => qidOf(r.g.value));
+    } catch { /* no filter */ }
+  }
+  const safe = (v) => (bad.length ? ` FILTER NOT EXISTS { ?${v} wdt:P136 ?bad . VALUES ?bad { ${bad.map((b) => "wd:" + b).join(" ")} } }` : "");
+  const specs = [{ key: "main", text: `Name ${an(c)}`, inner: `${anchor("item")}${safe("item")}`, need: 20, playtest: true }];
+  // Related things (developers, characters, voice actors...).
+  try {
+    const rows = await sparql(`SELECT ?p (COUNT(DISTINCT ?v) AS ?n) WHERE { VALUES ?p { ${Object.keys(ROLES).map((p) => "wdt:" + p).join(" ")} } ${anchor("x")} ?x ?p ?v . ?v wikibase:sitelinks ?vl . FILTER(?vl >= 1) } GROUP BY ?p`);
+    for (const r of rows.map((r) => ({ p: qidOf(r.p.value), n: +r.n.value })).filter((r) => r.n >= 15 && ROLES[r.p]).sort((a, b) => b.n - a.n)) {
+      specs.push({ key: r.p.toLowerCase(), text: ROLES[r.p](c), inner: `${anchor("x")}${safe("x")} ?x wdt:${r.p} ?item .`, need: 15 });
+    }
+  } catch { /* fewer questions */ }
+  // Slices of the main list: by genre, maker, series.
+  try {
+    const rows = await sparql(`SELECT ?p ?v (SAMPLE(?vl) AS ?vLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { wdt:P136 wdt:P178 wdt:P123 wdt:P179 } ${anchor("item")} ?item ?p ?v . ?v rdfs:label ?vl . FILTER(LANG(?vl)="en") } GROUP BY ?p ?v HAVING(?n >= 12) ORDER BY DESC(?n) LIMIT 30`);
+    for (const r of rows) {
+      const p = qidOf(r.p.value), v = qidOf(r.v.value), label = String(r.vLabel?.value || "");
+      if (!label || v === cls || bad.includes(v) || ADULT.test(label)) continue;
+      let text;
+      if (p === "P136") { const g = cleanGenre(label); if (!g || g.toLowerCase().includes(c) || c.includes(g.toLowerCase())) continue; text = `Name ${an(g.toLowerCase() + " " + c)}`; }
+      else if (p === "P179") text = `Name ${an(c)} in the ${label} series`;
+      else text = `Name ${an(c)} by ${label}`;
+      specs.push({ key: slug(p + "-" + label), text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: 12 });
+    }
+  } catch { /* fewer questions */ }
+  // Slices by decade.
+  try {
+    const rows = await sparql(`SELECT ?dec (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:P577 ?d . BIND(FLOOR(YEAR(?d) / 10) * 10 AS ?dec) } GROUP BY ?dec HAVING(?n >= 15) ORDER BY DESC(?n) LIMIT 4`);
+    for (const r of rows) {
+      const d = +r.dec.value;
+      if (!(d >= 1900 && d <= 2030)) continue;
+      specs.push({ key: "decade-" + d, text: `Name ${an(c)} from the ${d}s`, inner: `${anchor("item")} ?item wdt:P577 ?d0 . FILTER(YEAR(?d0) >= ${d} && YEAR(?d0) < ${d + 10})${safe("item")}`, need: 12 });
+    }
+  } catch { /* fewer questions */ }
+  const seenText = new Set();
+  const out = specs.filter((s) => !seenText.has(s.text) && seenText.add(s.text)).slice(0, +t.maxQuestions || 16);
+  return { anchor: { id: cls, label: best.cand.label, desc: best.cand.desc, rel: best.r, n: best.n }, specs: out };
+}
+
+// One topic question: fetch answers for its pattern, rank them, and check it has enough.
+async function buildTopicQuestion(env, spec) {
+  const rows = await patternRows(spec.inner, 1, Math.min(300, spec.max || 250));
+  const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName };
+  const answers = await finishBuild(env, rows, spec.text, !!spec.playtest, report);
+  if (answers.length < spec.need) return { skipped: `only ${answers.length} answers (needs ${spec.need})` };
+  return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
 }

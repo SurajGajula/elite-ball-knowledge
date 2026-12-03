@@ -1,5 +1,5 @@
 {
- "_help": "Each category is one prompt. Wikidata ones are built automatically on deploy; hand-made ones list answers by tier (1 common, 2 mid, 3 deep cut) as 'name|alias|alias'. Optional on any: active (false hides it), add [[name|alias, tier]], remove [names], tiers {name: tier}, max, min, playtest (false skips the bot playtest).",
+ "_help": "Each category is one prompt. Wikidata ones are built automatically on deploy; hand-made ones list answers by tier (1 common, 2 mid, 3 deep cut) as 'name|alias|alias'. Optional on any: active (false hides it), add [[name|alias, tier]], remove [names], tiers {name: tier}, max, min, playtest (false skips the bot playtest). Topics: {id, name, wikidata:{class}} turn one subject into many questions automatically (main list, related people/companies, genre/maker/decade slices); questions with too few answers are dropped. Optional: noun (how questions say it), maxQuestions, safe (false allows adult content).",
  "categories": [
   {
    "id": "dog-breeds",
@@ -755,6 +755,15 @@
      "bombastic side eye girl",
      "tiktok rizz party|rizz party"
     ]
+   }
+  }
+ ],
+ "topics": [
+  {
+   "id": "vn",
+   "name": "Visual Novels",
+   "wikidata": {
+    "class": "visual novel"
    }
   }
  ]

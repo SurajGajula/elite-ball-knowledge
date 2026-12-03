@@ -1,5 +1,5 @@
 {
- "_help": "Each category is one prompt. Wikidata ones are built automatically on deploy; hand-made ones list answers by tier (1 common, 2 mid, 3 deep cut) as 'name|alias|alias'. Optional on any: active (false hides it), add [[name|alias, tier]], remove [names], tiers {name: tier}, max, min, playtest (false skips the bot playtest). Topics: {id, name, wikidata:{class}} turn one subject into many questions automatically (main list, related people/companies, genre/maker/decade slices); questions with too few answers are dropped. Optional: noun (how questions say it), maxQuestions, safe (false allows adult content).",
+ "_help": "Each category is one prompt. Wikidata ones are built automatically on deploy; hand-made ones list answers by tier (1 common, 2 mid, 3 deep cut) as 'name|alias|alias'. Optional on any: active (false hides it), add [[name|alias, tier]], remove [names], tiers {name: tier}, max, min, playtest (false skips the bot playtest). Topics: {id, name, wikidata:{class}} turn one subject into many questions automatically (main list, related people/companies, genre/maker/decade slices); questions with too few answers are dropped. Optional: noun (how questions say it), maxQuestions, safe (false allows adult content). Topic extras: minLinks (only items covered by at least this many Wikipedias, for huge subjects), rel 'occupation' for people (e.g. singers).",
  "categories": [
   {
    "id": "dog-breeds",
@@ -756,6 +756,82 @@
      "tiktok rizz party|rizz party"
     ]
    }
+  },
+  {
+   "id": "greek-gods",
+   "text": "Name a Greek god or goddess",
+   "wikidata": {
+    "class": "Greek deity"
+   },
+   "min": 3
+  },
+  {
+   "id": "planets-moons",
+   "text": "Name a moon in our solar system",
+   "wikidata": {
+    "class": "natural satellite"
+   },
+   "min": 3
+  },
+  {
+   "id": "dinosaurs",
+   "text": "Name a dinosaur",
+   "wikidata": {
+    "class": "Dinosauria",
+    "rel": "taxon"
+   },
+   "min": 10
+  },
+  {
+   "id": "instruments",
+   "text": "Name a musical instrument",
+   "wikidata": {
+    "class": "musical instrument",
+    "rel": "instance+sub"
+   },
+   "min": 3
+  },
+  {
+   "id": "sports",
+   "text": "Name a sport",
+   "wikidata": {
+    "class": "sport",
+    "rel": "instance+sub"
+   },
+   "min": 3
+  },
+  {
+   "id": "languages",
+   "text": "Name a language",
+   "wikidata": {
+    "class": "language",
+    "rel": "instance+sub"
+   },
+   "min": 10
+  },
+  {
+   "id": "rivers",
+   "text": "Name a river",
+   "wikidata": {
+    "class": "river"
+   },
+   "min": 10
+  },
+  {
+   "id": "islands",
+   "text": "Name an island",
+   "wikidata": {
+    "class": "island"
+   },
+   "min": 10
+  },
+  {
+   "id": "mountains",
+   "text": "Name a mountain",
+   "wikidata": {
+    "class": "mountain"
+   },
+   "min": 10
   }
  ],
  "topics": [
@@ -765,6 +841,143 @@
    "wikidata": {
     "class": "visual novel"
    }
+  },
+  {
+   "id": "anime",
+   "name": "Anime",
+   "wikidata": {
+    "class": "anime television series"
+   },
+   "noun": "anime",
+   "minLinks": 5
+  },
+  {
+   "id": "games",
+   "name": "Video Games",
+   "wikidata": {
+    "class": "video game"
+   },
+   "noun": "video game",
+   "minLinks": 15
+  },
+  {
+   "id": "films",
+   "name": "Movies",
+   "wikidata": {
+    "class": "film"
+   },
+   "noun": "movie",
+   "minLinks": 25
+  },
+  {
+   "id": "tv",
+   "name": "TV Shows",
+   "wikidata": {
+    "class": "television series"
+   },
+   "noun": "TV show",
+   "minLinks": 15
+  },
+  {
+   "id": "books",
+   "name": "Books",
+   "wikidata": {
+    "class": "novel"
+   },
+   "noun": "novel",
+   "minLinks": 10
+  },
+  {
+   "id": "bands",
+   "name": "Bands",
+   "wikidata": {
+    "class": "musical group"
+   },
+   "noun": "band",
+   "minLinks": 10
+  },
+  {
+   "id": "singers",
+   "name": "Singers",
+   "wikidata": {
+    "class": "singer",
+    "rel": "occupation"
+   },
+   "noun": "singer",
+   "minLinks": 20
+  },
+  {
+   "id": "food",
+   "name": "Food",
+   "wikidata": {
+    "class": "dish"
+   },
+   "noun": "dish",
+   "minLinks": 8
+  },
+  {
+   "id": "cities",
+   "name": "Cities",
+   "wikidata": {
+    "class": "city"
+   },
+   "noun": "city",
+   "minLinks": 30
+  },
+  {
+   "id": "soccer",
+   "name": "Soccer",
+   "wikidata": {
+    "class": "association football club"
+   },
+   "noun": "soccer club",
+   "minLinks": 15
+  },
+  {
+   "id": "gamechars",
+   "name": "Video Game Characters",
+   "wikidata": {
+    "class": "video game character"
+   },
+   "noun": "video game character",
+   "minLinks": 3
+  },
+  {
+   "id": "cars",
+   "name": "Cars",
+   "wikidata": {
+    "class": "automobile model"
+   },
+   "noun": "car",
+   "minLinks": 8
+  },
+  {
+   "id": "heroes",
+   "name": "Superheroes",
+   "wikidata": {
+    "class": "superhero"
+   },
+   "noun": "superhero",
+   "minLinks": 5
+  },
+  {
+   "id": "nba",
+   "name": "Basketball Players",
+   "wikidata": {
+    "class": "basketball player",
+    "rel": "occupation"
+   },
+   "noun": "basketball player",
+   "minLinks": 25
+  },
+  {
+   "id": "musicals",
+   "name": "Musicals",
+   "wikidata": {
+    "class": "musical"
+   },
+   "noun": "musical",
+   "minLinks": 5
   }
  ]
 }

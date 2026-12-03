@@ -176,6 +176,14 @@ export class Store extends DurableObject {
         }
       }
     } catch (e) {
+      const msg = String((e && e.message) || e);
+      if (/\((429|502|503|504)\)/.test(msg)) {
+        // Wikidata is busy or rate-limiting us: wait and retry without counting it as a failed attempt.
+        this.sql.exec("UPDATE builds SET status='pending', error=?, at=? WHERE id=?", "waiting for Wikidata: " + msg.slice(0, 200), Date.now(), job.id);
+        this.touch();
+        await this.ctx.storage.setAlarm(Date.now() + 30000);
+        return;
+      }
       const n = (job.attempts || 0) + 1;
       this.sql.exec("UPDATE builds SET status=?, error=?, attempts=?, at=? WHERE id=?", n >= 3 ? "failed" : "pending", String((e && e.message) || e).slice(0, 300), n, Date.now(), job.id);
     }
@@ -458,7 +466,7 @@ async function sparql(q) {
   return (await r.json()).results.bindings;
 }
 const MIN_ANSWERS = 20; // every question needs at least this many valid answers
-const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*" };
+const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*", occupation: "wdt:P106", taxon: "wdt:P171+" };
 const qidOf = (u) => String(u).split("/").pop();
 
 // Fetch candidate answers for a SPARQL pattern that binds ?item (best known first).
@@ -566,6 +574,20 @@ const ROLES = {
   P161: (c) => `Name an actor from ${an(c)}`, P272: (c) => `Name ${an(c)} production company`, P176: (c) => `Name ${an(c)} manufacturer`,
   P287: (c) => `Name ${an(c)} designer`,
 };
+// Slices of a topic's main list: property -> [question text, family].
+const SLICES = {
+  P136: [null, "genre"],
+  P178: [(c, l) => `Name ${an(c)} by ${l}`, "maker"], P123: [(c, l) => `Name ${an(c)} published by ${l}`, "maker"],
+  P50: [(c, l) => `Name ${an(c)} by ${l}`, "maker"], P57: [(c, l) => `Name ${an(c)} directed by ${l}`, "maker"],
+  P272: [(c, l) => `Name ${an(c)} from ${l}`, "maker"], P176: [(c, l) => `Name ${an(c)} made by ${l}`, "maker"],
+  P264: [(c, l) => `Name ${an(c)} signed to ${l}`, "maker"],
+  P179: [(c, l) => `Name ${an(c)} in the ${l} series`, "series"], P1441: [(c, l) => `Name ${an(c)} from ${l}`, "series"],
+  P1080: [(c, l) => `Name ${an(c)} from the ${l}`, "series"],
+  P400: [(c, l) => `Name ${an(c)} on ${l}`, "platform"], P449: [(c, l) => `Name ${an(c)} that aired on ${l}`, "platform"],
+  P495: [(c, l, tl) => `Name ${an(c)} from ${tl}`, "country"], P27: [(c, l, tl) => `Name ${an(c)} from ${tl}`, "country"],
+  P17: [(c, l, tl) => `Name ${an(c)} in ${tl}`, "country"],
+  P118: [(c, l) => `Name ${an(c)} in the ${l}`, "league"], P54: [(c, l) => `Name ${an(c)} who played for ${l}`, "team"],
+};
 const ADULT = /eroge|hentai|porn|adult|nukige|erotic|sexual/i;
 const cleanGenre = (g) => String(g).replace(/\s*\(.*?\)\s*/g, " ").replace(/\b(video game|computer game|game|fiction)\b/gi, "").replace(/\s+/g, " ").trim();
 const slug = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
@@ -576,16 +598,17 @@ async function planTopic(t) {
   const cands = (await wdSearch(String(w.class || w.cls || t.name))).slice(0, w.cls ? 1 : 3);
   if (!cands.length) throw new Error("could not find a Wikidata class for " + (w.class || t.name));
   let best = null;
+  const minL = Math.max(1, +t.minLinks || 1); // big topics: only items with this many Wikipedia language editions
   const rels = w.rel ? [w.rel] : ["instance", "genre", "subclass"];
   for (const cand of cands) for (const r of rels) {
     try {
-      const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ?item ${PATHS[r]} wd:${cand.id} . ?item wikibase:sitelinks ?l . FILTER(?l >= 1) }`))[0]?.n?.value || 0);
+      const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ?item ${PATHS[r]} wd:${cand.id} . ?item wikibase:sitelinks ?l . FILTER(?l >= ${minL}) }`))[0]?.n?.value || 0);
       if (!best || n > best.n) best = { cand, r, n };
     } catch { /* try the next */ }
   }
   if (!best || best.n < MIN_ANSWERS) throw new Error(`not enough Wikidata items for "${w.class || t.name}" (best: ${best ? best.cand.label + " " + best.cand.id + " " + best.r + " = " + best.n : "none"})`);
   const cls = best.cand.id, c = String(t.noun || best.cand.label).toLowerCase(), path = PATHS[best.r];
-  const anchor = (v) => `?${v} ${path} wd:${cls} .`;
+  const anchor = (v) => `?${v} ${path} wd:${cls} .` + (minL > 1 ? ` ?${v} wikibase:sitelinks ?sl_${v} . FILTER(?sl_${v} >= ${minL})` : "");
   // Keep adult content out (common in some topics, e.g. visual novels).
   let bad = [];
   if (t.safe !== false) {
@@ -611,16 +634,13 @@ async function planTopic(t) {
   // Slices of the main list: genre, maker, publisher, series, platform, country.
   const THE = /^(United States|United Kingdom|Netherlands|Philippines|Czech Republic|People's Republic of China|Republic of China)/;
   try {
-    const rows = await sparql(`SELECT ?p ?v (SAMPLE(?vl) AS ?vLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { wdt:P136 wdt:P178 wdt:P123 wdt:P179 wdt:P400 wdt:P495 } ${anchor("item")} ?item ?p ?v . ?v rdfs:label ?vl . FILTER(LANG(?vl)="en") } GROUP BY ?p ?v HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 80`);
+    const rows = await sparql(`SELECT ?p ?v (SAMPLE(?vl) AS ?vLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { ${Object.keys(SLICES).map((p) => "wdt:" + p).join(" ")} } ${anchor("item")} ?item ?p ?v . ?v rdfs:label ?vl . FILTER(LANG(?vl)="en") } GROUP BY ?p ?v HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 150`);
     for (const r of rows) {
       const p = qidOf(r.p.value), v = qidOf(r.v.value), label = String(r.vLabel?.value || "");
       if (!label || v === cls || bad.includes(v) || ADULT.test(label)) continue;
       let text, fam;
       if (p === "P136") { const g = cleanGenre(label); if (!g || g.toLowerCase().includes(c) || c.includes(g.toLowerCase())) continue; text = `Name ${an(g.toLowerCase() + " " + c)}`; fam = "genre"; }
-      else if (p === "P179") { text = `Name ${an(c)} in the ${label} series`; fam = "series"; }
-      else if (p === "P400") { text = `Name ${an(c)} on ${label}`; fam = "platform"; }
-      else if (p === "P495") { text = `Name ${an(c)} from ${THE.test(label) ? "the " : ""}${label}`; fam = "country"; }
-      else { text = `Name ${an(c)} by ${label}`; fam = "maker"; }
+      else { const sl = SLICES[p]; if (!sl) continue; text = sl[0](c, label, (THE.test(label) ? "the " : "") + label); fam = sl[1]; }
       specs.push({ key: slug(p + "-" + label), fam, text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: MIN_ANSWERS });
     }
   } catch { /* fewer questions */ }

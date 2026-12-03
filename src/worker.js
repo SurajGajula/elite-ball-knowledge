@@ -276,7 +276,7 @@ export class GameRoom extends DurableObject {
     }
   }
   async webSocketMessage(ws, m) {
-    if (typeof m !== "string" || m.length > 8000) return;
+    if (typeof m !== "string" || m.length > 64000) return;
     let d;
     try { d = JSON.parse(m); } catch { return; }
     const id = (ws.deserializeAttachment() || {}).id;
@@ -409,7 +409,8 @@ function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = 
 function match(answers, text) {
   const k = nkey(text); if (!k) return null;
   for (const a of answers) if ([a.name, ...(a.aliases || [])].map(nkey).includes(k)) return a;
-  for (const a of answers) for (const x of [a.name, ...(a.aliases || [])].map(nkey)) { const tol = x.length >= 9 ? 2 : x.length >= 5 ? 1 : 0; if (tol && lev(k, x) <= tol) return a; }
+  const dg = (z) => z.replace(/\D/g, ""); // sequel numbers must match exactly (Steins;Gate 0 is not Steins;Gate)
+  for (const a of answers) for (const x of [a.name, ...(a.aliases || [])].map(nkey)) { const tol = x.length >= 9 ? 2 : x.length >= 5 ? 1 : 0; if (tol && dg(x) === dg(k) && lev(k, x) <= tol) return a; }
   return null;
 }
 const parseEntry = (s, tier) => { const [name, ...aliases] = String(s).split("|").map((x) => x.trim()).filter(Boolean); return { name: name.slice(0, 60), aliases: aliases.slice(0, 12), tier }; };

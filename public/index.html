@@ -49,7 +49,9 @@ label{display:block;font-weight:600;font-size:14px;margin-bottom:12px}label inpu
 .stk:nth-child(odd){transform:rotate(.6deg)}.stk:nth-child(even){transform:rotate(-.6deg)}
 .stk .who{font-size:13px;color:var(--mute);font-weight:600}.stk .ans{font-weight:800;font-size:19px;overflow-wrap:anywhere}
 .stk .pts{grid-row:span 3;font:400 34px Anton,sans-serif;color:var(--red);white-space:nowrap}
-.stk.me{background:var(--soft)}.stk .tag{font-size:13px}
+.stk.me{background:var(--soft)}
+.achs{display:flex;flex-wrap:wrap;gap:6px;grid-column:1/-1;margin-top:6px}.ach{border:2px solid var(--line);border-radius:8px;padding:3px 8px;font-size:14px;font-weight:600;background:var(--card)}.ach b{font-family:Anton,sans-serif;font-weight:400;margin-left:4px}.ach small{font-weight:400;opacity:.8;margin-left:4px}.ach.t1{background:#9be7a6;color:#141414}.ach.t2{background:#ffc94d;color:#141414}.ach.t3{background:var(--red);color:#fff}.ach.x{text-decoration:line-through;opacity:.6}
+.mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.mine button{min-height:36px;padding:4px 10px;font-size:15px;background:var(--soft);color:var(--ink);box-shadow:2px 2px 0 var(--line)}.stk .tag{font-size:13px}
 @keyframes pop{from{opacity:0;scale:.6}}
 @media(prefers-reduced-motion:reduce){.stk{animation:none}}
 .board{list-style:none;padding:0;margin:0}.board li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:2px dashed var(--line);font-weight:600}
@@ -133,14 +135,15 @@ const norm=s=>String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase
 const key=s=>norm(s).replace(/ /g,'');
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'');
 const TIER={1:35,2:65,3:100},TNAME={1:'common',2:'mid',3:'deep cut'};
-const ANS_T=30,VOTE_T=15;
+const ANS_T=60,VOTE_T=20,MAX_ANS=25;
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
 function match(P,text){const k=key(text);if(!k)return null;const A=P.answers||[];
  for(const a of A)if([a.name,...(a.aliases||[])].map(key).includes(k))return a;
- for(const a of A)for(const x of [a.name,...(a.aliases||[])].map(key)){const tol=x.length>=9?2:x.length>=5?1:0;if(tol&&lev(k,x)<=tol)return a}
+ const dg=z=>z.replace(/\D/g,'');
+ for(const a of A)for(const x of [a.name,...(a.aliases||[])].map(key)){const tol=x.length>=9?2:x.length>=5?1:0;if(tol&&dg(x)===dg(k)&&lev(k,x)<=tol)return a}
  return null}
 function basePts(a,st){const counts=st?.counts||{},total=st?.total||0,c=counts[key(a.name)]||0,tp=TIER[a.tier]||65;if(!total)return tp;
  const sp=Math.max(10,Math.round(100*(1-Math.sqrt(c/total))));const w=Math.min(1,total/40);return Math.round(w*sp+(1-w)*tp)}
@@ -254,33 +257,38 @@ function nextRound(){const g=host.g;if(g.r>=host.order.length){g.ph='final';g.le
  host.prompt=prompts.find(p=>p.id===host.order[g.r])||prompts[0];host.stats=stats[host.prompt.id]||null;
  g.r++;g.p=host.prompt.text;g.ph='answer';g.res=[];g.un=[];g.top=[];g.miss=[];pushG();startTimer(ANS_T,closeAnswers)}
 async function closeAnswers(){if(host.g.ph!=='answer')return;clearInterval(host.timer);const g=host.g,P=host.prompt;
- host.subs=players().map(p=>{const a=p.presence.a,t=(a&&a.r===g.r)?String(a.t||'').trim().slice(0,40):'';host.nicks[p.peer]=String(p.presence.nick).slice(0,16);return{peer:p.peer,nick:host.nicks[p.peer],t,m:t?match(P,t):null}});
- host.newWd=[];const pend=host.subs.filter(s=>s.t&&!s.m);
+ host.subs=players().map(p=>{const a=p.presence.a,list=(a&&a.r===g.r&&Array.isArray(a.t))?a.t:[];host.nicks[p.peer]=String(p.presence.nick).slice(0,16);
+  const seen=new Set(),items=[];for(const raw of list.slice(0,MAX_ANS)){const t=String(raw||'').trim().slice(0,40);if(!t)continue;const m=match(P,t),k=m?'m'+key(m.name):'u'+key(t);if(seen.has(k))continue;seen.add(k);items.push({t,m})}
+  return{peer:p.peer,nick:host.nicks[p.peer],items}});
+ host.newWd=[];const pend=host.subs.flatMap(s=>s.items.filter(x=>!x.m));
  if(pend.length&&WD.ok(P.source)){g.ph='check';pushG();const cache=host.wdCache||(host.wdCache={});
-  await Promise.all([...new Set(pend.map(s=>key(s.t)))].map(async k=>{if(!(k in cache))cache[k]=await withTimeout(WD.verify(P.source,pend.find(s=>key(s.t)===k).t),6000).catch(()=>null)}));
+  const keys=[...new Set(pend.map(x=>key(x.t)))].slice(0,24);
+  await pool(keys,6,async k=>{if(!(k in cache))cache[k]=await withTimeout(WD.verify(P.source,pend.find(x=>key(x.t)===k).t),6000).catch(()=>null)});
   if(!host)return;
-  pend.forEach(s=>{const v=cache[key(s.t)];if(!v)return;const ex=match(P,v.name);s.m=ex||{name:v.name,aliases:[],tier:3,qid:v.qid,wd:1};if(!ex&&!host.newWd.some(x=>x.qid===v.qid))host.newWd.push(v)})}
- const unk=[...new Set(host.subs.filter(s=>s.t&&!s.m).map(s=>norm(s.t)))].slice(0,8);
+  pend.forEach(x=>{const v=cache[key(x.t)];if(!v)return;const ex=match(P,v.name);x.m=ex||{name:v.name,aliases:[],tier:3,qid:v.qid,wd:1};if(!ex&&!host.newWd.some(y=>y.qid===v.qid))host.newWd.push(v)})}
+ const unk=[...new Set(host.subs.flatMap(s=>s.items.filter(x=>!x.m).map(x=>norm(x.t))))].filter(Boolean).slice(0,12);
  if(unk.length&&host.subs.length>1){g.ph='vote';g.un=unk;pushG();startTimer(VOTE_T,closeVotes)}else closeVotes()}
 function closeVotes(){if(!host||!['answer','vote','check'].includes(host.g.ph))return;clearInterval(host.timer);const g=host.g,P=host.prompt,tally={};
  if(g.ph==='vote')for(const p of players()){const v=p.presence.v;if(!v||v.r!==g.r)continue;
   for(const i of v.y||[])if(g.un[i]!=null)(tally[g.un[i]]??=[0,0])[0]++;
   for(const i of v.n||[])if(g.un[i]!=null)(tally[g.un[i]]??=[0,0])[1]++}
- const canon=s=>s.m?key(s.m.name):(s.t?'u'+key(s.t):''),cnt={};host.subs.forEach(s=>{const c=canon(s);if(c)cnt[c]=(cnt[c]||0)+1});
- const approved=[];
- g.res=host.subs.map(s=>{let pts=0,tag=s.t?'not in the database':'no answer',label=s.m?s.m.name:'';
-  if(s.m){pts=basePts(s.m,host.stats);tag=s.m.wd?'verified on Wikidata':(TNAME[s.m.tier]||'mid')}
-  else if(s.t){const tv=tally[norm(s.t)]||[0,0];if(tv[0]>tv[1]){pts=80;tag='lobby approved';approved.push([s.t,tv])}}
-  const k=cnt[canon(s)]||0;if(pts&&k>1){pts=Math.round(pts/k);tag+=' · jinx, split '+k+' ways'}else if(pts&&host.subs.length>=3&&k===1){pts+=15;tag+=' · only you'}
-  host.scores[s.peer]=(host.scores[s.peer]||0)+pts;return{peer:s.peer,nick:s.nick,t:s.t,c:label,pts,tag}}).sort((a,b)=>b.pts-a.pts);
+ const canon=x=>x.m?key(x.m.name):'u'+key(x.t),cnt={};host.subs.forEach(s=>new Set(s.items.map(canon)).forEach(c=>cnt[c]=(cnt[c]||0)+1));
+ const approved=new Map(),bump=[],many=host.subs.length>=3;
+ // item: [typed text, matched name or '', points, code] code: c/m/d tier, w wikidata, l lobby, x not in list; +j<k> jinx, +u only you
+ g.res=host.subs.map(s=>{let total=0;const it=s.items.map(x=>{let pts=0,code='x';
+   if(x.m){pts=basePts(x.m,host.stats);code=x.m.wd?'w':({1:'c',2:'m',3:'d'}[x.m.tier]||'m');bump.push(key(x.m.name))}
+   else{const tv=tally[norm(x.t)]||[0,0];if(tv[0]>tv[1]){pts=80;code='l';approved.set(norm(x.t),[x.t,tv])}}
+   const k=cnt[canon(x)]||0;if(pts&&k>1){pts=Math.round(pts/k);code+='j'+k}else if(pts&&many&&k===1){pts+=15;code+='u'}
+   total+=pts;return[x.t,x.m&&key(x.m.name)!==key(x.t)?x.m.name:'',pts,code]}).sort((a,b)=>b[2]-a[2]);
+  host.scores[s.peer]=(host.scores[s.peer]||0)+total;return{peer:s.peer,nick:s.nick,pts:total,it}}).sort((a,b)=>b.pts-a.pts);
  const st=host.stats?.counts||{},nm={};(P.answers||[]).forEach(a=>nm[key(a.name)]=a.name);
  g.top=Object.entries(st).filter(([k])=>nm[k]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,c])=>[nm[k],c]);
- const said=new Set(host.subs.filter(s=>s.m).map(s=>key(s.m.name)));
+ const said=new Set(host.subs.flatMap(s=>s.items.filter(x=>x.m).map(x=>key(x.m.name))));
  g.miss=shuffle((P.answers||[]).filter(a=>a.tier==3&&!said.has(key(a.name))).map(a=>a.name)).slice(0,3);
  g.sc=Object.entries(host.scores).map(([p,v])=>[p,host.nicks[p]||'?',v]).sort((a,b)=>b[2]-a[2]);
  g.ph='reveal';g.left=0;g.un=[];pushG();
- bumpStats(P.id,host.subs.filter(s=>s.m).map(s=>key(s.m.name)));
- approved.forEach(([t,tv])=>addSuggestion({kind:'answer',pid:P.id,ptext:P.text,text:t,src:'lobby',yes:tv[0],no:tv[1]}));
+ for(let k=0;k<bump.length;k+=20)bumpStats(P.id,bump.slice(k,k+20));
+ [...approved.values()].forEach(([t,tv])=>addSuggestion({kind:'answer',pid:P.id,ptext:P.text,text:t,src:'lobby',yes:tv[0],no:tv[1]}));
  (host.newWd||[]).forEach(v=>addSuggestion({kind:'answer',pid:P.id,ptext:P.text,text:v.name,src:'wikidata',qid:v.qid,url:'https://www.wikidata.org/wiki/'+v.qid}))}
 
 /* ---------- db writes (Cloudflare API) ---------- */
@@ -312,7 +320,8 @@ function screen(){
  <div class="card"><details><summary>How scoring works</summary><ul>
  <li>Each prompt has curated answers tagged <b>common</b> (35), <b>mid</b> (65) or <b>deep cut</b> (100).</li>
  <li>Every answer anyone gives is counted. Once a prompt has about 40 picks, real rarity replaces the tier: the fewer people who say it, the more it's worth.</li>
- <li>If you match someone in your lobby, it's a jinx and you split the points. If you're the only one of 3+ players with an answer, you get +15.</li>
+ <li>Each round, add as many valid answers as you can. Every one scores on its own.</li>
+ <li>If someone else in your lobby said the same thing, you split that answer's points. If you're the only one of 3+ players with an answer, it gets +15.</li>
  <li>If an answer isn't in the database, the lobby votes on it. If it passes, it's worth 80 and goes to the Lab for review.</li></ul></details></div>`};
  if(!G)return{sig:'wait',html:`<div class="card"><h3>Connecting to the game…</h3><p class="note">If no host shows up, the code may be wrong.</p><button class="ghost" data-act="leave">Back</button></div>`};
  if(G.gone)return{sig:'gone',html:`<div class="card"><h3>The host left</h3><p>That game's over. Start a new one?</p><button data-act="leave">Back to start</button></div>`};
@@ -323,21 +332,30 @@ function screen(){
  ${amHost?`<div class="row" style="max-width:460px;margin:16px auto 0"><label style="margin:0">Rounds<select id="rounds">${[3,5,8,10].map(n=>`<option ${n===5?'selected':''}>${n}</option>`).join('')}</select></label><button data-act="start">Start</button></div>`:'<p class="note">Waiting for the host to start…</p>'}
  <p style="margin-top:16px"><button class="ghost" data-act="leave">Leave</button></p></div>`};
  if(G.ph==='answer')return{sig:'ans'+G.r,html:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span data-dyn="locks"></span></div><h2>${esc(G.p)}</h2><div class="timer" data-dyn="timer"></div></div>
- <form class="card" id="ansF"><div class="row"><input id="ans" maxlength="40" autocomplete="off" placeholder="Your rarest valid answer" aria-label="Your answer"><button id="lockB" style="flex:0 1 150px">Lock in</button></div><p class="note">Typos are fine. Close spellings still count.</p></form>`};
+ <form class="card" id="ansF"><div class="row"><input id="ans" maxlength="40" autocomplete="off" enterkeyhint="send" placeholder="Type an answer, press Enter" aria-label="Add an answer"><button id="addB" style="flex:0 1 110px">Add</button></div>
+ <p class="note">Add as many as you can. Every valid one scores, and rarer ones score more. Typos are fine. Tap an answer to remove it.</p>
+ <div class="mine" data-dyn="mine"></div>
+ <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div></form>`};
  if(G.ph==='check')return{sig:'check'+G.r,html:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span>Checking</span></div><h2>${esc(G.p)}</h2><p style="margin:0;font-weight:600">Looking up unknown answers on Wikidata…</p></div>`};
- if(G.ph==='vote'){const mine=norm($('#ans')?.value||lastAns);return{sig:'vote'+G.r,html:`<div class="card prompt"><div class="meta"><span>Lobby vote</span><span class="timer" style="font-size:28px" data-dyn="timer"></span></div><h2>${esc(G.p)}</h2></div>
+ if(G.ph==='vote'){const mineSet=new Set(myAns.map(norm));return{sig:'vote'+G.r,html:`<div class="card prompt"><div class="meta"><span>Lobby vote</span><span class="timer" style="font-size:28px" data-dyn="timer"></span></div><h2>${esc(G.p)}</h2></div>
  <div class="card"><h3>Do these count?</h3><p class="note" style="margin-top:0">These aren't in the database yet. A majority yes gives the answer 80 points and sends it to the Lab.</p>
- ${G.un.map((u,i)=>`<div class="vote"><span>${esc(u)}</span>${u===mine?'<em class="note">yours</em>':`<button class="ghost" data-vote="y" data-i="${i}">Valid</button><button class="ghost" data-vote="n" data-i="${i}">Nah</button>`}</div>`).join('')}
+ ${G.un.map((u,i)=>`<div class="vote"><span>${esc(u)}</span>${mineSet.has(u)?'<em class="note">yours</em>':`<button class="ghost" data-vote="y" data-i="${i}">Valid</button><button class="ghost" data-vote="n" data-i="${i}">Nah</button>`}</div>`).join('')}
  <p><button data-act="vdone">Done voting</button></p></div>`}}
  if(G.ph==='reveal'||G.ph==='final'){const me=meP()?.peer,fin=G.ph==='final';
   return{sig:G.ph+G.r+G.res.length,html:`${fin?`<div class="card hero"><h2>GG</h2><p>${esc(G.sc[0]?.[1]||'Nobody')} found the deepest cuts.</p></div>`:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span>Results</span></div><h2>${esc(G.p)}</h2></div>`}
   ${fin?'':`<div>${G.res.map(r=>`<div class="stk ${r.peer===me?'me':''}"><span class="who">${esc(r.nick)}${r.peer===me?' (you)':''}</span><span class="pts">+${r.pts}</span>
-  <span class="ans">${esc(r.t||'—')}${r.c&&key(r.c)!==key(r.t)?` <span class="note">= ${esc(r.c)}</span>`:''}</span><span class="tag">${esc(r.tag)}${r.peer===me&&r.t&&!r.pts&&canWrite&&!sentSug.has(G.r)?` <button class="ghost tier" data-act="sug" data-t="${esc(r.t)}">This counts, send to Lab</button>`:''}</span></div>`).join('')}</div>
+  <span class="ans">${r.it.length?`${r.it.filter(x=>x[2]>0).length} of ${r.it.length} counted`:'No answers'}</span>
+  <div class="achs">${r.it.map(x=>achip(x,r.peer===me)).join('')}</div></div>`).join('')}</div>
+  <p class="note" style="margin:0 0 14px">Green common · yellow mid · red deep cut. ÷2 = split with someone · ★ = only you · ✓ = voted in or verified.</p>
   <div class="card">${G.top.length?`<p style="margin-top:0"><b>Most picked overall:</b> ${G.top.map(t=>esc(t[0])+' ('+t[1]+')').join(', ')}</p>`:''}${G.miss.length?`<p style="margin:0"><b>Deep cuts nobody said:</b> ${G.miss.map(esc).join(', ')}</p>`:''}</div>`}
   <div class="card"><h3>Scoreboard</h3><ul class="board">${G.sc.map((s,i)=>`<li><span>${i+1}. ${esc(s[1])}${s[0]===me?' (you)':''}</span><b>${s[2]}</b></li>`).join('')}</ul>
   <div class="row" style="margin-top:16px">${host?(fin?'<button data-act="again">Play again</button>':'<button data-act="next">Next round</button>'):'<p class="note">Waiting for the host…</p>'}<button class="ghost" data-act="leave">Leave</button></div></div>`}}
  return{sig:'x',html:''}}
-let lastAns='';
+let myAns=[],lastAns='';
+function achip(x,mine){const [t,c,pts,code]=x,tier=code[0],cls=pts<=0?'x':tier==='c'?'t1':tier==='m'?'t2':'t3',j=code.match(/j(\d+)/);
+ const mark=(j?' ÷'+j[1]:'')+(code.includes('u')?' ★':'')+(tier==='l'||tier==='w'?' ✓':'');
+ const appeal=mine&&pts<=0&&canWrite&&!sentSug.has(G.r+'|'+t)?` <button class="ghost tier" data-act="sug" data-t="${esc(t)}" style="min-height:28px;padding:0 6px">appeal</button>`:'';
+ return `<span class="ach ${cls}">${esc(t)}${c?` <small>= ${esc(c)}</small>`:''}<b>+${pts}</b>${mark?`<small>${mark}</small>`:''}${appeal}</span>`}
 function dyn(){if(!R){const ht=$('[data-dyn=hometopics]');if(ht){const tl=topicList();ht.textContent=tl.length?'Topics: '+tl.map(([n,c])=>n+' ('+c+')').join(' · '):''}
   const n=$('[data-dyn=roomnote]');if(n)n.textContent=roomNs===null?'Multiplayer is offline: the game server is not configured or not reachable.':'';return}
  const ps=players();const me=meP()?.peer;
@@ -345,20 +363,26 @@ function dyn(){if(!R){const ht=$('[data-dyn=hometopics]');if(ht){const tl=topicL
  const tc=$('[data-dyn=topics]');if(tc){const tl=topicList();if(!pickTopics&&tl.length){pickTopics=new Set(tl.some(t=>t[0]==='Visual Novels')?['Visual Novels']:[]);if(host&&host.g.ph==='lobby'){host.g.tp=[...pickTopics];pushG();return}}
   const html=tl.length?tl.map(([n,c])=>`<button class="chip ${pickTopics&&pickTopics.has(n)?'on':''}" data-topic="${esc(n)}" aria-pressed="${!!(pickTopics&&pickTopics.has(n))}">${esc(n)} · ${c}</button>`).join('')+`<span class="note" style="width:100%">${pickTopics&&pickTopics.size?'':'None picked = everything'}</span>`:'<span class="note">Loading topics…</span>';if(tc.innerHTML!==html)tc.innerHTML=html}
  const t=$('[data-dyn=timer]');if(t&&G)t.textContent=G.left>0?G.left+'s':'';
- const lk=$('[data-dyn=locks]');if(lk&&G)lk.textContent=ps.filter(p=>p.presence.a&&p.presence.a.r===G.r&&p.presence.a.l).length+'/'+ps.length+' locked';
- if(G&&G.ph==='answer'){const i=$('#ans'),b=$('#lockB');if(i&&b){i.disabled=myLock;b.textContent=myLock?'Change':'Lock in'}}
+ const lk=$('[data-dyn=locks]');if(lk&&G)lk.textContent=ps.filter(p=>p.presence.a&&p.presence.a.r===G.r&&p.presence.a.l).length+'/'+ps.length+' done';
+ if(G&&G.ph==='answer'){const i=$('#ans'),b=$('#addB'),d=$('#doneB');if(i&&b&&d){i.disabled=myLock||myAns.length>=MAX_ANS;b.disabled=i.disabled;d.textContent=myLock?'Wait, add more':'I\'m done'}
+  const mn=$('[data-dyn=mine]');if(mn){const html=myAns.length?myAns.map((t,k)=>`<button type="button" data-rm="${k}" aria-label="Remove ${esc(t)}">${esc(t)} ✕</button>`).join('')+`<span class="note" style="width:100%">${myAns.length} answer${myAns.length===1?'':'s'}${myAns.length>=MAX_ANS?' (max)':''}</span>`:'';if(mn.innerHTML!==html)mn.innerHTML=html}}
  document.querySelectorAll('[data-vote]').forEach(b=>b.setAttribute('aria-pressed',myVotes[b.dataset.vote].includes(+b.dataset.i)))}
 let draftT;
+const sendAns=()=>pres({a:{r:G.r,t:myAns.slice(),l:myLock?1:0}});
 function bindStage(){
- if(G&&G.r!==lastR&&G.ph==='answer'){lastR=G.r;myLock=false;myVotes={y:[],n:[],d:0};lastAns='';pres({a:null,v:null})}
- const f=$('#ansF');if(f){const i=$('#ans');i.value=lastAns;if(!myLock)i.focus();
-  i.oninput=()=>{lastAns=i.value;clearTimeout(draftT);draftT=setTimeout(()=>pres({a:{r:G.r,t:clean(i.value).slice(0,40),l:0}}),300)};
-  f.onsubmit=e=>{e.preventDefault();if(!myLock&&!i.value.trim())return;myLock=!myLock;lastAns=i.value;pres({a:{r:G.r,t:clean(i.value).slice(0,40),l:myLock?1:0}});dyn();if(!myLock)i.focus()}}
+ if(G&&G.r!==lastR&&G.ph==='answer'){lastR=G.r;myLock=false;myVotes={y:[],n:[],d:0};myAns=[];pres({a:{r:G.r,t:[],l:0},v:null})}
+ const f=$('#ansF');if(f){const i=$('#ans');if(!myLock)i.focus();
+  f.onsubmit=e=>{e.preventDefault();const t=clean(i.value).trim().slice(0,40);if(!t||myLock)return;
+   if(myAns.some(x=>norm(x)===norm(t))){toast('Already added');i.select();return}
+   if(myAns.length>=MAX_ANS){toast('That\'s the max for one round');return}
+   myAns=[...myAns,t];i.value='';sendAns();dyn();i.focus()}}
 }
 $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.topic){pickTopics=pickTopics||new Set();const n=b.dataset.topic;pickTopics.has(n)?pickTopics.delete(n):pickTopics.add(n);if(host){host.g.tp=[...pickTopics];pushG()}dyn();return}
  if(b.dataset.vote){const i=+b.dataset.i,v=b.dataset.vote,o=v==='y'?'n':'y';myVotes[o]=myVotes[o].filter(x=>x!==i);myVotes[v]=myVotes[v].includes(i)?myVotes[v].filter(x=>x!==i):[...myVotes[v],i];pres({v:{r:G.r,...myVotes}});dyn();return}
+ if(b.dataset.rm!=null&&G&&G.ph==='answer'&&!myLock){myAns=myAns.filter((_,k)=>k!==+b.dataset.rm);sendAns();dyn();return}
  const a=b.dataset.act;if(!a)return;
+ if(a==='done'){myLock=!myLock;sendAns();dyn();if(!myLock)$('#ans')?.focus();return}
  if(['create','solo','join'].includes(a)){const n=($('#nick').value||'').trim();if(!n){toast('Pick a name first');$('#nick').focus();return}nick=n.slice(0,16);LS.set('dc-nick',nick)}
  if(a==='solo'){if(!prompts.length){toast(dbReady?'No prompts in the database yet':'Still loading prompts…');return}enter(soloRoom(),true,'')}
  else if(a==='create'){if(!roomNs){toast('Multiplayer is not available in this view. Try solo.');return}const code=Array.from({length:4},()=>'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random()*24)]).join('');
@@ -370,7 +394,7 @@ $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button'
  else if(a==='next')nextRound();
  else if(a==='again'){host.g.ph='lobby';host.g.r=0;host.g.sc=[];pushG()}
  else if(a==='vdone'){myVotes.d=1;pres({v:{r:G.r,...myVotes}});b.disabled=true;b.textContent='Waiting for others…'}
- else if(a==='sug'){const ok=await addSuggestion({kind:'answer',pid:host?host.prompt.id:(prompts.find(p=>p.text===G.p)||{}).id||'',ptext:G.p,text:b.dataset.t,src:'player'});if(ok){sentSug.add(G.r);toast('Sent to the Lab for review');b.remove()}}
+ else if(a==='sug'){const ok=await addSuggestion({kind:'answer',pid:host?host.prompt.id:(prompts.find(p=>p.text===G.p)||{}).id||'',ptext:G.p,text:b.dataset.t,src:'player'});if(ok){sentSug.add(G.r+'|'+b.dataset.t);toast('Sent to the Lab for review');b.remove()}}
 });
 
 /* ---------- lab ---------- */

@@ -457,6 +457,7 @@ async function sparql(q) {
   if (!r.ok) throw new Error("Wikidata query failed (" + r.status + ")");
   return (await r.json()).results.bindings;
 }
+const MIN_ANSWERS = 20; // every question needs at least this many valid answers
 const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*" };
 const qidOf = (u) => String(u).split("/").pop();
 
@@ -542,13 +543,14 @@ async function buildWikidata(env, c) {
     if (!PATHS[r]) throw new Error("unknown rel " + r);
     inner = `${extra} ?item ${PATHS[r]} wd:${cand.id} .`;
     rows = await patternRows(inner, min, max);
-    if (rows.length >= 10 || (w.rel && rows.length)) { used = cand; rel = r; break outer; }
+    if (rows.length >= MIN_ANSWERS || (w.rel && rows.length)) { used = cand; rel = r; break outer; }
   }
   if (!used) throw new Error(`no answers found for "${w.class || w.cls}" (tried ${cands.map((x) => x.label + " " + x.id).join(", ")})`);
   const report = { cls: used.id, clsLabel: used.label, clsDesc: used.desc, rel };
   const A = await finishBuild(env, rows, c.text, c.playtest !== false, report);
   const answers = applyOverrides(A, c);
   report.total = answers.length;
+  if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})`);
   return { answers, report, source: { type: "wikidata", cls: used.id, label: used.label, rel, sub: rel === "instance+sub", extra, vpattern: inner } };
 }
 
@@ -581,7 +583,7 @@ async function planTopic(t) {
       if (!best || n > best.n) best = { cand, r, n };
     } catch { /* try the next */ }
   }
-  if (!best || best.n < 20) throw new Error(`not enough Wikidata items for "${w.class || t.name}" (best: ${best ? best.cand.label + " " + best.cand.id + " " + best.r + " = " + best.n : "none"})`);
+  if (!best || best.n < MIN_ANSWERS) throw new Error(`not enough Wikidata items for "${w.class || t.name}" (best: ${best ? best.cand.label + " " + best.cand.id + " " + best.r + " = " + best.n : "none"})`);
   const cls = best.cand.id, c = String(t.noun || best.cand.label).toLowerCase(), path = PATHS[best.r];
   const anchor = (v) => `?${v} ${path} wd:${cls} .`;
   // Keep adult content out (common in some topics, e.g. visual novels).
@@ -592,24 +594,24 @@ async function planTopic(t) {
     } catch { /* no filter */ }
   }
   const safe = (v) => (bad.length ? ` FILTER NOT EXISTS { ?${v} wdt:P136 ?bad . VALUES ?bad { ${bad.map((b) => "wd:" + b).join(" ")} } }` : "");
-  const specs = [{ key: "main", fam: "main", text: `Name ${an(c)}`, inner: `${anchor("item")}${safe("item")}`, need: 20, playtest: true }];
+  const specs = [{ key: "main", fam: "main", text: `Name ${an(c)}`, inner: `${anchor("item")}${safe("item")}`, need: MIN_ANSWERS, playtest: true }];
   const A = anchor("item") + safe("item");
   // Related things (developers, characters, voice actors...).
   try {
     const rows = await sparql(`SELECT ?p (COUNT(DISTINCT ?v) AS ?n) WHERE { VALUES ?p { ${Object.keys(ROLES).map((p) => "wdt:" + p).join(" ")} } ${anchor("x")} ?x ?p ?v . ?v wikibase:sitelinks ?vl . FILTER(?vl >= 1) } GROUP BY ?p`);
-    for (const r of rows.map((r) => ({ p: qidOf(r.p.value), n: +r.n.value })).filter((r) => r.n >= 15 && ROLES[r.p]).sort((a, b) => b.n - a.n)) {
-      specs.push({ key: r.p.toLowerCase(), fam: "role", text: ROLES[r.p](c), inner: `${anchor("x")}${safe("x")} ?x wdt:${r.p} ?item .`, need: 15 });
+    for (const r of rows.map((r) => ({ p: qidOf(r.p.value), n: +r.n.value })).filter((r) => r.n >= MIN_ANSWERS && ROLES[r.p]).sort((a, b) => b.n - a.n)) {
+      specs.push({ key: r.p.toLowerCase(), fam: "role", text: ROLES[r.p](c), inner: `${anchor("x")}${safe("x")} ?x wdt:${r.p} ?item .`, need: MIN_ANSWERS });
     }
   } catch { /* fewer questions */ }
   // Things adapted from / based on the topic (anime of a visual novel, films of a book...).
   try {
     const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("x")} ?item wdt:P144 ?x . }`))[0]?.n?.value || 0);
-    if (n >= 15) specs.push({ key: "based-on", fam: "inverse", text: `Name something adapted from ${an(c)}`, inner: `${anchor("x")}${safe("x")} ?item wdt:P144 ?x .`, need: 15 });
+    if (n >= MIN_ANSWERS) specs.push({ key: "based-on", fam: "inverse", text: `Name something adapted from ${an(c)}`, inner: `${anchor("x")}${safe("x")} ?item wdt:P144 ?x .`, need: MIN_ANSWERS });
   } catch { /* skip */ }
   // Slices of the main list: genre, maker, publisher, series, platform, country.
   const THE = /^(United States|United Kingdom|Netherlands|Philippines|Czech Republic|People's Republic of China|Republic of China)/;
   try {
-    const rows = await sparql(`SELECT ?p ?v (SAMPLE(?vl) AS ?vLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { wdt:P136 wdt:P178 wdt:P123 wdt:P179 wdt:P400 wdt:P495 } ${anchor("item")} ?item ?p ?v . ?v rdfs:label ?vl . FILTER(LANG(?vl)="en") } GROUP BY ?p ?v HAVING(?n >= 12) ORDER BY DESC(?n) LIMIT 80`);
+    const rows = await sparql(`SELECT ?p ?v (SAMPLE(?vl) AS ?vLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { wdt:P136 wdt:P178 wdt:P123 wdt:P179 wdt:P400 wdt:P495 } ${anchor("item")} ?item ?p ?v . ?v rdfs:label ?vl . FILTER(LANG(?vl)="en") } GROUP BY ?p ?v HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 80`);
     for (const r of rows) {
       const p = qidOf(r.p.value), v = qidOf(r.v.value), label = String(r.vLabel?.value || "");
       if (!label || v === cls || bad.includes(v) || ADULT.test(label)) continue;
@@ -619,16 +621,16 @@ async function planTopic(t) {
       else if (p === "P400") { text = `Name ${an(c)} on ${label}`; fam = "platform"; }
       else if (p === "P495") { text = `Name ${an(c)} from ${THE.test(label) ? "the " : ""}${label}`; fam = "country"; }
       else { text = `Name ${an(c)} by ${label}`; fam = "maker"; }
-      specs.push({ key: slug(p + "-" + label), fam, text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: 12 });
+      specs.push({ key: slug(p + "-" + label), fam, text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: MIN_ANSWERS });
     }
   } catch { /* fewer questions */ }
   // Slices by decade.
   try {
-    const rows = await sparql(`SELECT ?dec (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:P577 ?d . BIND(FLOOR(YEAR(?d) / 10) * 10 AS ?dec) } GROUP BY ?dec HAVING(?n >= 15) ORDER BY DESC(?n) LIMIT 8`);
+    const rows = await sparql(`SELECT ?dec (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:P577 ?d . BIND(FLOOR(YEAR(?d) / 10) * 10 AS ?dec) } GROUP BY ?dec HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 8`);
     for (const r of rows) {
       const d = +r.dec.value;
       if (!(d >= 1900 && d <= 2030)) continue;
-      specs.push({ key: "decade-" + d, fam: "decade", text: `Name ${an(c)} from the ${d}s`, inner: `${A} ?item wdt:P577 ?d0 . FILTER(YEAR(?d0) >= ${d} && YEAR(?d0) < ${d + 10})`, need: 12 });
+      specs.push({ key: "decade-" + d, fam: "decade", text: `Name ${an(c)} from the ${d}s`, inner: `${A} ?item wdt:P577 ?d0 . FILTER(YEAR(?d0) >= ${d} && YEAR(?d0) < ${d + 10})`, need: MIN_ANSWERS });
     }
   } catch { /* fewer questions */ }
   // "Got a sequel", "part of a series", "got an adaptation".
@@ -637,16 +639,16 @@ async function planTopic(t) {
     const rows = await sparql(`SELECT ?p (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { wdt:P156 wdt:P179 wdt:P4969 } ${anchor("item")} ?item ?p ?x . } GROUP BY ?p`);
     for (const r of rows) {
       const p = qidOf(r.p.value);
-      if (+r.n.value >= 15 && HAS[p]) specs.push({ key: "has-" + p.toLowerCase(), fam: "has", text: `Name ${an(c)} ${HAS[p]}`, inner: `${A} FILTER EXISTS { ?item wdt:${p} ?any }`, need: 15 });
+      if (+r.n.value >= MIN_ANSWERS && HAS[p]) specs.push({ key: "has-" + p.toLowerCase(), fam: "has", text: `Name ${an(c)} ${HAS[p]}`, inner: `${A} FILTER EXISTS { ?item wdt:${p} ?any }`, need: MIN_ANSWERS });
     }
   } catch { /* skip */ }
   // First-letter questions: cheap, endless variety ("Name a visual novel that starts with S").
   try {
-    const rows = await sparql(`SELECT ?l (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item rdfs:label ?lab . FILTER(LANG(?lab)="en") BIND(UCASE(SUBSTR(STR(?lab), 1, 1)) AS ?l) } GROUP BY ?l HAVING(?n >= 15) ORDER BY DESC(?n) LIMIT 12`);
+    const rows = await sparql(`SELECT ?l (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item rdfs:label ?lab . FILTER(LANG(?lab)="en") BIND(UCASE(SUBSTR(STR(?lab), 1, 1)) AS ?l) } GROUP BY ?l HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 12`);
     for (const r of rows) {
       const L = String(r.l.value);
       if (!/^[A-Z0-9]$/.test(L)) continue;
-      specs.push({ key: "letter-" + L.toLowerCase(), fam: "letter", text: /\d/.test(L) ? `Name ${an(c)} whose title starts with a number` : `Name ${an(c)} that starts with ${L}`, inner: /\d/.test(L) ? `${A} ?item rdfs:label ?lb . FILTER(LANG(?lb)="en" && REGEX(STR(?lb), "^[0-9]"))` : `${A} ?item rdfs:label ?lb . FILTER(LANG(?lb)="en" && UCASE(SUBSTR(STR(?lb), 1, 1)) = "${L}")`, need: 12 });
+      specs.push({ key: "letter-" + L.toLowerCase(), fam: "letter", text: /\d/.test(L) ? `Name ${an(c)} whose title starts with a number` : `Name ${an(c)} that starts with ${L}`, inner: /\d/.test(L) ? `${A} ?item rdfs:label ?lb . FILTER(LANG(?lb)="en" && REGEX(STR(?lb), "^[0-9]"))` : `${A} ?item rdfs:label ?lb . FILTER(LANG(?lb)="en" && UCASE(SUBSTR(STR(?lb), 1, 1)) = "${L}")`, need: MIN_ANSWERS });
     }
   } catch { /* skip */ }
   // Interleave families so a cap keeps variety, then drop duplicates.

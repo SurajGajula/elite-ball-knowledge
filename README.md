@@ -37,7 +37,7 @@ On deploy, the Worker turns a topic into up to 60 questions, mixing kinds:
 How the questions are built and checked:
 
 - Each question is built from Wikidata and ranked by Wikipedia pageviews.
-- Questions with too few answers, or with nearly the same answers as another question, are dropped. The Lab's build log shows what was kept and what was skipped.
+- Questions with fewer than 20 answers, or with nearly the same answers as another question, are dropped. The Lab's build log shows what was kept and what was skipped.
 - Adult genres are filtered out unless `"safe": false` is set.
 - Only the main question gets a bot playtest, which keeps AI use low.
 

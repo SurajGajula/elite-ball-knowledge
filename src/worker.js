@@ -466,7 +466,7 @@ async function sparql(q) {
   return (await r.json()).results.bindings;
 }
 const MIN_ANSWERS = 20; // every question needs at least this many valid answers
-const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*", occupation: "wdt:P106", taxon: "wdt:P171+" };
+const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*", occupation: "wdt:P106", "occupation+sub": "wdt:P106/wdt:P279*", position: "wdt:P39", canonized: "wdt:P411", religion: "wdt:P140", taxon: "wdt:P171+" };
 const qidOf = (u) => String(u).split("/").pop();
 
 // Fetch candidate answers for a SPARQL pattern that binds ?item (best known first).
@@ -586,6 +586,10 @@ const SLICES = {
   P400: [(c, l) => `Name ${an(c)} on ${l}`, "platform"], P449: [(c, l) => `Name ${an(c)} that aired on ${l}`, "platform"],
   P495: [(c, l, tl) => `Name ${an(c)} from ${tl}`, "country"], P27: [(c, l, tl) => `Name ${an(c)} from ${tl}`, "country"],
   P17: [(c, l, tl) => `Name ${an(c)} in ${tl}`, "country"],
+  P102: [(c, l) => `Name ${an(c)} from the ${l}`, "party"], P39: [(c, l) => `Name someone who served as ${l}`, "office"],
+  P166: [(c, l, tl, ppl) => `Name ${an(c)} ${ppl ? "who" : "that"} won the ${l}`, "award"],
+  P135: [(c, l) => `Name ${an(c)} associated with ${l}`, "movement"],
+  P31: [(c, l) => `Name ${an(l.toLowerCase())}`, "type"],
   P118: [(c, l) => `Name ${an(c)} in the ${l}`, "league"], P54: [(c, l) => `Name ${an(c)} who played for ${l}`, "team"],
 };
 const ADULT = /eroge|hentai|porn|adult|nukige|erotic|sexual/i;
@@ -608,6 +612,7 @@ async function planTopic(t) {
   }
   if (!best || best.n < MIN_ANSWERS) throw new Error(`not enough Wikidata items for "${w.class || t.name}" (best: ${best ? best.cand.label + " " + best.cand.id + " " + best.r + " = " + best.n : "none"})`);
   const cls = best.cand.id, c = String(t.noun || best.cand.label).toLowerCase(), path = PATHS[best.r];
+  const people = /^(occupation|position|canonized|religion)/.test(best.r) || t.people === true;
   const anchor = (v) => `?${v} ${path} wd:${cls} .` + (minL > 1 ? ` ?${v} wikibase:sitelinks ?sl_${v} . FILTER(?sl_${v} >= ${minL})` : "");
   // Keep adult content out (common in some topics, e.g. visual novels).
   let bad = [];
@@ -640,7 +645,7 @@ async function planTopic(t) {
       if (!label || v === cls || bad.includes(v) || ADULT.test(label)) continue;
       let text, fam;
       if (p === "P136") { const g = cleanGenre(label); if (!g || g.toLowerCase().includes(c) || c.includes(g.toLowerCase())) continue; text = `Name ${an(g.toLowerCase() + " " + c)}`; fam = "genre"; }
-      else { const sl = SLICES[p]; if (!sl) continue; text = sl[0](c, label, (THE.test(label) ? "the " : "") + label); fam = sl[1]; }
+      else { const sl = SLICES[p]; if (!sl || (p === "P31" && /^(human|taxon|Wikimedia)/i.test(label))) continue; text = sl[0](c, label, (THE.test(label) ? "the " : "") + label, people); fam = sl[1]; }
       specs.push({ key: slug(p + "-" + label), fam, text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: MIN_ANSWERS });
     }
   } catch { /* fewer questions */ }

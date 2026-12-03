@@ -237,7 +237,11 @@ function soloRoom(){let pres={};const subs=new Set();const mk=()=>[{peer:'solo',
 
 const topicOf=p=>p.topic||(p.pack==='brainrot'?'Brainrot':'Classic');
 const playable=()=>prompts.filter(p=>p.active!==false&&(p.answers||[]).length);
-function topicList(){const m=new Map();playable().forEach(p=>m.set(topicOf(p),(m.get(topicOf(p))||0)+1));return[...m].sort((a,b)=>b[1]-a[1])}
+// A generated topic only shows in the lobby once it has at least MIN_Q playable questions.
+const MIN_Q=12;
+function topicCounts(){const m=new Map(),gen=new Set();playable().forEach(p=>{m.set(topicOf(p),(m.get(topicOf(p))||0)+1);if(p.topicId)gen.add(topicOf(p))});return{m,gen}}
+function topicList(){const {m,gen}=topicCounts();return[...m].filter(([n,c])=>!gen.has(n)||c>=MIN_Q).sort((a,b)=>b[1]-a[1])}
+function smallTopics(){const {m,gen}=topicCounts();return[...m].filter(([n,c])=>gen.has(n)&&c<MIN_Q)}
 let pickTopics=null;
 const players=()=>(R?R.peers():[]).filter(p=>p.presence&&p.presence.nick&&p.presence.role!=='spectator');
 const meP=()=>(R?R.peers():[]).find(p=>p.sameTab);
@@ -529,8 +533,8 @@ let dataV=-1,builds=[],editorOn=false;
 async function loadAll(){const d=await API.req('GET','/data');dataV=d.v;
  prompts=(d.prompts||[]).map(x=>({...x,answers:x.answers||[]})).sort((a,b)=>String(a.text).localeCompare(b.text));
  stats=d.stats||{};sugg=d.suggestions||[];builds=d.builds||[];dbReady=true;renderBuilds();renderLab();render()}
-function renderBuilds(){$('#buildCard').classList.toggle('hide',!builds.length);$('#buildCard h3').textContent=builds.some(b=>b.status==='pending'||b.status==='building')?'Building':'Build log';
- $('#builds').innerHTML=builds.map(b=>`<div class="q"><b>${esc(b.id.replace(/^topic:/,'Topic: '))}</b> · ${b.status==='failed'?'<b>failed</b>':b.status==='done'?'planned':esc(b.status)}${b.error?`<br><small>${esc(b.error)}</small>`:''}</div>`).join('')+(builds.some(b=>b.status!=='failed')?'<p class="note">New categories build one at a time, a few seconds each. This page updates by itself.</p>':'')}
+function renderBuilds(){const sm=smallTopics();$('#buildCard').classList.toggle('hide',!builds.length&&!sm.length);$('#buildCard h3').textContent=builds.some(b=>b.status==='pending'||b.status==='building')?'Building':'Build log';
+ $('#builds').innerHTML=builds.map(b=>`<div class="q"><b>${esc(b.id.replace(/^topic:/,'Topic: '))}</b> · ${b.status==='failed'?'<b>failed</b>':b.status==='done'?'planned':esc(b.status)}${b.error?`<br><small>${esc(b.error)}</small>`:''}</div>`).join('')+(builds.some(b=>b.status!=='failed')?'<p class="note">New categories build one at a time, a few seconds each. This page updates by itself.</p>':'')+(sm.length?`<p class="note"><b>Hidden from the lobby</b> (fewer than ${MIN_Q} questions so far): ${sm.map(([n,c])=>esc(n)+' ('+c+')').join(', ')}</p>`:'')}
 async function checkEditor(){isAdmin=false;const who=await API.req('GET','/whoami').catch(()=>({}));editorOn=!!who.configured;if(editorOn&&API.key()){const w=await API.req('GET','/whoami').catch(()=>({}));isAdmin=!!w.editor;if(!isAdmin)LS.set('dc-editor','')}
  $('#signIn').classList.toggle('hide',isAdmin||!editorOn);$('#signedIn').classList.toggle('hide',!isAdmin);$('#siWho').textContent=isAdmin?'Signed in as editor':'';headSig='';renderLab()}
 $('#signIn').onsubmit=async e=>{e.preventDefault();const pw=$('#siPass').value;if(!pw)return;LS.set('dc-editor',pw);await checkEditor();$('#siPass').value='';toast(isAdmin?'Signed in as editor':'Wrong password')};

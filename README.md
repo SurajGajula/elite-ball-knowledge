@@ -37,7 +37,8 @@ On deploy, the Worker turns a topic into up to 60 questions, mixing kinds:
 How the questions are built and checked:
 
 - Each question is built from Wikidata and ranked by Wikipedia pageviews.
-- Questions with fewer than 20 answers, or with nearly the same answers as another question, are dropped. The Lab's build log shows what was kept and what was skipped.
+- Questions with fewer than 20 answers, or with nearly the same answers as another question, are dropped.
+- A topic shows in the lobby only once it has at least 12 such questions. Smaller topics are listed in the Lab as hidden. The Lab's build log shows what was kept and what was skipped.
 - Adult genres are filtered out unless `"safe": false` is set.
 - Only the main question gets a bot playtest, which keeps AI use low.
 
@@ -45,6 +46,8 @@ Optional settings:
 
 - `noun`: how questions refer to the subject.
 - `maxQuestions`: the most questions to keep (default 60).
+- `minLinks`: keep huge subjects to well-known items.
+- `wikidata.rel`: `occupation` / `occupation+sub` (people by job), `position` (office holders), `canonized` (saints), `religion` (followers of a religion), or `taxon` (living things).
 
 In the lobby, the host picks topics, and rounds draw only from those. Rounds never repeat a kind of question back to back, spread kinds across the game, and prefer questions the host hasn't played recently.
 

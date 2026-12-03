@@ -832,6 +832,75 @@
     "class": "mountain"
    },
    "min": 10
+  },
+  {
+   "id": "us-presidents",
+   "text": "Name a US president",
+   "wikidata": {
+    "class": "President of the United States",
+    "rel": "position"
+   },
+   "min": 1
+  },
+  {
+   "id": "uk-prime-ministers",
+   "text": "Name a UK prime minister",
+   "wikidata": {
+    "class": "Prime Minister of the United Kingdom",
+    "rel": "position"
+   },
+   "min": 1
+  },
+  {
+   "id": "popes",
+   "text": "Name a pope",
+   "wikidata": {
+    "class": "pope",
+    "rel": "position"
+   },
+   "min": 1
+  },
+  {
+   "id": "supreme-court",
+   "text": "Name a US Supreme Court justice",
+   "wikidata": {
+    "class": "Associate Justice of the Supreme Court of the United States",
+    "rel": "position"
+   },
+   "min": 1
+  },
+  {
+   "id": "bible-books",
+   "text": "Name a book of the Bible",
+   "wikidata": {
+    "class": "book of the Bible",
+    "rel": "instance+sub"
+   },
+   "min": 1
+  },
+  {
+   "id": "hindu-gods",
+   "text": "Name a Hindu god or goddess",
+   "wikidata": {
+    "class": "Hindu deity"
+   },
+   "min": 1
+  },
+  {
+   "id": "norse-gods",
+   "text": "Name a Norse god or goddess",
+   "wikidata": {
+    "class": "Norse deity"
+   },
+   "min": 1
+  },
+  {
+   "id": "egyptian-gods",
+   "text": "Name an Egyptian god or goddess",
+   "wikidata": {
+    "class": "Egyptian deity"
+   },
+   "min": 1
   }
  ],
  "topics": [
@@ -978,6 +1047,136 @@
    },
    "noun": "musical",
    "minLinks": 5
+  },
+  {
+   "id": "politicians",
+   "name": "Politicians",
+   "wikidata": {
+    "class": "politician",
+    "rel": "occupation"
+   },
+   "noun": "politician",
+   "minLinks": 40
+  },
+  {
+   "id": "saints",
+   "name": "Saints",
+   "wikidata": {
+    "class": "saint",
+    "rel": "canonized"
+   },
+   "noun": "saint",
+   "minLinks": 10
+  },
+  {
+   "id": "religions",
+   "name": "Religions",
+   "wikidata": {
+    "class": "religion",
+    "rel": "instance+sub"
+   },
+   "noun": "religion",
+   "minLinks": 10
+  },
+  {
+   "id": "gods",
+   "name": "Gods & Mythology",
+   "wikidata": {
+    "class": "deity",
+    "rel": "instance+sub"
+   },
+   "noun": "god",
+   "minLinks": 8
+  },
+  {
+   "id": "philosophers",
+   "name": "Philosophers",
+   "wikidata": {
+    "class": "philosopher",
+    "rel": "occupation"
+   },
+   "noun": "philosopher",
+   "minLinks": 25
+  },
+  {
+   "id": "painters",
+   "name": "Painters",
+   "wikidata": {
+    "class": "painter",
+    "rel": "occupation"
+   },
+   "noun": "painter",
+   "minLinks": 30
+  },
+  {
+   "id": "scientists",
+   "name": "Scientists",
+   "wikidata": {
+    "class": "scientist",
+    "rel": "occupation+sub"
+   },
+   "noun": "scientist",
+   "minLinks": 60
+  },
+  {
+   "id": "novelists",
+   "name": "Writers",
+   "wikidata": {
+    "class": "novelist",
+    "rel": "occupation"
+   },
+   "noun": "novelist",
+   "minLinks": 30
+  },
+  {
+   "id": "actors",
+   "name": "Actors",
+   "wikidata": {
+    "class": "film actor",
+    "rel": "occupation"
+   },
+   "noun": "actor",
+   "minLinks": 50
+  },
+  {
+   "id": "rappers",
+   "name": "Rappers",
+   "wikidata": {
+    "class": "rapper",
+    "rel": "occupation"
+   },
+   "noun": "rapper",
+   "minLinks": 15
+  },
+  {
+   "id": "monarchs",
+   "name": "Monarchs",
+   "wikidata": {
+    "class": "monarch",
+    "rel": "occupation"
+   },
+   "noun": "monarch",
+   "minLinks": 25
+  },
+  {
+   "id": "explorers",
+   "name": "Explorers",
+   "wikidata": {
+    "class": "explorer",
+    "rel": "occupation"
+   },
+   "noun": "explorer",
+   "minLinks": 15
+  },
+  {
+   "id": "footballers",
+   "name": "Soccer Players",
+   "wikidata": {
+    "class": "association football player",
+    "rel": "occupation"
+   },
+   "noun": "soccer player",
+   "minLinks": 40
   }
  ]
 }

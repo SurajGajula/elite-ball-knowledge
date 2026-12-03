@@ -1,0 +1,1181 @@
+{
+ "_help": "Topics are what players pick in the lobby; each needs 20+ playable questions, and each question needs 20+ answers (at least one of every rarity, assigned by rank). A topic with 'wikidata' generates questions automatically; 'questions' adds extra ones: either {id, text, wikidata:{class, rel, filters}} or hand-made {id, text, answers:{'1'..'5': ['name|alias']}} where 1=Common ... 5=Legendary. Optional on topics: noun, minLinks, maxQuestions, safe. Optional on questions: add, remove, tiers, aliases, active, playtest, max, min.",
+ "topics": [
+  {
+   "id": "vn",
+   "name": "Visual Novels",
+   "wikidata": {
+    "class": "visual novel"
+   }
+  },
+  {
+   "id": "anime",
+   "name": "Anime",
+   "wikidata": {
+    "class": "anime television series"
+   },
+   "noun": "anime",
+   "minLinks": 5
+  },
+  {
+   "id": "games",
+   "name": "Video Games",
+   "wikidata": {
+    "class": "video game"
+   },
+   "noun": "video game",
+   "minLinks": 15,
+   "questions": [
+    {
+     "id": "pokemon",
+     "text": "Name a Pokémon",
+     "wikidata": {
+      "class": "Pokémon species"
+     }
+    },
+    {
+     "id": "board-games",
+     "text": "Name a board game",
+     "wikidata": {
+      "class": "board game"
+     }
+    },
+    {
+     "id": "video-game-consoles",
+     "text": "Name a video game console",
+     "wikidata": {
+      "class": "video game console",
+      "rel": "instance+sub"
+     }
+    }
+   ]
+  },
+  {
+   "id": "films",
+   "name": "Movies",
+   "wikidata": {
+    "class": "film"
+   },
+   "noun": "movie",
+   "minLinks": 25,
+   "questions": [
+    {
+     "id": "pixar-movies",
+     "text": "Name a Pixar movie",
+     "wikidata": {
+      "class": "film",
+      "rel": "instance+sub",
+      "filters": [
+       [
+        "P272",
+        "Pixar"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "ghibli-movies",
+     "text": "Name a Studio Ghibli movie",
+     "wikidata": {
+      "class": "film",
+      "rel": "instance+sub",
+      "filters": [
+       [
+        "P272",
+        "Studio Ghibli"
+       ]
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "tv",
+   "name": "TV Shows",
+   "wikidata": {
+    "class": "television series"
+   },
+   "noun": "TV show",
+   "minLinks": 15
+  },
+  {
+   "id": "books",
+   "name": "Books",
+   "wikidata": {
+    "class": "novel"
+   },
+   "noun": "novel",
+   "minLinks": 10
+  },
+  {
+   "id": "bands",
+   "name": "Music",
+   "wikidata": {
+    "class": "musical group"
+   },
+   "noun": "band",
+   "minLinks": 10,
+   "questions": [
+    {
+     "id": "beatles-songs",
+     "text": "Name a Beatles song",
+     "wikidata": {
+      "class": "song",
+      "filters": [
+       [
+        "P175",
+        "The Beatles"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "taylor-swift-albums",
+     "text": "Name a Taylor Swift album",
+     "wikidata": {
+      "class": "album",
+      "rel": "instance+sub",
+      "filters": [
+       [
+        "P175",
+        "Taylor Swift"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "instruments",
+     "text": "Name a musical instrument",
+     "wikidata": {
+      "class": "musical instrument",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    }
+   ]
+  },
+  {
+   "id": "singers",
+   "name": "Singers",
+   "wikidata": {
+    "class": "singer",
+    "rel": "occupation"
+   },
+   "noun": "singer",
+   "minLinks": 20
+  },
+  {
+   "id": "food",
+   "name": "Food",
+   "wikidata": {
+    "class": "dish"
+   },
+   "noun": "dish",
+   "minLinks": 8,
+   "questions": [
+    {
+     "id": "fast-food-chains",
+     "text": "Name a fast food chain",
+     "wikidata": {
+      "class": "fast food restaurant chain"
+     }
+    },
+    {
+     "id": "cheeses",
+     "text": "Name a cheese",
+     "wikidata": {
+      "class": "cheese"
+     }
+    },
+    {
+     "id": "cocktails",
+     "text": "Name a cocktail",
+     "wikidata": {
+      "class": "cocktail"
+     }
+    }
+   ]
+  },
+  {
+   "id": "cities",
+   "name": "Geography",
+   "wikidata": {
+    "class": "city"
+   },
+   "noun": "city",
+   "minLinks": 30,
+   "questions": [
+    {
+     "id": "countries",
+     "text": "Name a country",
+     "wikidata": {
+      "class": "sovereign state"
+     }
+    },
+    {
+     "id": "us-states",
+     "text": "Name a US state",
+     "wikidata": {
+      "class": "state of the United States"
+     }
+    },
+    {
+     "id": "languages",
+     "text": "Name a language",
+     "wikidata": {
+      "class": "language",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "rivers",
+     "text": "Name a river",
+     "wikidata": {
+      "class": "river"
+     },
+     "min": 10
+    },
+    {
+     "id": "islands",
+     "text": "Name an island",
+     "wikidata": {
+      "class": "island"
+     },
+     "min": 10
+    },
+    {
+     "id": "mountains",
+     "text": "Name a mountain",
+     "wikidata": {
+      "class": "mountain"
+     },
+     "min": 10
+    }
+   ]
+  },
+  {
+   "id": "soccer",
+   "name": "Sports",
+   "wikidata": {
+    "class": "association football club"
+   },
+   "noun": "soccer club",
+   "minLinks": 15,
+   "questions": [
+    {
+     "id": "nba-teams",
+     "text": "Name an NBA team",
+     "wikidata": {
+      "class": "basketball team",
+      "filters": [
+       [
+        "P118",
+        "National Basketball Association"
+       ]
+      ]
+     }
+    },
+    {
+     "id": "sports",
+     "text": "Name a sport",
+     "wikidata": {
+      "class": "sport",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    }
+   ]
+  },
+  {
+   "id": "gamechars",
+   "name": "Video Game Characters",
+   "wikidata": {
+    "class": "video game character"
+   },
+   "noun": "video game character",
+   "minLinks": 3
+  },
+  {
+   "id": "cars",
+   "name": "Cars",
+   "wikidata": {
+    "class": "automobile model"
+   },
+   "noun": "car",
+   "minLinks": 8
+  },
+  {
+   "id": "heroes",
+   "name": "Superheroes",
+   "wikidata": {
+    "class": "superhero"
+   },
+   "noun": "superhero",
+   "minLinks": 5
+  },
+  {
+   "id": "nba",
+   "name": "Basketball Players",
+   "wikidata": {
+    "class": "basketball player",
+    "rel": "occupation"
+   },
+   "noun": "basketball player",
+   "minLinks": 25
+  },
+  {
+   "id": "musicals",
+   "name": "Musicals",
+   "wikidata": {
+    "class": "musical"
+   },
+   "noun": "musical",
+   "minLinks": 5
+  },
+  {
+   "id": "politicians",
+   "name": "Politicians",
+   "wikidata": {
+    "class": "politician",
+    "rel": "occupation"
+   },
+   "noun": "politician",
+   "minLinks": 40,
+   "questions": [
+    {
+     "id": "us-presidents",
+     "text": "Name a US president",
+     "wikidata": {
+      "class": "President of the United States",
+      "rel": "position"
+     },
+     "min": 1
+    },
+    {
+     "id": "uk-prime-ministers",
+     "text": "Name a UK prime minister",
+     "wikidata": {
+      "class": "Prime Minister of the United Kingdom",
+      "rel": "position"
+     },
+     "min": 1
+    },
+    {
+     "id": "supreme-court",
+     "text": "Name a US Supreme Court justice",
+     "wikidata": {
+      "class": "Associate Justice of the Supreme Court of the United States",
+      "rel": "position"
+     },
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "saints",
+   "name": "Saints",
+   "wikidata": {
+    "class": "saint",
+    "rel": "canonized"
+   },
+   "noun": "saint",
+   "minLinks": 10
+  },
+  {
+   "id": "religions",
+   "name": "Religions",
+   "wikidata": {
+    "class": "religion",
+    "rel": "instance+sub"
+   },
+   "noun": "religion",
+   "minLinks": 10,
+   "questions": [
+    {
+     "id": "popes",
+     "text": "Name a pope",
+     "wikidata": {
+      "class": "pope",
+      "rel": "position"
+     },
+     "min": 1
+    },
+    {
+     "id": "bible-books",
+     "text": "Name a book of the Bible",
+     "wikidata": {
+      "class": "book of the Bible",
+      "rel": "instance+sub"
+     },
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "gods",
+   "name": "Gods & Mythology",
+   "wikidata": {
+    "class": "deity",
+    "rel": "instance+sub"
+   },
+   "noun": "god",
+   "minLinks": 8,
+   "questions": [
+    {
+     "id": "greek-gods",
+     "text": "Name a Greek god or goddess",
+     "wikidata": {
+      "class": "Greek deity"
+     },
+     "min": 3
+    },
+    {
+     "id": "hindu-gods",
+     "text": "Name a Hindu god or goddess",
+     "wikidata": {
+      "class": "Hindu deity"
+     },
+     "min": 1
+    },
+    {
+     "id": "norse-gods",
+     "text": "Name a Norse god or goddess",
+     "wikidata": {
+      "class": "Norse deity"
+     },
+     "min": 1
+    },
+    {
+     "id": "egyptian-gods",
+     "text": "Name an Egyptian god or goddess",
+     "wikidata": {
+      "class": "Egyptian deity"
+     },
+     "min": 1
+    }
+   ]
+  },
+  {
+   "id": "philosophers",
+   "name": "Philosophers",
+   "wikidata": {
+    "class": "philosopher",
+    "rel": "occupation"
+   },
+   "noun": "philosopher",
+   "minLinks": 25
+  },
+  {
+   "id": "painters",
+   "name": "Painters",
+   "wikidata": {
+    "class": "painter",
+    "rel": "occupation"
+   },
+   "noun": "painter",
+   "minLinks": 30
+  },
+  {
+   "id": "scientists",
+   "name": "Science",
+   "wikidata": {
+    "class": "scientist",
+    "rel": "occupation+sub"
+   },
+   "noun": "scientist",
+   "minLinks": 60,
+   "questions": [
+    {
+     "id": "chemical-elements",
+     "text": "Name a chemical element",
+     "wikidata": {
+      "class": "chemical element"
+     }
+    },
+    {
+     "id": "programming-languages",
+     "text": "Name a programming language",
+     "wikidata": {
+      "class": "programming language"
+     }
+    },
+    {
+     "id": "planets-moons",
+     "text": "Name a moon in our solar system",
+     "wikidata": {
+      "class": "natural satellite"
+     },
+     "min": 3
+    }
+   ]
+  },
+  {
+   "id": "novelists",
+   "name": "Writers",
+   "wikidata": {
+    "class": "novelist",
+    "rel": "occupation"
+   },
+   "noun": "novelist",
+   "minLinks": 30
+  },
+  {
+   "id": "actors",
+   "name": "Actors",
+   "wikidata": {
+    "class": "film actor",
+    "rel": "occupation"
+   },
+   "noun": "actor",
+   "minLinks": 50
+  },
+  {
+   "id": "rappers",
+   "name": "Rappers",
+   "wikidata": {
+    "class": "rapper",
+    "rel": "occupation"
+   },
+   "noun": "rapper",
+   "minLinks": 15
+  },
+  {
+   "id": "monarchs",
+   "name": "Monarchs",
+   "wikidata": {
+    "class": "monarch",
+    "rel": "occupation"
+   },
+   "noun": "monarch",
+   "minLinks": 25
+  },
+  {
+   "id": "explorers",
+   "name": "Explorers",
+   "wikidata": {
+    "class": "explorer",
+    "rel": "occupation"
+   },
+   "noun": "explorer",
+   "minLinks": 15
+  },
+  {
+   "id": "footballers",
+   "name": "Soccer Players",
+   "wikidata": {
+    "class": "association football player",
+    "rel": "occupation"
+   },
+   "noun": "soccer player",
+   "minLinks": 40
+  },
+  {
+   "id": "animals",
+   "name": "Animals",
+   "wikidata": {
+    "class": "dog breed"
+   },
+   "noun": "dog breed",
+   "minLinks": 3,
+   "questions": [
+    {
+     "id": "dinosaurs",
+     "text": "Name a dinosaur",
+     "wikidata": {
+      "class": "Dinosauria",
+      "rel": "taxon"
+     },
+     "min": 10
+    }
+   ]
+  },
+  {
+   "id": "brainrot",
+   "name": "Brainrot",
+   "questions": [
+    {
+     "id": "acronyms",
+     "text": "An acronym you'd see in a TikTok comment",
+     "answers": {
+      "1": [
+       "fr",
+       "ngl",
+       "pov",
+       "lmao"
+      ],
+      "3": [
+       "icl",
+       "sybau",
+       "ong",
+       "iykyk",
+       "fyp",
+       "ts pmo|pmo"
+      ],
+      "5": [
+       "istg",
+       "wsg",
+       "gng",
+       "smh",
+       "nfs",
+       "hbu",
+       "wyll"
+      ]
+     }
+    },
+    {
+     "id": "bad-words",
+     "text": "A brainrot way to say something is bad",
+     "answers": {
+      "1": [
+       "mid",
+       "cooked",
+       "chopped",
+       "l|took an l"
+      ],
+      "3": [
+       "buns",
+       "cheeks",
+       "washed",
+       "cringe"
+      ],
+      "5": [
+       "ts pmo|pmo",
+       "ragebait",
+       "bricked",
+       "unc behavior|unc",
+       "fried",
+       "negative aura|minus aura|-1000 aura"
+      ]
+     }
+    },
+    {
+     "id": "collectibles",
+     "text": "A collectible people lost their minds over",
+     "answers": {
+      "1": [
+       "labubu",
+       "stanley cup|stanley",
+       "pokemon cards|pokemon"
+      ],
+      "3": [
+       "squishmallow|squishmallows",
+       "jellycat",
+       "sonny angel|sonny angels"
+      ],
+      "5": [
+       "crybaby",
+       "smiski",
+       "skullpanda",
+       "hirono",
+       "owala",
+       "beanie babies",
+       "sylvanian families|calico critters",
+       "crocs jibbitz|jibbitz"
+      ]
+     }
+    },
+    {
+     "id": "cool-words",
+     "text": "A brainrot way to say something is good",
+     "answers": {
+      "1": [
+       "goated",
+       "fire",
+       "bussin",
+       "peak"
+      ],
+      "3": [
+       "tuff|tough",
+       "hard|goes hard",
+       "valid",
+       "gas",
+       "slaps",
+       "w|dub"
+      ],
+      "5": [
+       "based",
+       "cinema|absolute cinema",
+       "hits different",
+       "elite ball knowledge|ball knowledge",
+       "aura",
+       "sigma"
+      ]
+     }
+    },
+    {
+     "id": "core",
+     "text": "Name a ___core aesthetic",
+     "answers": {
+      "1": [
+       "cottagecore|cottage",
+       "coquette"
+      ],
+      "3": [
+       "goblincore|goblin",
+       "barbiecore|barbie",
+       "weirdcore|weird",
+       "dreamcore|dream",
+       "fairycore|fairy"
+      ],
+      "5": [
+       "normcore|norm",
+       "gorpcore|gorp",
+       "frogcore|frog",
+       "blokecore|bloke",
+       "grandmacore|grandma",
+       "kidcore|kid",
+       "balletcore|ballet",
+       "cluttercore|clutter"
+      ]
+     }
+    },
+    {
+     "id": "italian-brainrot",
+     "text": "Name an Italian brainrot character",
+     "answers": {
+      "1": [
+       "tung tung tung sahur|tung tung sahur|tung tung|sahur",
+       "tralalero tralala|tralalero",
+       "bombardiro crocodilo|bombardiro|bombardino crocodilo",
+       "ballerina cappuccina|ballerina capuchina|ballerina"
+      ],
+      "3": [
+       "brr brr patapim|patapim",
+       "lirili larila|lirili",
+       "cappuccino assassino|capuchino assassino",
+       "chimpanzini bananini|chimpanzini"
+      ],
+      "5": [
+       "trippi troppi",
+       "boneca ambalabu|ambalabu",
+       "udin din din dun|udin din din din dun",
+       "la vaca saturno saturnita|vaca saturno saturnita",
+       "bombombini gusini|bombombini",
+       "frigo camelo",
+       "glorbo fruttodrillo|glorbo",
+       "tric trac baraboom|trick track barabum",
+       "strawberry elephant|strawberrita elephanto"
+      ]
+     }
+    },
+    {
+     "id": "its-over",
+     "text": "A way to say 'it's over for you'",
+     "answers": {
+      "1": [
+       "cooked|you're cooked|bro is cooked",
+       "it's joever|joever",
+       "gg"
+      ],
+      "3": [
+       "rip",
+       "washed",
+       "fried",
+       "pack it up"
+      ],
+      "5": [
+       "it's so over|so over",
+       "crash out|crashing out",
+       "skill issue",
+       "game over",
+       "finished"
+      ]
+     }
+    },
+    {
+     "id": "literally-me",
+     "text": "A 'literally me' sigma character",
+     "answers": {
+      "1": [
+       "patrick bateman|bateman",
+       "ryan gosling|drive|the driver|gosling",
+       "thomas shelby|shelby|tommy shelby"
+      ],
+      "3": [
+       "tyler durden",
+       "walter white|heisenberg",
+       "joker|arthur fleck",
+       "homelander",
+       "john wick"
+      ],
+      "5": [
+       "officer k|blade runner 2049",
+       "travis bickle",
+       "jordan belfort",
+       "light yagami|light",
+       "saul goodman",
+       "david goggins|goggins",
+       "ken"
+      ]
+     }
+    },
+    {
+     "id": "looksmax-terms",
+     "text": "A looksmaxxing term",
+     "answers": {
+      "1": [
+       "mewing|mew",
+       "mogging|mog|mogged",
+       "jawline"
+      ],
+      "3": [
+       "hunter eyes",
+       "canthal tilt|positive canthal tilt",
+       "bonesmashing|bone smashing",
+       "mastic gum|jawline gum"
+      ],
+      "5": [
+       "gonial angle",
+       "maxilla",
+       "chad",
+       "halo effect",
+       "psl",
+       "frauding|fraud"
+      ]
+     }
+    },
+    {
+     "id": "maxxing",
+     "text": "Something you can ___maxx",
+     "answers": {
+      "1": [
+       "looksmaxxing|looks|looksmaxx|looksmaxing",
+       "aura|auramaxxing|auramaxx"
+      ],
+      "3": [
+       "rizz|rizzmaxxing",
+       "jester|jestermaxxing",
+       "sleep|sleepmaxxing",
+       "height|heightmaxxing",
+       "money|moneymaxxing"
+      ],
+      "5": [
+       "skin|skinmaxxing",
+       "fit|fitmaxxing|fitness",
+       "voice|voicemaxxing",
+       "jaw|jawmaxxing",
+       "fraud|fraudmaxxing",
+       "chad|chadmaxxing",
+       "hydration|hydromaxxing|water"
+      ]
+     }
+    },
+    {
+     "id": "meme-animal",
+     "text": "A meme animal",
+     "answers": {
+      "1": [
+       "moo deng",
+       "chill guy|my new character chill guy",
+       "pedro raccoon|pedro|raccoon",
+       "oiia cat|spinning cat|oia cat"
+      ],
+      "3": [
+       "big floppa|floppa",
+       "smurf cat|shailushai",
+       "capybara",
+       "huh cat",
+       "maxwell the cat|maxwell"
+      ],
+      "5": [
+       "banana cat|crying banana cat",
+       "bingus",
+       "pop cat",
+       "sad hamster",
+       "john pork",
+       "pesto the penguin|pesto",
+       "chipi chipi chapa chapa cat|chipi chipi cat|chipi chapa"
+      ]
+     }
+    },
+    {
+     "id": "meme-food",
+     "text": "A food or drink that became a meme",
+     "answers": {
+      "1": [
+       "grimace shake",
+       "dubai chocolate",
+       "lunchly",
+       "prime"
+      ],
+      "3": [
+       "lava chicken",
+       "girl dinner",
+       "feastables",
+       "it's corn|corn"
+      ],
+      "5": [
+       "chicken nugget|gegagedigedagedago",
+       "glizzy",
+       "crumbl|crumbl cookie",
+       "rat dinner",
+       "mango",
+       "stanley cup"
+      ]
+     }
+    },
+    {
+     "id": "minecraft-movie",
+     "text": "A Minecraft Movie meme",
+     "answers": {
+      "1": [
+       "chicken jockey",
+       "i am steve",
+       "flint and steel",
+       "lava chicken"
+      ],
+      "3": [
+       "the nether|nether",
+       "water bucket release|water bucket|release",
+       "this is a crafting table|crafting table"
+      ],
+      "5": [
+       "ender pearl",
+       "the overworld|overworld",
+       "popcorn throwing|popcorn"
+      ]
+     }
+    },
+    {
+     "id": "nicknames",
+     "text": "A brainrot word for a person",
+     "answers": {
+      "1": [
+       "lil bro|bro",
+       "unc",
+       "twin"
+      ],
+      "3": [
+       "gng|gang",
+       "jit",
+       "pookie",
+       "opp|opps",
+       "npc"
+      ],
+      "5": [
+       "chat",
+       "rizzler",
+       "huzz",
+       "bruzz",
+       "clanker",
+       "sigma",
+       "ahh"
+      ]
+     }
+    },
+    {
+     "id": "roblox",
+     "text": "A Roblox game the brainrot kids are on",
+     "answers": {
+      "1": [
+       "steal a brainrot",
+       "grow a garden",
+       "brookhaven",
+       "adopt me"
+      ],
+      "3": [
+       "99 nights in the forest|99 nights",
+       "dress to impress|dti",
+       "blox fruits",
+       "doors",
+       "murder mystery 2|mm2"
+      ],
+      "5": [
+       "the strongest battlegrounds|tsb",
+       "jailbreak",
+       "piggy",
+       "rivals",
+       "dead rails",
+       "fisch",
+       "forsaken",
+       "natural disaster survival"
+      ]
+     }
+    },
+    {
+     "id": "skibidi-chars",
+     "text": "Name a Skibidi Toilet character",
+     "answers": {
+      "1": [
+       "skibidi toilet|toilet",
+       "cameraman|camera man",
+       "speakerman|speaker man",
+       "tv man|tvman"
+      ],
+      "3": [
+       "titan cameraman",
+       "titan speakerman",
+       "titan tv man",
+       "g-toilet|g toilet|gman toilet"
+      ],
+      "5": [
+       "scientist toilet",
+       "astro toilet|astro",
+       "plunger cameraman",
+       "clockman|clock man",
+       "upgraded titan clockman"
+      ]
+     }
+    },
+    {
+     "id": "slang-g",
+     "text": "A brainrot slang word that starts with G",
+     "answers": {
+      "1": [
+       "gyatt|gyat",
+       "goated|goat",
+       "glazing|glaze|glazer"
+      ],
+      "3": [
+       "goofy ahh|goofy",
+       "gng|gang",
+       "ghosting|ghosted",
+       "glow up"
+      ],
+      "5": [
+       "gatekeep|gatekeeping",
+       "girl dinner",
+       "gegagedigedagedago|gedagedigedagedago",
+       "grimace shake",
+       "gigachad",
+       "gg"
+      ]
+     }
+    },
+    {
+     "id": "slang-s",
+     "text": "A brainrot slang word that starts with S",
+     "answers": {
+      "1": [
+       "sigma",
+       "skibidi",
+       "sus|sussy",
+       "slay"
+      ],
+      "3": [
+       "sheesh",
+       "simp",
+       "stan",
+       "situationship",
+       "sybau"
+      ],
+      "5": [
+       "salty",
+       "sending me|sent me",
+       "side eye|bombastic side eye",
+       "skill issue",
+       "sauce",
+       "sigma male"
+      ]
+     }
+    },
+    {
+     "id": "streaks",
+     "text": "Something you can have a streak of",
+     "answers": {
+      "1": [
+       "snapchat|snap streak|snapchat streak",
+       "duolingo|duolingo streak",
+       "mewing|mewing streak"
+      ],
+      "3": [
+       "gym|gym streak",
+       "wordle",
+       "tiktok|tiktok streak"
+      ],
+      "5": [
+       "locking in|lock in",
+       "bereal",
+       "no phone",
+       "monkeytype",
+       "leetcode",
+       "chess|chess.com"
+      ]
+     }
+    },
+    {
+     "id": "streamers",
+     "text": "A streamer brainrot kids are obsessed with",
+     "answers": {
+      "1": [
+       "kai cenat|kai",
+       "ishowspeed|speed|i show speed",
+       "mrbeast|mr beast"
+      ],
+      "3": [
+       "duke dennis",
+       "adin ross",
+       "caseoh|case oh",
+       "fanum",
+       "jynxzi"
+      ],
+      "5": [
+       "xqc",
+       "agent 00|agent",
+       "plaqueboymax|plaqueboy max",
+       "n3on|neon",
+       "lacy",
+       "jasontheween|jason the ween",
+       "sketch",
+       "druski"
+      ]
+     }
+    },
+    {
+     "id": "tiktok-trend",
+     "text": "A TikTok trend everyone did",
+     "answers": {
+      "1": [
+       "very demure very mindful|demure|very demure",
+       "brat summer|brat",
+       "apple dance",
+       "6 7|67|six seven"
+      ],
+      "3": [
+       "roman empire",
+       "girl dinner",
+       "mob wife|mob wife aesthetic",
+       "italian brainrot",
+       "jet2 holiday|nothing beats a jet2 holiday"
+      ],
+      "5": [
+       "tube girl",
+       "chill guy",
+       "grimace shake",
+       "mewing",
+       "aura farming|boat kid|aura farming boat",
+       "labubu"
+      ]
+     }
+    },
+    {
+     "id": "viral-person",
+     "text": "A viral internet person (not a streamer)",
+     "answers": {
+      "1": [
+       "hawk tuah girl|hawk tuah|haliey welch",
+       "baby gronk",
+       "the rizzler|rizzler"
+      ],
+      "3": [
+       "6 7 kid|67 kid",
+       "corn kid",
+       "quandale dingle",
+       "livvy dunne",
+       "costco guys|we bring the boom"
+      ],
+      "5": [
+       "boat kid|aura farming kid|rayyan arkan dikha",
+       "jools lebron|demure girl",
+       "tube girl",
+       "hasbulla",
+       "bombastic side eye girl",
+       "tiktok rizz party|rizz party"
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

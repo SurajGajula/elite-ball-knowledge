@@ -10,7 +10,7 @@ Everything runs in one free Cloudflare Worker:
 | Prompts, pick counts, review queue | Durable Object `Store` (SQLite) |
 | Bot playtests + AI drafting | Workers AI (free daily allowance) |
 
-Players need no account and there is no login. Prompts are managed in `content/categories.json`.
+Players need no account and there is no login. Prompts are managed in `content/topics.json`.
 
 ## Deploy
 
@@ -21,62 +21,74 @@ Players need no account and there is no login. Prompts are managed in `content/c
 
 Every push to `main` redeploys automatically.
 
-## Topics (one subject, many questions)
+## Topics and questions
+
+There are only two things:
+
+- **Topics** are what players pick in the lobby. A topic shows up once it has at least **20 playable questions**.
+- **Questions** belong to a topic. A question is playable once it has at least **20 answers**.
+
+Answers are ranked from best known to most obscure, then split into Common / Uncommon / Rare / Epic / Legendary. Every question therefore has at least one answer in every tier.
+
+Everything lives in `content/topics.json`:
 
 ```json
-"topics": [{"id": "vn", "name": "Visual Novels", "wikidata": {"class": "visual novel"}}]
+{"id": "politicians", "name": "Politicians",
+ "wikidata": {"class": "politician", "rel": "occupation"}, "noun": "politician", "minLinks": 40,
+ "questions": [
+   {"id": "us-presidents", "text": "Name a US president", "wikidata": {"class": "President of the United States", "rel": "position"}},
+   {"id": "my-question", "text": "Name a ...", "answers": {"1": ["common answer|alias"], "3": ["rare one"], "5": ["legendary one"]}}
+ ]}
 ```
 
-On deploy, the Worker turns a topic into up to 60 questions, mixing kinds:
+### Generated questions
 
-- **The main list:** "Name a visual novel".
-- **Related things:** developers, characters, voice actors, composers, series and adaptations.
-- **Slices:** by genre, maker, series, platform, country and decade.
-- **More kinds:** first letter, "got a sequel" or "got an adaptation", and things adapted from the subject.
+A topic with `wikidata` generates up to 60 questions on deploy, mixing kinds:
 
-How the questions are built and checked:
+- **The main list:** "Name a politician".
+- **Related things:** developers, characters, voice actors, authors and more.
+- **Slices:** by genre, maker, series, platform, country, party, office, award, movement, subtype, decade or first letter.
+- **"Got a…" questions:** "got a sequel" or "got an adaptation".
 
-- Each question is built from Wikidata and ranked by Wikipedia pageviews.
+How generated questions are filtered and ranked:
+
 - Questions with fewer than 20 answers, or with nearly the same answers as another question, are dropped.
-- A topic shows in the lobby only once it has at least 12 such questions. Smaller topics are listed in the Lab as hidden. The Lab's build log shows what was kept and what was skipped.
 - Adult genres are filtered out unless `"safe": false` is set.
-- Only the main question gets a bot playtest, which keeps AI use low.
+- Only the main question gets a bot playtest, to save AI use.
 
-Optional settings:
+### Extra questions
 
-- `noun`: how questions refer to the subject.
-- `maxQuestions`: the most questions to keep (default 60).
-- `minLinks`: keep huge subjects to well-known items.
-- `wikidata.rel`: `occupation` / `occupation+sub` (people by job), `position` (office holders), `canonized` (saints), `religion` (followers of a religion), or `taxon` (living things).
+`questions` adds extra questions to a topic. There are two kinds:
 
-In the lobby, the host picks topics, and rounds draw only from those. Rounds never repeat a kind of question back to back, spread kinds across the game, and prefer questions the host hasn't played recently.
+- **Wikidata questions:** a `class` with an optional `rel` and `filters`.
+- **Hand-made lists:** answers by tier, from `"1"` (Common) to `"5"` (Legendary).
 
-## Adding and editing categories
+### Topic options
 
-Edit `content/categories.json` and push (or ask Claude to). On deploy, new or changed categories rebuild automatically.
+- `noun`: how generated questions refer to the subject.
+- `minLinks`: keeps huge subjects to well-known items.
+- `maxQuestions`: the most generated questions to keep (default 60).
+- `wikidata.rel`:
+  - `instance`, `subclass` or `instance+sub`
+  - `occupation` / `occupation+sub`: people by job
+  - `position`: office holders
+  - `canonized`: saints
+  - `religion`: followers of a religion
+  - `taxon`: living things
 
-Wikidata categories:
-```json
-{"id": "dog-breeds", "text": "Name a dog breed", "wikidata": {"class": "dog breed"}}
-{"id": "pixar-movies", "text": "Name a Pixar movie", "wikidata": {"class": "film", "rel": "instance+sub", "filters": [["P272", "Pixar"]]}}
-```
-- **`class`:** a name (it's looked up) or a Q-id.
-- **`rel`:** `instance` (default try), `subclass` or `instance+sub`.
-- **`filters`:** [property, value] pairs.
+### Question options
 
-Hand-made categories list their answers by tier, written as `"name|alias|alias"`:
-```json
-{"id": "meme-animal", "text": "A meme animal", "answers": {"1": ["moo deng"], "2": ["big floppa|floppa"], "3": ["bingus"]}}
-```
-
-Optional tweaks on any category:
 - `"remove": ["name"]`
-- `"add": [["name|alias", 3]]`
-- `"tiers": {"name": 1}`
+- `"add": [["name|alias", 4]]`
+- `"tiers": {"name": 2}`
 - `"aliases": {"name": ["alt"]}`
-- `"active": false` hides the category.
+- `"active": false` hides the question.
 - `"playtest": false` skips the bot playtest.
 - `"max"` / `"min"` (minimum Wikipedia language links).
+
+### In the game
+
+In the lobby, the host picks topics, and rounds draw only from those. Rounds never repeat a kind of question back to back, spread kinds across the game, and prefer questions the host hasn't played recently.
 
 ## Optional settings (Worker → Settings → Variables and Secrets)
 

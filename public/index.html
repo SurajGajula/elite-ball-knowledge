@@ -139,10 +139,17 @@ const TIER={1:35,2:65,3:100},TNAME={1:'common',2:'mid',3:'deep cut'};
 // Rarity tiers. Popularity percentile p (0 = most known) comes from the build (Wikipedia views + bot playtest),
 // and once a prompt has been played enough, from real pick rates.
 const RT=[{n:'Common',p:10,c:'r0'},{n:'Uncommon',p:25,c:'r1'},{n:'Rare',p:50,c:'r2'},{n:'Epic',p:100,c:'r3'},{n:'Legendary',p:200,c:'r4'}];
-const R_OF_TIER={1:.05,2:.45,3:.8};
-function rarity(a,st){let p=typeof a.r==='number'?a.r:(R_OF_TIER[a.tier]??.45);const total=st?.total||0;
- if(total>=30){const sh=(st.counts?.[key(a.name)]||0)/total,ps=sh>=.08?.05:sh>=.03?.2:sh>=.01?.45:sh>0?.72:.95,w=Math.min(1,total/150);p=w*ps+(1-w)*p}
- return p<.10?0:p<.30?1:p<.60?2:p<.85?3:4}
+const R_OF_TIER={1:.05,2:.45,3:.8},CUT=[.10,.30,.60,.85];
+// Tiers are assigned by rank WITHIN each question, so every question has at least one answer of every tier.
+// Rank order = popularity from the build (Wikipedia views + bot playtest), blended with real pick rates once played enough.
+const TCACHE=new WeakMap();
+function tiersOf(P,st){const total=st?.total||0,c=TCACHE.get(P);if(c&&c.total===total)return c.m;
+ const A=P.answers||[],n=A.length,w=total>=30?Math.min(1,total/150):0;
+ const sc=A.map((a,i)=>{let p=typeof a.r==='number'?a.r:(R_OF_TIER[a.tier]??.45);
+  if(w){const sh=(st.counts?.[key(a.name)]||0)/total,ps=sh>=.08?.05:sh>=.03?.2:sh>=.01?.45:sh>0?.72:.95;p=w*ps+(1-w)*p}return[i,p]}).sort((x,y)=>x[1]-y[1]||x[0]-y[0]);
+ const m=new Map();sc.forEach(([i],k)=>{const q=n>1?k/(n-1):0;m.set(A[i],q<CUT[0]?0:q<CUT[1]?1:q<CUT[2]?2:q<CUT[3]?3:4)});
+ TCACHE.set(P,{total,m});return m}
+function rarity(a,st,P){if(P){const t=tiersOf(P,st).get(a);if(t!=null)return t}const p=typeof a.r==='number'?a.r:(R_OF_TIER[a.tier]??.45);return p<.10?0:p<.30?1:p<.60?2:p<.85?3:4}
 const ANS_T=60,VOTE_T=20,MAX_ANS=500;
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
@@ -153,7 +160,7 @@ function match(P,text){const k=key(text);if(!k)return null;const A=P.answers||[]
  const dg=z=>z.replace(/\D/g,'');
  for(const a of A)for(const x of [a.name,...(a.aliases||[])].map(key)){const tol=x.length>=9?2:x.length>=5?1:0;if(tol&&dg(x)===dg(k)&&lev(k,x)<=tol)return a}
  return null}
-function basePts(a,st){return RT[rarity(a,st)].p}
+function basePts(a,st,P){return RT[rarity(a,st,P)].p}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);
 /* ---------- Wikidata ---------- */
@@ -235,13 +242,14 @@ function soloRoom(){let pres={};const subs=new Set();const mk=()=>[{peer:'solo',
  return{solo:true,presence(p){for(const k in p){if(p[k]===null)delete pres[k];else pres[k]=p[k]}list=mk();queueMicrotask(()=>subs.forEach(f=>f({peers:list})));return Promise.resolve()},
  peers:()=>list,onPeers(f){subs.add(f);queueMicrotask(()=>f({peers:list}));return()=>subs.delete(f)},leave(){subs.clear();return Promise.resolve()}}}
 
-const topicOf=p=>p.topic||(p.pack==='brainrot'?'Brainrot':'Classic');
-const playable=()=>prompts.filter(p=>p.active!==false&&(p.answers||[]).length);
+const topicOf=p=>p.topic||'Other';
+const MIN_A=20;
+const playable=()=>prompts.filter(p=>p.active!==false&&(p.answers||[]).length>=MIN_A);
 // A generated topic only shows in the lobby once it has at least MIN_Q playable questions.
-const MIN_Q=12;
-function topicCounts(){const m=new Map(),gen=new Set();playable().forEach(p=>{m.set(topicOf(p),(m.get(topicOf(p))||0)+1);if(p.topicId)gen.add(topicOf(p))});return{m,gen}}
-function topicList(){const {m,gen}=topicCounts();return[...m].filter(([n,c])=>!gen.has(n)||c>=MIN_Q).sort((a,b)=>b[1]-a[1])}
-function smallTopics(){const {m,gen}=topicCounts();return[...m].filter(([n,c])=>gen.has(n)&&c<MIN_Q)}
+const MIN_Q=20;
+function topicCounts(){const m=new Map(),all=new Map();playable().forEach(p=>m.set(topicOf(p),(m.get(topicOf(p))||0)+1));prompts.forEach(p=>all.set(topicOf(p),(all.get(topicOf(p))||0)+1));return{m,all}}
+function topicList(){const {m}=topicCounts();return[...m].filter(([n,c])=>c>=MIN_Q).sort((a,b)=>b[1]-a[1])}
+function smallTopics(){const {m,all}=topicCounts();return[...all.keys()].map(n=>[n,m.get(n)||0]).filter(([n,c])=>c<MIN_Q)}
 let pickTopics=null;
 const players=()=>(R?R.peers():[]).filter(p=>p.presence&&p.presence.nick&&p.presence.role!=='spectator');
 const meP=()=>(R?R.peers():[]).find(p=>p.sameTab);
@@ -298,7 +306,7 @@ function closeVotes(){if(!host||!['answer','vote','check'].includes(host.g.ph))r
  // code = tier digit 0-4 (or x = doesn't count) + w (verified on Wikidata) / l (lobby voted in) + s<k> (said by k players)
  const N=host.subs.length;
  g.res=host.subs.map(s=>{let total=0;const it=s.items.map(x=>{let tier=-1,extra='';
-   if(x.m){tier=x.m.wd?4:rarity(x.m,host.stats);if(x.m.wd)extra='w';bump.push(key(x.m.name))}
+   if(x.m){tier=x.m.wd?4:rarity(x.m,host.stats,P);if(x.m.wd)extra='w';bump.push(key(x.m.name))}
    else{const tv=tally[norm(x.t)]||[0,0];if(tv[0]>tv[1]){tier=3;extra='l';approved.set(norm(x.t),[x.t,tv])}}
    if(tier<0)return[x.t,'',0,'x'];
    const k=cnt[canon(x)]||1,f=N<=1?1:Math.max(0,1-(k-1)/(N-1)),pts=Math.round(RT[tier].p*f);
@@ -307,7 +315,7 @@ function closeVotes(){if(!host||!['answer','vote','check'].includes(host.g.ph))r
  const st=host.stats?.counts||{},nm={};(P.answers||[]).forEach(a=>nm[key(a.name)]=a.name);
  g.top=Object.entries(st).filter(([k])=>nm[k]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,c])=>[nm[k],c]);
  const said=new Set(host.subs.flatMap(s=>s.items.filter(x=>x.m).map(x=>key(x.m.name))));
- g.miss=shuffle((P.answers||[]).filter(a=>a.tier==3&&!said.has(key(a.name))).map(a=>a.name)).slice(0,3);
+ const TM=tiersOf(P,host.stats);g.miss=shuffle((P.answers||[]).filter(a=>TM.get(a)>=3&&!said.has(key(a.name))).map(a=>a.name)).slice(0,3);
  g.sc=Object.entries(host.scores).map(([p,v])=>[p,host.nicks[p]||'?',v]).sort((a,b)=>b[2]-a[2]);
  g.ph='reveal';g.left=0;g.un=[];pushG();
  for(let k=0;k<bump.length;k+=20)bumpStats(P.id,bump.slice(k,k+20));
@@ -341,7 +349,7 @@ function screen(){
  <div class="row" style="max-width:520px;margin:12px auto 0"><input id="code" maxlength="4" placeholder="CODE" aria-label="Game code" style="text-transform:uppercase"><button class="blue" data-act="join">Join game</button></div>
  <p class="note" data-dyn="roomnote"></p><p class="note" data-dyn="hometopics"></p></div>
  <div class="card"><details><summary>How scoring works</summary><ul>
- <li>Every valid answer has a rarity tier: <b>Common 10</b>, <b>Uncommon 25</b>, <b>Rare 50</b>, <b>Epic 100</b>, <b>Legendary 200</b>. Tiers come from how well known the answer is (Wikipedia views and test plays), then from how often real players pick it.</li>
+ <li>Every valid answer has a rarity tier: <b>Common 10</b>, <b>Uncommon 25</b>, <b>Rare 50</b>, <b>Epic 100</b>, <b>Legendary 200</b>. Every question has at least one answer in every tier: answers are ranked from best known to most obscure (Wikipedia views and test plays, then how often real players pick them) and split into the five tiers.</li>
  <li>Add as many answers as you like each round. Every valid one scores.</li>
  <li>Shared answers lose value: an answer is worth less for each other player who also said it, and nothing if everyone did.</li>
  <li>If an answer isn't in the database, the lobby votes on it. If it passes, it counts as Epic and goes to the Lab for review.</li></ul></details></div>`};
@@ -360,7 +368,7 @@ function screen(){
  <div class="row" style="margin-top:14px"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div></form>`};
  if(G.ph==='check')return{sig:'check'+G.r,html:`<div class="card prompt"><div class="meta"><span>Round ${G.r}/${G.R}</span><span>Checking</span></div><h2>${esc(G.p)}</h2><p style="margin:0;font-weight:600">Looking up unknown answers on Wikidata…</p></div>`};
  if(G.ph==='vote'){const mineSet=new Set(myAns.map(norm));return{sig:'vote'+G.r,html:`<div class="card prompt"><div class="meta"><span>Lobby vote</span><span class="timer" style="font-size:28px" data-dyn="timer"></span></div><h2>${esc(G.p)}</h2></div>
- <div class="card"><h3>Do these count?</h3><p class="note" style="margin-top:0">These aren't in the database yet. A majority yes gives the answer 80 points and sends it to the Lab.</p>
+ <div class="card"><h3>Do these count?</h3><p class="note" style="margin-top:0">These aren't in the database yet. A majority yes counts the answer as Epic (100) and sends it to the Lab.</p>
  ${G.un.map((u,i)=>`<div class="vote"><span>${esc(u)}</span>${mineSet.has(u)?'<em class="note">yours</em>':`<button class="ghost" data-vote="y" data-i="${i}">Valid</button><button class="ghost" data-vote="n" data-i="${i}">Nah</button>`}</div>`).join('')}
  <p><button data-act="vdone">Done voting</button></p></div>`}}
  if(G.ph==='reveal'||G.ph==='final'){const me=meP()?.peer,fin=G.ph==='final';
@@ -423,9 +431,9 @@ $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button'
 let sel=null,headSig='';
 function srcLine(P){return WD.ok(P.source)?`<p class="note" style="margin:0 0 8px">Source: <a href="https://www.wikidata.org/wiki/${P.source.cls}" target="_blank" rel="noopener">Wikidata · ${esc(P.source.label||P.source.cls)} (${esc(P.source.cls)})</a>${P.report&&P.report.clsDesc?` · ${esc(P.report.clsDesc)}`:''}${P.source.extra?' · filtered':''}. Unknown answers are checked live.</p>`:'<p class="note" style="margin:0 0 8px">Hand-curated. Unknown answers go to a lobby vote.</p>'}
 function repLine(P){const r=P.report;if(!r)return '<p class="note" style="margin:0 0 8px">Not tested yet.</p>';
- const bad=(r.bots&&r.coverage<60)||(r.junk&&r.junk.length)||((P.answers||[]).length<20);
+ const bad=(r.bots&&r.coverage<60)||(r.junk&&r.junk.length)||((P.answers||[]).length<MIN_A);
  return `<div class="q" style="margin:0 0 10px"><b>${bad?'Needs work':'Looks good'}</b> <span class="note">· tested ${esc(r.at)}</span><br>
- <small>${+r.total||0} answers · ${+r.wiki||0} found on Wikipedia${r.bots?` · bots covered ${+r.coverage}% of ${+r.bots} answers (${+r.distinct||0} different)`:r.botError?' · bot playtest unavailable':''}${r.junk&&r.junk.length?` · <b>accepted junk:</b> ${r.junk.map(esc).join(', ')}`:r.bots?' · no junk accepted':''}${(P.answers||[]).length<20?' · <b>fewer than 20 answers</b>':''}</small>
+ <small>${+r.total||0} answers · ${+r.wiki||0} found on Wikipedia${r.bots?` · bots covered ${+r.coverage}% of ${+r.bots} answers (${+r.distinct||0} different)`:r.botError?' · bot playtest unavailable':''}${r.junk&&r.junk.length?` · <b>accepted junk:</b> ${r.junk.map(esc).join(', ')}`:r.bots?' · no junk accepted':''}${(P.answers||[]).length<MIN_A?` · <b>fewer than ${MIN_A} answers, not playable</b>`:''}</small>
  ${r.missing&&r.missing.length?`<div class="chips">${r.missing.map(t=>isAdmin?`<button class="tier ${r.missingReal&&r.missingReal.includes(t)?'t1':'ghost'}" data-la="addmiss" data-t="${esc(t)}" title="Add as an answer">+ ${esc(t)}</button>`:`<span class="chip">${esc(t)}</span>`).join('')}</div><small class="note">Bot answers not in the list${r.missingReal&&r.missingReal.length?'. Green ones are confirmed real on Wikidata':''}.</small>`:''}</div>`}
 function permText(){return !db?(dbReady?'The game server could not be reached.':'Loading…'):isAdmin?"You're an editor: approve suggestions, edit tiers, build prompts and import packs.":editorOn?'Anyone can suggest prompts and answers. Editors sign in below with the editor password.':'This is the prompt library. Categories are managed in the repo (content/categories.json): ask Claude to add, remove or tweak one. Players can still suggest answers below.'}
 function renderLab(){$('#labPerm').textContent=permText();
@@ -438,9 +446,9 @@ function renderLab(){$('#labPerm').textContent=permText();
  if(hs!==headSig){headSig=hs;$('#pHead').innerHTML=!P?'<p class="note">Pick a prompt to see its answers.</p>':isAdmin?`<div class="row"><input id="ptEdit" maxlength="90" value="${esc(P.text)}" aria-label="Prompt text"><button class="ghost" data-la="rename" style="flex:0 1 100px">Save</button></div>
   <div class="row" style="margin:10px 0"><button class="ghost" data-la="toggle">${P.active===false?'Turn on':'Turn off'}</button><button class="ghost" data-la="delp">Delete prompt</button>${WD.ok(P.source)?'<button class="ghost" data-la="wdref">Refresh from Wikidata</button>':''}<button class="blue" data-la="score">Rescore &amp; playtest</button><button class="ghost" data-la="ai">Draft answers (AI + Wikipedia check)</button></div>${srcLine(P)}${repLine(P)}`:`<h3>${esc(P.text)}</h3>${srcLine(P)}${repLine(P)}`}
  $('#addAns').classList.toggle('hide',!P||!canWrite);$('#addTitle').textContent=isAdmin?'Add an answer':'Suggest an answer';$('#aaTierL').classList.toggle('hide',!isAdmin);
- if(P){const st=stats[P.id]?.counts||{};const A=(P.answers||[]).map((a,i)=>({...a,i,c:st[key(a.name)]||0})).sort((a,b)=>rarity(a,stats[P.id])-rarity(b,stats[P.id])||b.c-a.c);
+ if(P){const st=stats[P.id]?.counts||{};const TM=tiersOf(P,stats[P.id]);const A=(P.answers||[]).map((a,i)=>({...a,i,c:st[key(a.name)]||0,t:TM.get(P.answers[i])})).sort((a,b)=>a.t-b.t||b.c-a.c);
   $('#ansT').innerHTML=`<table class="stack"><thead><tr><th>Answer</th><th>Tier</th><th style="text-align:right">Views/yr</th><th style="text-align:right">Bot picks</th><th style="text-align:right">Picks</th><th>Worth now</th>${isAdmin?'<th></th>':''}</tr></thead><tbody>${A.map(a=>`<tr><td><b>${esc(a.name)}</b>${/^Q\d+$/.test(a.qid||'')?` <a class="note" href="https://www.wikidata.org/wiki/${a.qid}" target="_blank" rel="noopener">wd</a>`:''}${(a.aliases||[]).length?`<br><small class="note">${esc(a.aliases.join(', '))}</small>`:''}</td>
-  <td>${(t=>isAdmin?`<button class="tier ${RT[t].c}" data-la="tier" data-i="${a.i}" title="Change tier">${RT[t].n}</button>`:`<span class="chip ${RT[t].c}">${RT[t].n}</span>`)(rarity(a,stats[P.id]))}</td><td class="n">${a.title?fmtN(a.pv):'—'}</td><td class="n">${P.report&&P.report.bots?(+a.bot||0):'—'}</td><td class="n">${a.c}</td><td class="n">${basePts(a,stats[P.id])}</td>${isAdmin?`<td><button class="x" data-la="dela" data-i="${a.i}" aria-label="Delete ${esc(a.name)}">✕</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+  <td>${(t=>isAdmin?`<button class="tier ${RT[t].c}" data-la="tier" data-i="${a.i}" title="Change tier">${RT[t].n}</button>`:`<span class="chip ${RT[t].c}">${RT[t].n}</span>`)(a.t)}</td><td class="n">${a.title?fmtN(a.pv):'—'}</td><td class="n">${P.report&&P.report.bots?(+a.bot||0):'—'}</td><td class="n">${a.c}</td><td class="n">${RT[a.t].p}</td>${isAdmin?`<td><button class="x" data-la="dela" data-i="${a.i}" aria-label="Delete ${esc(a.name)}">✕</button></td>`:''}</tr>`).join('')}</tbody></table>`}
  else $('#ansT').innerHTML='';
  const pend=sugg;$('#queue').innerHTML=pend.length?pend.map(s=>`<div class="q"><small class="note">${s.kind==='prompt'?'New prompt':esc(s.ptext||'')}${s.src==='lobby'?` · lobby voted ${+s.yes||0}–${+s.no||0}`:s.src==='player'?' · player appeal':s.src==='wikidata'?' · verified on Wikidata':s.src==='ai'?' · AI draft, source checked':''}${/^https:\/\//.test(s.url||'')?` · <a href="${esc(s.url)}" target="_blank" rel="noopener">source</a>`:''}</small><div><b>${esc(s.text)}</b>${s.kind==='prompt'&&s.answers?`<br><small>${esc(s.answers)}</small>`:''}</div>
   ${isAdmin?`<div class="row">${s.kind==='prompt'?`<button data-la="okp" data-s="${esc(s.id)}">Approve</button>`:[1,2,3].map(t=>`<button class="tier t${t}" data-la="oka" data-t="${t}" data-s="${esc(s.id)}">+ ${TNAME[t]}</button>`).join('')}<button class="ghost" data-la="rej" data-s="${esc(s.id)}">Reject</button></div>`:''}</div>`).join(''):'<p class="note">Nothing waiting.</p>'}
@@ -534,7 +542,7 @@ async function loadAll(){const d=await API.req('GET','/data');dataV=d.v;
  prompts=(d.prompts||[]).map(x=>({...x,answers:x.answers||[]})).sort((a,b)=>String(a.text).localeCompare(b.text));
  stats=d.stats||{};sugg=d.suggestions||[];builds=d.builds||[];dbReady=true;renderBuilds();renderLab();render()}
 function renderBuilds(){const sm=smallTopics();$('#buildCard').classList.toggle('hide',!builds.length&&!sm.length);$('#buildCard h3').textContent=builds.some(b=>b.status==='pending'||b.status==='building')?'Building':'Build log';
- $('#builds').innerHTML=builds.map(b=>`<div class="q"><b>${esc(b.id.replace(/^topic:/,'Topic: '))}</b> · ${b.status==='failed'?'<b>failed</b>':b.status==='done'?'planned':esc(b.status)}${b.error?`<br><small>${esc(b.error)}</small>`:''}</div>`).join('')+(builds.some(b=>b.status!=='failed')?'<p class="note">New categories build one at a time, a few seconds each. This page updates by itself.</p>':'')+(sm.length?`<p class="note"><b>Hidden from the lobby</b> (fewer than ${MIN_Q} questions so far): ${sm.map(([n,c])=>esc(n)+' ('+c+')').join(', ')}</p>`:'')}
+ $('#builds').innerHTML=builds.map(b=>`<div class="q"><b>${esc(b.id.replace(/^topic:/,'Topic: '))}</b> · ${b.status==='failed'?'<b>failed</b>':b.status==='done'?'planned':esc(b.status)}${b.error?`<br><small>${esc(b.error)}</small>`:''}</div>`).join('')+(builds.some(b=>b.status!=='failed')?'<p class="note">New categories build one at a time, a few seconds each. This page updates by itself.</p>':'')+(sm.length?`<p class="note"><b>Hidden from the lobby</b> (fewer than ${MIN_Q} questions with ${MIN_A}+ answers so far): ${sm.map(([n,c])=>esc(n)+' ('+c+')').join(', ')}</p>`:'')}
 async function checkEditor(){isAdmin=false;const who=await API.req('GET','/whoami').catch(()=>({}));editorOn=!!who.configured;if(editorOn&&API.key()){const w=await API.req('GET','/whoami').catch(()=>({}));isAdmin=!!w.editor;if(!isAdmin)LS.set('dc-editor','')}
  $('#signIn').classList.toggle('hide',isAdmin||!editorOn);$('#signedIn').classList.toggle('hide',!isAdmin);$('#siWho').textContent=isAdmin?'Signed in as editor':'';headSig='';renderLab()}
 $('#signIn').onsubmit=async e=>{e.preventDefault();const pw=$('#siPass').value;if(!pw)return;LS.set('dc-editor',pw);await checkEditor();$('#siPass').value='';toast(isAdmin?'Signed in as editor':'Wrong password')};

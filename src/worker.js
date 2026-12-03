@@ -1,6 +1,6 @@
 // Deep Cut on Cloudflare: one Worker serves the site, the API, live game rooms and free AI.
 import { DurableObject } from "cloudflare:workers";
-import CONTENT from "../content/categories.json";
+import CONTENT from "../content/topics.json";
 
 const J = (b, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -77,13 +77,13 @@ export class Store extends DurableObject {
   queue(id, h, spec) {
     this.sql.exec("INSERT INTO builds(id,hash,status,error,attempts,at,spec) VALUES(?,?,'pending',NULL,0,?,?) ON CONFLICT(id) DO UPDATE SET hash=excluded.hash,status='pending',error=NULL,attempts=0,at=excluded.at,spec=excluded.spec", id, h, Date.now(), spec ? JSON.stringify(spec) : null);
   }
-  // Compare content/categories.json (bundled at deploy) with what has been built; queue anything new or changed.
+  // Compare content/topics.json (bundled at deploy) with what has been built; queue anything new or changed.
   async ensureSync() {
     const all = hash(JSON.stringify(CONTENT));
     const cur = this.sql.exec("SELECT v FROM meta WHERE k='content'").toArray()[0];
     if (!cur || cur.v !== all) {
       const ok = (x) => x && /^[a-z0-9-]{1,40}$/.test(x.id || "");
-      const cats = (CONTENT.categories || []).filter(ok), topics = (CONTENT.topics || []).filter(ok);
+      const cats = allQuestions().filter(ok), topics = (CONTENT.topics || []).filter((t) => ok(t) && t.wikidata);
       const ids = new Set(cats.map((c) => c.id)), tids = new Set(topics.map((t) => t.id));
       for (const r of this.sql.exec("SELECT id,data FROM prompts").toArray()) {
         const d = JSON.parse(r.data);
@@ -95,12 +95,13 @@ export class Store extends DurableObject {
         if (b && b.hash === h) continue;
         if (c.wikidata) this.queue(c.id, h, null);
         else {
-          this.savePrompt(c.id, { text: c.text, pack: c.pack || "custom", topic: c.topic || (c.pack === "brainrot" ? "Brainrot" : "Classic"), active: c.active !== false, answers: applyOverrides(manualAnswers(c), c), source: null, report: { at: today(), total: 0 }, origin: "repo" });
+          this.savePrompt(c.id, { text: c.text, pack: "custom", topic: c.topic, topicId: c.topicId, active: c.active !== false, answers: applyOverrides(manualAnswers(c), c), source: null, report: { at: today(), total: 0 }, origin: "repo" });
           this.sql.exec("INSERT INTO builds(id,hash,status,error,attempts,at) VALUES(?,?,'done',NULL,0,?) ON CONFLICT(id) DO UPDATE SET hash=excluded.hash,status='done',error=NULL,at=excluded.at", c.id, h, Date.now());
         }
       }
       for (const t of topics) {
-        const h = String(hash(JSON.stringify(t)));
+        const { questions, ...plan } = t; // extra questions don't change the generated plan
+        const h = String(hash(JSON.stringify(plan)));
         const b = this.sql.exec("SELECT hash FROM builds WHERE id=?", "topic:" + t.id).toArray()[0];
         if (!b || b.hash !== h) this.queue("topic:" + t.id, h, null);
       }
@@ -136,7 +137,7 @@ export class Store extends DurableObject {
           }
           for (const r of this.sql.exec("SELECT id,data FROM prompts").toArray()) {
             const d = JSON.parse(r.data);
-            if (d.topicId === t.id && !keep.has(r.id)) this.sql.exec("DELETE FROM prompts WHERE id=?", r.id);
+            if (d.origin === "topic" && d.topicId === t.id && !keep.has(r.id)) this.sql.exec("DELETE FROM prompts WHERE id=?", r.id); // keep the topic's extra questions
           }
           this.sql.exec("UPDATE builds SET status='done', error=?, at=? WHERE id=?", `${plan.specs.length} questions planned from ${plan.anchor.label} (${plan.anchor.id}, ${plan.anchor.rel}, ${plan.anchor.n} items)`, Date.now(), job.id);
         }
@@ -167,11 +168,11 @@ export class Store extends DurableObject {
           }
         }
       } else {
-        const c = (CONTENT.categories || []).find((x) => x.id === job.id);
+        const c = allQuestions().find((x) => x.id === job.id);
         if (!c) this.sql.exec("DELETE FROM builds WHERE id=?", job.id);
         else {
           const built = await buildWikidata(this.env, c);
-          this.savePrompt(c.id, { text: c.text, pack: c.pack || "custom", topic: c.topic || "Classic", active: c.active !== false, ...built, origin: "repo" });
+          this.savePrompt(c.id, { text: c.text, pack: "custom", topic: c.topic, topicId: c.topicId, active: c.active !== false, ...built, origin: "repo" });
           this.sql.exec("UPDATE builds SET status='done', error=NULL, at=? WHERE id=?", Date.now(), c.id);
         }
       }
@@ -436,21 +437,24 @@ function match(answers, text) {
   for (const a of answers) for (const x of [a.name, ...(a.aliases || [])].map(nkey)) { const tol = x.length >= 9 ? 2 : x.length >= 5 ? 1 : 0; if (tol && dg(x) === dg(k) && lev(k, x) <= tol) return a; }
   return null;
 }
-const R_OF_TIER = { 1: 0.05, 2: 0.45, 3: 0.8 };
+// Hand-made answer tiers: 1 Common, 2 Uncommon, 3 Rare, 4 Epic, 5 Legendary (the game re-ranks within each question).
+const R_OF_TIER = { 1: 0.05, 2: 0.2, 3: 0.45, 4: 0.72, 5: 0.92 };
+// Every question in content/topics.json, tagged with its topic.
+const allQuestions = () => (CONTENT.topics || []).flatMap((t) => (t.questions || []).map((q) => ({ ...q, topic: t.name, topicId: t.id })));
 const parseEntry = (s, tier) => { const [name, ...aliases] = String(s).split("|").map((x) => x.trim()).filter(Boolean); return { name: name.slice(0, 60), aliases: aliases.slice(0, 12), tier, r: R_OF_TIER[tier] }; };
 function manualAnswers(c) {
   const out = [];
-  for (const t of [1, 2, 3]) for (const s of (c.answers && c.answers[String(t)]) || []) out.push(parseEntry(s, t));
+  for (const t of [1, 2, 3, 4, 5]) for (const s of (c.answers && c.answers[String(t)]) || []) out.push(parseEntry(s, t));
   return out;
 }
 function applyOverrides(list, c) {
   let A = list;
   if (Array.isArray(c.remove) && c.remove.length) { const rm = new Set(c.remove.map(nkey)); A = A.filter((a) => !rm.has(nkey(a.name))); }
   for (const [s, t] of Array.isArray(c.add) ? c.add : []) {
-    const e = parseEntry(s, [1, 2, 3].includes(+t) ? +t : 2), ex = A.find((a) => nkey(a.name) === nkey(e.name));
+    const e = parseEntry(s, [1, 2, 3, 4, 5].includes(+t) ? +t : 3), ex = A.find((a) => nkey(a.name) === nkey(e.name));
     if (ex) { ex.tier = e.tier; ex.r = e.r; ex.aliases = [...new Set([...(ex.aliases || []), ...e.aliases])]; } else A.push(e);
   }
-  if (c.tiers && typeof c.tiers === "object") for (const [n, t] of Object.entries(c.tiers)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex && [1, 2, 3].includes(+t)) { ex.tier = +t; ex.r = R_OF_TIER[+t]; } }
+  if (c.tiers && typeof c.tiers === "object") for (const [n, t] of Object.entries(c.tiers)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex && [1, 2, 3, 4, 5].includes(+t)) { ex.tier = +t; ex.r = R_OF_TIER[+t]; } }
   if (c.aliases && typeof c.aliases === "object") for (const [n, al] of Object.entries(c.aliases)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex) ex.aliases = [...new Set([...(ex.aliases || []), ...[].concat(al).map(String)])]; }
   return A;
 }

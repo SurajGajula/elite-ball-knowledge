@@ -6,7 +6,25 @@
    "name": "Visual Novels",
    "wikidata": {
     "class": "visual novel"
-   }
+   },
+   "questions": [
+    {
+     "id": "vn-anime-adaptations",
+     "text": "Name an anime based on a visual novel",
+     "wikidata": {
+      "pattern": "?item wdt:P31/wdt:P279* {{anime television series}} . ?item wdt:P144 ?v . { ?v wdt:P136 {{visual novel}} } UNION { ?v wdt:P31 {{visual novel}} }"
+     },
+     "min": 1
+    },
+    {
+     "id": "vn-from-other-works",
+     "text": "Name a visual novel adapted from an anime, manga or novel",
+     "wikidata": {
+      "pattern": "{ ?item wdt:P136 {{visual novel}} } UNION { ?item wdt:P31 {{visual novel}} } ?item wdt:P144 ?src ."
+     },
+     "min": 1
+    }
+   ]
   },
   {
    "id": "anime",
@@ -911,27 +929,44 @@
      "text": "An acronym you'd see in a TikTok comment",
      "answers": {
       "1": [
-       "fr",
+       "lol",
+       "fr|for real",
        "ngl",
        "pov",
+       "omg",
+       "idk",
+       "tbh",
        "lmao"
+      ],
+      "2": [
+       "smh",
+       "iykyk",
+       "imo",
+       "fyp",
+       "ong|on god",
+       "ikr",
+       "lmk"
       ],
       "3": [
        "icl",
-       "sybau",
-       "ong",
-       "iykyk",
-       "fyp",
-       "ts pmo|pmo"
-      ],
-      "5": [
        "istg",
+       "wdym",
+       "hmu",
+       "ts pmo|pmo",
+       "fomo"
+      ],
+      "4": [
+       "sybau",
        "wsg",
        "gng",
-       "smh",
        "nfs",
        "hbu",
-       "wyll"
+       "wbu"
+      ],
+      "5": [
+       "wyll",
+       "tl;dr|tldr",
+       "idek"
       ]
      }
     },
@@ -942,22 +977,37 @@
       "1": [
        "mid",
        "cooked",
-       "chopped",
+       "cringe",
+       "trash",
        "l|took an l"
+      ],
+      "2": [
+       "chopped",
+       "washed",
+       "flop|flopped",
+       "sus",
+       "corny"
       ],
       "3": [
        "buns",
        "cheeks",
-       "washed",
-       "cringe"
+       "ick",
+       "goofy",
+       "ratio|ratioed"
       ],
-      "5": [
+      "4": [
        "ts pmo|pmo",
        "ragebait",
        "bricked",
+       "dookie|doo doo",
+       "npc behavior"
+      ],
+      "5": [
        "unc behavior|unc",
+       "negative aura|minus aura|-1000 aura",
+       "cheugy",
        "fried",
-       "negative aura|minus aura|-1000 aura"
+       "bum"
       ]
      }
     },
@@ -967,23 +1017,39 @@
      "answers": {
       "1": [
        "labubu",
+       "pokemon cards|pokemon",
        "stanley cup|stanley",
-       "pokemon cards|pokemon"
+       "funko pop|funko",
+       "lego"
       ],
-      "3": [
+      "2": [
        "squishmallow|squishmallows",
        "jellycat",
-       "sonny angel|sonny angels"
+       "beanie babies",
+       "hot wheels",
+       "tamagotchi"
+      ],
+      "3": [
+       "sonny angel|sonny angels",
+       "yu-gi-oh cards|yugioh cards",
+       "jordans|air jordans|sneakers",
+       "beyblades|beyblade",
+       "american girl dolls|american girl"
+      ],
+      "4": [
+       "smiski",
+       "crybaby",
+       "sylvanian families|calico critters",
+       "bearbrick",
+       "kaws"
       ],
       "5": [
-       "crybaby",
-       "smiski",
        "skullpanda",
        "hirono",
        "owala",
-       "beanie babies",
-       "sylvanian families|calico critters",
-       "crocs jibbitz|jibbitz"
+       "crocs jibbitz|jibbitz",
+       "hatchimals",
+       "shopkins"
       ]
      }
     },
@@ -992,26 +1058,42 @@
      "text": "A brainrot way to say something is good",
      "answers": {
       "1": [
-       "goated",
        "fire",
+       "goated|goat",
        "bussin",
+       "slay",
+       "lit",
        "peak"
       ],
-      "3": [
+      "2": [
        "tuff|tough",
        "hard|goes hard",
        "valid",
+       "w|dub",
+       "ate|ate that",
+       "banger"
+      ],
+      "3": [
+       "based",
        "gas",
        "slaps",
-       "w|dub"
+       "iconic",
+       "clean",
+       "cracked"
       ],
-      "5": [
-       "based",
+      "4": [
        "cinema|absolute cinema",
        "hits different",
+       "mother|mothered",
+       "chef's kiss",
+       "immaculate"
+      ],
+      "5": [
        "elite ball knowledge|ball knowledge",
        "aura",
-       "sigma"
+       "sigma",
+       "heat",
+       "s tier|top tier"
       ]
      }
     },
@@ -1021,24 +1103,36 @@
      "answers": {
       "1": [
        "cottagecore|cottage",
-       "coquette"
+       "coquette",
+       "barbiecore|barbie"
       ],
-      "3": [
+      "2": [
        "goblincore|goblin",
-       "barbiecore|barbie",
+       "fairycore|fairy",
        "weirdcore|weird",
        "dreamcore|dream",
-       "fairycore|fairy"
+       "normcore|norm"
       ],
-      "5": [
-       "normcore|norm",
+      "3": [
        "gorpcore|gorp",
-       "frogcore|frog",
-       "blokecore|bloke",
        "grandmacore|grandma",
        "kidcore|kid",
        "balletcore|ballet",
-       "cluttercore|clutter"
+       "angelcore|angel"
+      ],
+      "4": [
+       "frogcore|frog",
+       "blokecore|bloke",
+       "cluttercore|clutter",
+       "royalcore|royal",
+       "witchcore|witch"
+      ],
+      "5": [
+       "regencycore|regency",
+       "cabincore|cabin",
+       "glitchcore|glitch",
+       "traumacore|trauma",
+       "lovecore|love"
       ]
      }
     },
@@ -1052,22 +1146,36 @@
        "bombardiro crocodilo|bombardiro|bombardino crocodilo",
        "ballerina cappuccina|ballerina capuchina|ballerina"
       ],
-      "3": [
+      "2": [
        "brr brr patapim|patapim",
        "lirili larila|lirili",
        "cappuccino assassino|capuchino assassino",
-       "chimpanzini bananini|chimpanzini"
+       "chimpanzini bananini|chimpanzini",
+       "bombombini gusini|bombombini"
       ],
-      "5": [
+      "3": [
        "trippi troppi",
        "boneca ambalabu|ambalabu",
-       "udin din din dun|udin din din din dun",
+       "udin din din dun|udin din din din dun|odin din din dun",
        "la vaca saturno saturnita|vaca saturno saturnita",
-       "bombombini gusini|bombombini",
        "frigo camelo",
+       "trulimero trulicina"
+      ],
+      "4": [
        "glorbo fruttodrillo|glorbo",
        "tric trac baraboom|trick track barabum",
-       "strawberry elephant|strawberrita elephanto"
+       "burbaloni luliloli",
+       "ta ta ta ta sahur",
+       "bobrito bandito",
+       "cocofanto elefanto"
+      ],
+      "5": [
+       "strawberry elephant|strawberrita elephanto",
+       "girafa celestre",
+       "orangutini ananasini",
+       "graipussi medussi",
+       "los tralaleritos",
+       "pot hotspot"
       ]
      }
     },
@@ -1077,48 +1185,77 @@
      "answers": {
       "1": [
        "cooked|you're cooked|bro is cooked",
+       "it's over",
+       "gg|ggs",
+       "rip",
+       "l|take the l"
+      ],
+      "2": [
        "it's joever|joever",
-       "gg"
+       "washed",
+       "you're done|done for",
+       "dead",
+       "toast"
       ],
       "3": [
-       "rip",
-       "washed",
        "fried",
-       "pack it up"
+       "pack it up",
+       "finished",
+       "skill issue",
+       "game over"
+      ],
+      "4": [
+       "it's so over|so over",
+       "fumbled|fumbled the bag",
+       "caught in 4k",
+       "no shot"
       ],
       "5": [
-       "it's so over|so over",
        "crash out|crashing out",
-       "skill issue",
-       "game over",
-       "finished"
+       "ratioed",
+       "unc status",
+       "it's giving over"
       ]
      }
     },
     {
      "id": "literally-me",
-     "text": "A 'literally me' sigma character",
+     "text": "A 'literally me' character",
      "answers": {
       "1": [
        "patrick bateman|bateman",
-       "ryan gosling|drive|the driver|gosling",
-       "thomas shelby|shelby|tommy shelby"
+       "ryan gosling|gosling",
+       "thomas shelby|tommy shelby|shelby",
+       "joker|arthur fleck",
+       "walter white|heisenberg"
+      ],
+      "2": [
+       "the driver|drive",
+       "tyler durden",
+       "homelander",
+       "john wick",
+       "jordan belfort"
       ],
       "3": [
-       "tyler durden",
-       "walter white|heisenberg",
-       "joker|arthur fleck",
-       "homelander",
-       "john wick"
-      ],
-      "5": [
-       "officer k|blade runner 2049",
+       "officer k|k|blade runner 2049",
        "travis bickle",
-       "jordan belfort",
        "light yagami|light",
        "saul goodman",
+       "arthur morgan"
+      ],
+      "4": [
+       "lou bloom|nightcrawler",
+       "rust cohle",
+       "don draper",
+       "kendall roy",
+       "paul atreides"
+      ],
+      "5": [
        "david goggins|goggins",
-       "ken"
+       "ken",
+       "bruce wayne|batman",
+       "max rockatansky|mad max",
+       "oppenheimer"
       ]
      }
     },
@@ -1129,21 +1266,36 @@
       "1": [
        "mewing|mew",
        "mogging|mog|mogged",
-       "jawline"
+       "jawline",
+       "looksmaxxing|looksmaxing"
       ],
-      "3": [
+      "2": [
        "hunter eyes",
        "canthal tilt|positive canthal tilt",
-       "bonesmashing|bone smashing",
-       "mastic gum|jawline gum"
+       "chad",
+       "skincare"
       ],
-      "5": [
+      "3": [
+       "bonesmashing|bone smashing",
+       "mastic gum|jawline gum",
+       "softmaxxing",
+       "hardmaxxing",
+       "tongue posture"
+      ],
+      "4": [
        "gonial angle",
        "maxilla",
-       "chad",
        "halo effect",
        "psl",
-       "frauding|fraud"
+       "heightmogging|height mog"
+      ],
+      "5": [
+       "frauding|fraud",
+       "facial harmony",
+       "zygos|zygomatic|cheekbones",
+       "fwhr|facial width to height ratio",
+       "ramus",
+       "ascend|ascension"
       ]
      }
     },
@@ -1152,24 +1304,36 @@
      "text": "Something you can ___maxx",
      "answers": {
       "1": [
-       "looksmaxxing|looks|looksmaxx|looksmaxing",
-       "aura|auramaxxing|auramaxx"
+       "looks|looksmaxxing|looksmaxx|looksmaxing",
+       "aura|auramaxxing|auramaxx",
+       "rizz|rizzmaxxing"
+      ],
+      "2": [
+       "sleep|sleepmaxxing",
+       "money|moneymaxxing",
+       "height|heightmaxxing",
+       "gym|gymmaxxing",
+       "skin|skinmaxxing"
       ],
       "3": [
-       "rizz|rizzmaxxing",
        "jester|jestermaxxing",
-       "sleep|sleepmaxxing",
-       "height|heightmaxxing",
-       "money|moneymaxxing"
+       "fit|fitmaxxing|fashion",
+       "hair|hairmaxxing",
+       "study|studymaxxing",
+       "lean|leanmaxxing"
       ],
-      "5": [
-       "skin|skinmaxxing",
-       "fit|fitmaxxing|fitness",
+      "4": [
        "voice|voicemaxxing",
        "jaw|jawmaxxing",
+       "hydration|hydromaxxing|water",
+       "sun|sunmaxxing",
+       "smile|smilemaxxing"
+      ],
+      "5": [
        "fraud|fraudmaxxing",
        "chad|chadmaxxing",
-       "hydration|hydromaxxing|water"
+       "brain|brainmaxxing",
+       "sigma|sigmamaxxing"
       ]
      }
     },
@@ -1178,26 +1342,39 @@
      "text": "A meme animal",
      "answers": {
       "1": [
-       "moo deng",
+       "doge",
+       "grumpy cat",
+       "nyan cat",
        "chill guy|my new character chill guy",
-       "pedro raccoon|pedro|raccoon",
-       "oiia cat|spinning cat|oia cat"
+       "moo deng"
+      ],
+      "2": [
+       "big floppa|floppa",
+       "harambe",
+       "pop cat",
+       "oiia cat|spinning cat|oia cat",
+       "keyboard cat"
       ],
       "3": [
-       "big floppa|floppa",
+       "pedro raccoon|pedro|raccoon",
        "smurf cat|shailushai",
        "capybara",
        "huh cat",
        "maxwell the cat|maxwell"
       ],
-      "5": [
+      "4": [
        "banana cat|crying banana cat",
        "bingus",
-       "pop cat",
+       "cheems",
        "sad hamster",
+       "smudge|smudge the cat"
+      ],
+      "5": [
        "john pork",
        "pesto the penguin|pesto",
-       "chipi chipi chapa chapa cat|chipi chipi cat|chipi chapa"
+       "chipi chipi chapa chapa cat|chipi chipi cat|chipi chapa",
+       "ugandan knuckles",
+       "dat boi"
       ]
      }
     },
@@ -1208,44 +1385,35 @@
       "1": [
        "grimace shake",
        "dubai chocolate",
+       "prime|prime hydration",
        "lunchly",
-       "prime"
+       "girl dinner"
+      ],
+      "2": [
+       "one chip challenge",
+       "takis",
+       "hot cheetos",
+       "krabby patty",
+       "feastables"
       ],
       "3": [
        "lava chicken",
-       "girl dinner",
-       "feastables",
-       "it's corn|corn"
-      ],
-      "5": [
+       "it's corn|corn",
        "chicken nugget|gegagedigedagedago",
-       "glizzy",
-       "crumbl|crumbl cookie",
-       "rat dinner",
-       "mango",
-       "stanley cup"
-      ]
-     }
-    },
-    {
-     "id": "minecraft-movie",
-     "text": "A Minecraft Movie meme",
-     "answers": {
-      "1": [
-       "chicken jockey",
-       "i am steve",
-       "flint and steel",
-       "lava chicken"
+       "borger|borgir",
+       "glizzy"
       ],
-      "3": [
-       "the nether|nether",
-       "water bucket release|water bucket|release",
-       "this is a crafting table|crafting table"
+      "4": [
+       "crumbl|crumbl cookie",
+       "buldak|spicy noodles",
+       "pink sauce",
+       "szechuan sauce",
+       "rat dinner"
       ],
       "5": [
-       "ender pearl",
-       "the overworld|overworld",
-       "popcorn throwing|popcorn"
+       "mango",
+       "boneless pizza",
+       "fanum tax fries"
       ]
      }
     },
@@ -1254,25 +1422,39 @@
      "text": "A brainrot word for a person",
      "answers": {
       "1": [
-       "lil bro|bro",
+       "bro|lil bro",
+       "bestie",
+       "king",
+       "queen",
+       "goat"
+      ],
+      "2": [
        "unc",
-       "twin"
+       "twin",
+       "gng|gang",
+       "fam",
+       "homie"
       ],
       "3": [
-       "gng|gang",
        "jit",
        "pookie",
        "opp|opps",
-       "npc"
+       "npc",
+       "dawg|big dawg"
       ],
-      "5": [
+      "4": [
        "chat",
        "rizzler",
+       "simp",
+       "normie",
+       "pick me"
+      ],
+      "5": [
        "huzz",
        "bruzz",
        "clanker",
        "sigma",
-       "ahh"
+       "shawty"
       ]
      }
     },
@@ -1281,27 +1463,42 @@
      "text": "A Roblox game the brainrot kids are on",
      "answers": {
       "1": [
-       "steal a brainrot",
-       "grow a garden",
        "brookhaven",
-       "adopt me"
+       "adopt me",
+       "blox fruits",
+       "grow a garden",
+       "steal a brainrot"
+      ],
+      "2": [
+       "doors",
+       "murder mystery 2|mm2",
+       "dress to impress|dti",
+       "arsenal",
+       "tower of hell"
       ],
       "3": [
        "99 nights in the forest|99 nights",
-       "dress to impress|dti",
-       "blox fruits",
-       "doors",
-       "murder mystery 2|mm2"
-      ],
-      "5": [
-       "the strongest battlegrounds|tsb",
        "jailbreak",
        "piggy",
+       "royale high",
+       "bee swarm simulator"
+      ],
+      "4": [
+       "the strongest battlegrounds|tsb",
        "rivals",
+       "bedwars",
+       "da hood",
+       "flee the facility",
+       "pet simulator 99|pet sim 99"
+      ],
+      "5": [
        "dead rails",
        "fisch",
        "forsaken",
-       "natural disaster survival"
+       "natural disaster survival",
+       "sol's rng|sols rng",
+       "a dusty trip",
+       "regretevator"
       ]
      }
     },
@@ -1315,18 +1512,31 @@
        "speakerman|speaker man",
        "tv man|tvman"
       ],
-      "3": [
+      "2": [
        "titan cameraman",
        "titan speakerman",
        "titan tv man",
        "g-toilet|g toilet|gman toilet"
       ],
-      "5": [
+      "3": [
+       "camerawoman",
+       "speakerwoman",
+       "tv woman",
+       "large cameraman",
+       "large speakerman"
+      ],
+      "4": [
        "scientist toilet",
        "astro toilet|astro",
        "plunger cameraman",
+       "titan cinemaman",
+       "dj toilet"
+      ],
+      "5": [
        "clockman|clock man",
-       "upgraded titan clockman"
+       "upgraded titan clockman",
+       "spider toilet",
+       "detainer astro toilet"
       ]
      }
     },
@@ -1337,21 +1547,34 @@
       "1": [
        "gyatt|gyat",
        "goated|goat",
-       "glazing|glaze|glazer"
+       "gg",
+       "glow up",
+       "ghosting|ghosted"
+      ],
+      "2": [
+       "glazing|glaze|glazer",
+       "goofy ahh|goofy",
+       "gaslight|gaslighting",
+       "gatekeep|gatekeeping",
+       "girlboss"
       ],
       "3": [
-       "goofy ahh|goofy",
        "gng|gang",
-       "ghosting|ghosted",
-       "glow up"
-      ],
-      "5": [
-       "gatekeep|gatekeeping",
        "girl dinner",
+       "gigachad",
+       "gas",
+       "girl math"
+      ],
+      "4": [
        "gegagedigedagedago|gedagedigedagedago",
        "grimace shake",
-       "gigachad",
-       "gg"
+       "gagged",
+       "glizzy"
+      ],
+      "5": [
+       "grind",
+       "golden retriever boyfriend",
+       "gucci"
       ]
      }
     },
@@ -1360,25 +1583,37 @@
      "text": "A brainrot slang word that starts with S",
      "answers": {
       "1": [
+       "sus|sussy",
+       "slay",
        "sigma",
        "skibidi",
-       "sus|sussy",
-       "slay"
+       "simp"
+      ],
+      "2": [
+       "sheesh",
+       "stan",
+       "salty",
+       "savage",
+       "situationship"
       ],
       "3": [
-       "sheesh",
-       "simp",
-       "stan",
-       "situationship",
-       "sybau"
-      ],
-      "5": [
-       "salty",
+       "sybau",
        "sending me|sent me",
        "side eye|bombastic side eye",
        "skill issue",
+       "shook"
+      ],
+      "4": [
        "sauce",
+       "snatched",
+       "say less",
+       "ship",
        "sigma male"
+      ],
+      "5": [
+       "sksksk",
+       "spill the tea|spill",
+       "spittin|spitting facts"
       ]
      }
     },
@@ -1389,20 +1624,34 @@
       "1": [
        "snapchat|snap streak|snapchat streak",
        "duolingo|duolingo streak",
-       "mewing|mewing streak"
+       "gym|gym streak",
+       "wordle"
+      ],
+      "2": [
+       "mewing|mewing streak",
+       "tiktok|tiktok streak",
+       "bereal",
+       "reading"
       ],
       "3": [
-       "gym|gym streak",
-       "wordle",
-       "tiktok|tiktok streak"
+       "running",
+       "journaling",
+       "meditation",
+       "no phone",
+       "chess|chess.com"
+      ],
+      "4": [
+       "locking in|lock in",
+       "leetcode",
+       "github|github contributions",
+       "connections",
+       "steps"
       ],
       "5": [
-       "locking in|lock in",
-       "bereal",
-       "no phone",
        "monkeytype",
-       "leetcode",
-       "chess|chess.com"
+       "no sugar",
+       "bible app",
+       "spelling bee"
       ]
      }
     },
@@ -1413,24 +1662,38 @@
       "1": [
        "kai cenat|kai",
        "ishowspeed|speed|i show speed",
-       "mrbeast|mr beast"
+       "mrbeast|mr beast",
+       "xqc",
+       "pokimane"
       ],
-      "3": [
+      "2": [
        "duke dennis",
        "adin ross",
        "caseoh|case oh",
-       "fanum",
-       "jynxzi"
+       "ninja",
+       "valkyrae"
       ],
-      "5": [
-       "xqc",
+      "3": [
+       "fanum",
+       "jynxzi",
+       "hasanabi|hasan",
+       "ludwig",
+       "tyler1"
+      ],
+      "4": [
        "agent 00|agent",
        "plaqueboymax|plaqueboy max",
+       "asmongold",
+       "moistcr1tikal|penguinz0|charlie",
+       "ibai"
+      ],
+      "5": [
        "n3on|neon",
        "lacy",
        "jasontheween|jason the ween",
        "sketch",
-       "druski"
+       "druski",
+       "stableronaldo"
       ]
      }
     },
@@ -1439,23 +1702,37 @@
      "text": "A TikTok trend everyone did",
      "answers": {
       "1": [
+       "renegade",
        "very demure very mindful|demure|very demure",
        "brat summer|brat",
-       "apple dance",
-       "6 7|67|six seven"
+       "6 7|67|six seven",
+       "the griddy|griddy"
       ],
-      "3": [
+      "2": [
+       "apple dance",
        "roman empire",
        "girl dinner",
+       "wednesday dance",
+       "get ready with me|grwm"
+      ],
+      "3": [
+       "silhouette challenge",
+       "flip the switch",
+       "buss it",
        "mob wife|mob wife aesthetic",
-       "italian brainrot",
-       "jet2 holiday|nothing beats a jet2 holiday"
+       "italian brainrot"
+      ],
+      "4": [
+       "jet2 holiday|nothing beats a jet2 holiday",
+       "tell me without telling me",
+       "hot girl walk",
+       "75 hard",
+       "day in my life"
       ],
       "5": [
        "tube girl",
-       "chill guy",
-       "grimace shake",
-       "mewing",
+       "girl math",
+       "wes anderson trend",
        "aura farming|boat kid|aura farming boat",
        "labubu"
       ]
@@ -1467,23 +1744,156 @@
      "answers": {
       "1": [
        "hawk tuah girl|hawk tuah|haliey welch",
+       "khaby lame",
+       "charli d'amelio",
+       "salt bae",
+       "bella poarch"
+      ],
+      "2": [
        "baby gronk",
-       "the rizzler|rizzler"
+       "the rizzler|rizzler",
+       "corn kid",
+       "bhad bhabie|cash me outside",
+       "damn daniel"
       ],
       "3": [
-       "6 7 kid|67 kid",
-       "corn kid",
-       "quandale dingle",
        "livvy dunne",
-       "costco guys|we bring the boom"
+       "costco guys|we bring the boom",
+       "hasbulla",
+       "chewbacca mom",
+       "bernie mittens"
       ],
-      "5": [
+      "4": [
+       "6 7 kid|67 kid",
+       "quandale dingle",
        "boat kid|aura farming kid|rayyan arkan dikha",
        "jools lebron|demure girl",
-       "tube girl",
-       "hasbulla",
+       "tube girl"
+      ],
+      "5": [
        "bombastic side eye girl",
-       "tiktok rizz party|rizz party"
+       "tiktok rizz party|rizz party",
+       "apple dance girl"
+      ]
+     }
+    },
+    {
+     "id": "meme-songs",
+     "text": "Name a meme song or sound",
+     "answers": {
+      "1": [
+       "never gonna give you up|rickroll",
+       "gangnam style",
+       "all star",
+       "coffin dance",
+       "what does the fox say"
+      ],
+      "2": [
+       "sigma boy",
+       "chipi chipi chapa chapa|chipi chipi",
+       "harlem shake",
+       "crab rave",
+       "sneaky snitch"
+      ],
+      "3": [
+       "monkeys spinning monkeys",
+       "fluffing a duck",
+       "carefree",
+       "shooting stars",
+       "oh no oh no oh no no no|oh no"
+      ],
+      "4": [
+       "running in the 90s",
+       "wii shop music|wii shop",
+       "mans not hot|big shaq",
+       "it's corn",
+       "pedro"
+      ],
+      "5": [
+       "gegagedigedagedago",
+       "mi bombo",
+       "nyan cat song|nyanyanya",
+       "spongebob closing theme"
+      ]
+     }
+    },
+    {
+     "id": "meme-formats",
+     "text": "Name a meme format",
+     "answers": {
+      "1": [
+       "distracted boyfriend",
+       "drake hotline bling|drake meme",
+       "this is fine",
+       "surprised pikachu",
+       "woman yelling at cat"
+      ],
+      "2": [
+       "galaxy brain|expanding brain",
+       "two buttons",
+       "change my mind",
+       "stonks",
+       "spongebob mocking|mocking spongebob"
+      ],
+      "3": [
+       "is this a pigeon",
+       "wojak",
+       "gigachad",
+       "trollface",
+       "hide the pain harold"
+      ],
+      "4": [
+       "virgin vs chad",
+       "npc wojak|npc meme",
+       "pointing spiderman|spiderman pointing",
+       "uno reverse card|uno reverse",
+       "ight imma head out"
+      ],
+      "5": [
+       "they don't know|they dont know",
+       "doomer",
+       "rage comics",
+       "bernie mittens",
+       "sigma face"
+      ]
+     }
+    },
+    {
+     "id": "ironic-emojis",
+     "text": "Name an emoji people use ironically",
+     "answers": {
+      "1": [
+       "skull|💀",
+       "loudly crying|crying|😭",
+       "fire|🔥",
+       "clown|🤡",
+       "goat|🐐"
+      ],
+      "2": [
+       "moai|🗿",
+       "nerd|🤓",
+       "cap|🧢",
+       "nail polish|💅",
+       "eyes|👀"
+      ],
+      "3": [
+       "pleading|pleading face|🥺",
+       "flushed|😳",
+       "raised eyebrow|🤨",
+       "smirk|😏",
+       "melting face|🫠"
+      ],
+      "4": [
+       "wilted rose|🥀",
+       "pinched fingers|🤌",
+       "100|💯",
+       "praying hands|🙏",
+       "weary|😩"
+      ],
+      "5": [
+       "face with open eyes and mouth|👁👄👁",
+       "cat crying|😹",
+       "rolling eyes|🙄"
       ]
      }
     }

@@ -431,7 +431,8 @@ const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").to
 const nkey = (s) => norm(s).replace(/ /g, "");
 function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
 function match(answers, text) {
-  const k = nkey(text); if (!k) return null;
+  const k = nkey(text);
+  if (!k) { const raw = String(text || "").trim(); return raw ? answers.find((a) => [a.name, ...(a.aliases || [])].includes(raw)) || null : null; } // emoji answers
   for (const a of answers) if ([a.name, ...(a.aliases || [])].map(nkey).includes(k)) return a;
   const dg = (z) => z.replace(/\D/g, ""); // sequel numbers must match exactly (Steins;Gate 0 is not Steins;Gate)
   for (const a of answers) for (const x of [a.name, ...(a.aliases || [])].map(nkey)) { const tol = x.length >= 9 ? 2 : x.length >= 5 ? 1 : 0; if (tol && dg(x) === dg(k) && lev(k, x) <= tol) return a; }
@@ -547,6 +548,22 @@ async function buildWikidata(env, c) {
     if (!hit) throw new Error("could not find filter value " + val);
     extra += ` ?item wdt:${prop} wd:${hit.id} .`;
   }
+  if (w.pattern) {
+    // A hand-written pattern binding ?item, e.g. "?item wdt:P144 ?v . ?v wdt:P136 {{visual novel}} ."
+    let inner = String(w.pattern), first = null;
+    for (const m of [...inner.matchAll(/\{\{([^}]+)\}\}/g)]) {
+      const hit = (await wdSearch(m[1].trim()))[0];
+      if (!hit) throw new Error("could not find " + m[1]);
+      first = first || hit;
+      inner = inner.replace(m[0], "wd:" + hit.id);
+    }
+    const rows = await patternRows(inner, min, max);
+    const report = { cls: first?.id, clsLabel: first?.label, clsDesc: first?.desc, rel: "pattern" };
+    const answers = applyOverrides(await finishBuild(env, rows, c.text, c.playtest !== false, report), c);
+    report.total = answers.length;
+    if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})`);
+    return { answers, report, source: { type: "wikidata", cls: first?.id || "Q5", label: first?.label || "", rel: "pattern", vpattern: inner } };
+  }
   const cands = (await wdSearch(String(w.class || w.cls || ""))).slice(0, w.cls ? 1 : 3);
   if (!cands.length) throw new Error("could not find a Wikidata class for " + (w.class || w.cls));
   const rels = w.rel ? [w.rel] : ["instance", "subclass", "instance+sub"];
@@ -570,7 +587,7 @@ async function buildWikidata(env, c) {
 const an = (s) => (/^[aeiou]/i.test(s) ? "an " : "a ") + s;
 // Things linked from the topic's items that make good "Name a ..." questions.
 const ROLES = {
-  P178: (c) => `Name ${an(c)} developer`, P123: (c) => `Name ${an(c)} publisher`, P674: (c) => `Name ${an(c)} character`,
+  P178: (c) => `Name ${an(c)} developer`, P123: (c) => `Name ${an(c)} publisher`,
   P725: (c) => `Name a voice actor from ${an(c)}`, P86: (c) => `Name a composer who wrote music for ${an(c)}`,
   P57: (c) => `Name ${an(c)} director`, P58: (c) => `Name ${an(c)} writer`, P50: (c) => `Name ${an(c)} author`,
   P110: (c) => `Name ${an(c)} illustrator`, P162: (c) => `Name ${an(c)} producer`, P170: (c) => `Name ${an(c)} creator`,
@@ -645,6 +662,17 @@ async function planTopic(t) {
     for (const r of rows.map((r) => ({ p: qidOf(r.p.value), n: +r.n.value })).filter((r) => r.n >= MIN_ANSWERS && ROLES[r.p]).sort((a, b) => b.n - a.n)) {
       specs.push({ key: r.p.toLowerCase(), fam: "role", text: ROLES[r.p](c), inner: `${anchor("x")}${safe("x")} ?x wdt:${r.p} ?item .`, need: MIN_ANSWERS });
     }
+  } catch { /* fewer questions */ }
+  // Characters, linked either way (character "present in work", or work lists its "characters").
+  const CH = (w) => `{ ?item wdt:P1441 ${w} } UNION { ${w} wdt:P674 ?item }`;
+  try {
+    const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("w")}${safe("w")} ${CH("?w")} }`))[0]?.n?.value || 0);
+    if (n >= MIN_ANSWERS) specs.push({ key: "characters", fam: "characters", text: `Name ${an(c)} character`, inner: `${anchor("w")}${safe("w")} ${CH("?w")}`, need: MIN_ANSWERS });
+    // Per series ("Name a character from the Danganronpa series") and per work ("Name a character from Clannad").
+    const ser = await sparql(`SELECT ?s (SAMPLE(?sl) AS ?sLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("w")}${safe("w")} ?w wdt:P179 ?s . ${CH("?w")} ?s rdfs:label ?sl . FILTER(LANG(?sl)="en") } GROUP BY ?s HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 8`);
+    for (const r of ser) { const sid = qidOf(r.s.value), sl = String(r.sLabel?.value || ""); if (sl) specs.push({ key: "chars-series-" + slug(sl), fam: "characters", text: `Name a character from the ${sl} series`, inner: `?w wdt:P179 wd:${sid} . ${CH("?w")}`, need: MIN_ANSWERS }); }
+    const works = await sparql(`SELECT ?w (SAMPLE(?wl) AS ?wLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("w")}${safe("w")} ${CH("?w")} ?w rdfs:label ?wl . FILTER(LANG(?wl)="en") } GROUP BY ?w HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 8`);
+    for (const r of works) { const wid = qidOf(r.w.value), wl = String(r.wLabel?.value || ""); if (wl) specs.push({ key: "chars-" + slug(wl), fam: "characters", text: `Name a character from ${wl}`, inner: CH("wd:" + wid), need: MIN_ANSWERS }); }
   } catch { /* fewer questions */ }
   // Things adapted from / based on the topic (anime of a visual novel, films of a book...).
   try {

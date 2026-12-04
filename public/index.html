@@ -155,7 +155,7 @@ let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add
 const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
 function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
-function match(P,text){const k=key(text);if(!k)return null;const A=P.answers||[];
+function match(P,text){const k=key(text),A=P.answers||[];if(!k){const raw=String(text||'').trim();return raw?A.find(a=>[a.name,...(a.aliases||[])].includes(raw))||null:null}
  for(const a of A)if([a.name,...(a.aliases||[])].map(key).includes(k))return a;
  const dg=z=>z.replace(/\D/g,'');
  for(const a of A)for(const x of [a.name,...(a.aliases||[])].map(key)){const tol=x.length>=9?2:x.length>=5?1:0;if(tol&&dg(x)===dg(k)&&lev(k,x)<=tol)return a}
@@ -285,7 +285,7 @@ function nextRound(){const g=host.g;if(g.r>=host.order.length){g.ph='final';g.le
  g.r++;g.p=host.prompt.text;g.ph='answer';g.res=[];g.un=[];g.top=[];g.miss=[];pushG();startTimer(ANS_T,closeAnswers)}
 async function closeAnswers(){if(host.g.ph!=='answer')return;clearInterval(host.timer);const g=host.g,P=host.prompt;
  host.subs=players().map(p=>{const a=p.presence.a,list=(a&&a.r===g.r&&Array.isArray(a.t))?a.t:[];host.nicks[p.peer]=String(p.presence.nick).slice(0,16);
-  const seen=new Set(),items=[];for(const raw of list.slice(0,MAX_ANS)){const t=String(raw||'').trim().slice(0,40);if(!t)continue;const m=match(P,t),k=m?'m'+key(m.name):'u'+key(t);if(seen.has(k))continue;seen.add(k);items.push({t,m})}
+  const seen=new Set(),items=[];for(const raw of list.slice(0,MAX_ANS)){const t=String(raw||'').trim().slice(0,40);if(!t)continue;const m=match(P,t),k=m?'m'+(key(m.name)||m.name):'u'+(key(t)||t);if(seen.has(k))continue;seen.add(k);items.push({t,m})}
   return{peer:p.peer,nick:host.nicks[p.peer],items}});
  host.newWd=[];const pend=host.subs.flatMap(s=>s.items.filter(x=>!x.m));
  if(pend.length&&WD.ok(P.source)){g.ph='check';pushG();const cache=host.wdCache||(host.wdCache={});
@@ -299,7 +299,7 @@ function closeVotes(){if(!host||!['answer','vote','check'].includes(host.g.ph))r
  if(g.ph==='vote')for(const p of players()){const v=p.presence.v;if(!v||v.r!==g.r)continue;
   for(const i of v.y||[])if(g.un[i]!=null)(tally[g.un[i]]??=[0,0])[0]++;
   for(const i of v.n||[])if(g.un[i]!=null)(tally[g.un[i]]??=[0,0])[1]++}
- const canon=x=>x.m?key(x.m.name):'u'+key(x.t),cnt={};host.subs.forEach(s=>new Set(s.items.map(canon)).forEach(c=>cnt[c]=(cnt[c]||0)+1));
+ const canon=x=>x.m?(key(x.m.name)||x.m.name):'u'+(key(x.t)||x.t),cnt={};host.subs.forEach(s=>new Set(s.items.map(canon)).forEach(c=>cnt[c]=(cnt[c]||0)+1));
  const approved=new Map(),bump=[];
  // Each answer: rarity tier points, devalued by how many OTHER players said it this round
  // (worth nothing if everyone did). item = [typed, matched name or '', points, code]
@@ -403,7 +403,7 @@ function bindStage(){
  if(G&&G.r!==lastR&&G.ph==='answer'){lastR=G.r;myLock=false;myVotes={y:[],n:[],d:0};myAns=[];pres({a:{r:G.r,t:[],l:0},v:null})}
  const f=$('#ansF');if(f){const i=$('#ans');if(!myLock)i.focus();
   f.onsubmit=e=>{e.preventDefault();const t=clean(i.value).trim().slice(0,40);if(!t||myLock)return;
-   if(myAns.some(x=>norm(x)===norm(t))){toast('Already added');i.select();return}
+   if(myAns.some(x=>(norm(x)||x)===(norm(t)||t))){toast('Already added');i.select();return}
    if(myAns.length>=MAX_ANS){toast('Wow. That\'s enough for one round!');return}
    myAns=[...myAns,t];i.value='';sendAns();dyn();i.focus()}}
 }

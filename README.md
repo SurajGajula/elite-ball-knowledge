@@ -54,6 +54,7 @@ A topic with `wikidata` generates up to 60 questions on deploy, mixing kinds:
   - For food: cuisine and ingredient.
   - For groups, clubs and companies: decade founded.
 - **"Got a…" questions:** "got a sequel" or "got an adaptation".
+- **Characters:** "Name a visual novel character", plus "Name a character from the ___ series" and "Name a character from ___" for any series or work with 20+ characters on Wikidata.
 
 How generated questions are filtered and ranked:
 
@@ -66,6 +67,7 @@ How generated questions are filtered and ranked:
 `questions` adds extra questions to a topic. There are two kinds:
 
 - **Wikidata questions:** a `class` with an optional `rel` and `filters`.
+- **Pattern questions:** a raw SPARQL `pattern` that binds `?item`, with `{{name}}` placeholders that are looked up on Wikidata. For example: `"pattern": "?item wdt:P144 ?v . ?v wdt:P136 {{visual novel}} ."`
 - **Hand-made lists:** answers by tier, from `"1"` (Common) to `"5"` (Legendary).
 
 ### Topic options

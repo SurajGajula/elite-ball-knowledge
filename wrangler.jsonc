@@ -11,5 +11,10 @@
     ]
   },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["GameRoom", "Store"] }],
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // Custom domains (registered on Cloudflare); the workers.dev address keeps working too.
+  "routes": [
+    { "pattern": "eliteballknowledge.party", "custom_domain": true },
+    { "pattern": "www.eliteballknowledge.party", "custom_domain": true }
+  ]
 }

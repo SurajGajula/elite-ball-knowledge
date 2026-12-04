@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T10:36:34.416Z",
+ "built": "2026-12-04T10:35:49.120Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -199,13 +199,6 @@
   },
   {
    "topic": "Fashion & Style",
-   "id": "fabrics",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Fashion & Style",
    "id": "jewelry",
    "status": "failed",
    "msg": "only 3 answers for \"Name a type of jewelry\" (needs 20)",
@@ -222,7 +215,7 @@
    "topic": "Math & Numbers",
    "id": "shapes",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name a geometric shape\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -233,92 +226,15 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Math & Numbers",
-   "id": "math-constants",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Math & Numbers",
-   "id": "math-branches",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Math & Numbers",
-   "id": "units",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Middle Ages",
    "id": "crusades",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Middle Ages",
-   "id": "medieval-kings",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Middle Ages",
-   "id": "knights",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "no answers found for \"crusade\" (tried Crusade Q60417659, Crusade Q66622411, Crusade Q5190141)",
    "at": "2026-12-04"
   },
   {
    "topic": "Middle Ages",
    "id": "medieval-weapons",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Travel & Transport",
-   "id": "airports",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Travel & Transport",
-   "id": "metro-systems",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Travel & Transport",
-   "id": "aircraft",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Travel & Transport",
-   "id": "ocean-liners",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Travel & Transport",
-   "id": "trains",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Travel & Transport",
-   "id": "attractions",
    "status": "failed",
    "msg": "fetch failed",
    "at": "2026-12-04"
@@ -1083,56 +999,77 @@
    "topic": "Fashion & Style",
    "id": "fashion-p166-knight-of-the-legion-of-h",
    "status": "skipped",
-   "msg": "\"Name a fashion designer who won the Knight of the Legion of Honour\": only 19 answers (needs 20)",
+   "msg": "\"Name a fashion designer who won the Knight of the Legion of Honour\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Fashion & Style",
    "id": "fashion-p106-rapper",
    "status": "skipped",
-   "msg": "\"Name a fashion designer who was also a rapper\": only 18 answers (needs 20)",
+   "msg": "\"Name a fashion designer who was also a rapper\": only 18 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Fashion & Style",
    "id": "fashion-p106-composer",
    "status": "skipped",
-   "msg": "\"Name a fashion designer who was also a composer\": only 19 answers (needs 20)",
+   "msg": "\"Name a fashion designer who was also a composer\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Fashion & Style",
    "id": "fashion-p106-film-producer",
    "status": "skipped",
-   "msg": "\"Name a fashion designer who was also a film producer\": only 19 answers (needs 20)",
+   "msg": "\"Name a fashion designer who was also a film producer\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Famous People",
    "id": "famous-p463-royal-prussian-academy-of",
    "status": "skipped",
-   "msg": "\"Name a famous person that's a member of Royal Prussian Academy of Sciences\": only 18 answers (needs 20)",
+   "msg": "\"Name a famous person that's a member of Royal Prussian Academy of Sciences\": only 18 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Famous People",
    "id": "famous-p166-fellow-of-the-royal-socie",
    "status": "skipped",
-   "msg": "\"Name a famous person who won the Fellow of the Royal Society\": only 19 answers (needs 20)",
+   "msg": "\"Name a famous person who won the Fellow of the Royal Society\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Famous People",
    "id": "famous-p166-nobel-prize-in-literature",
    "status": "skipped",
-   "msg": "\"Name a famous person who won the Nobel Prize in Literature\": only 19 answers (needs 20)",
+   "msg": "\"Name a famous person who won the Nobel Prize in Literature\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "History",
    "id": "history-p31-egyptian-dynasty",
    "status": "skipped",
-   "msg": "\"Name an egyptian dynasty\": same answers as \"Name a dynasty in Ancient Egypt\"",
+   "msg": "\"Name an egyptian dynasty\": same answers as \"Name a dynasty in Ancient Egypt\" (cached)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Math & Numbers",
+   "id": "topic:math",
+   "status": "planned",
+   "msg": "40 questions from mathematician (Q170790, occupation, 1526 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Travel & Transport",
+   "id": "topic:travel",
+   "status": "planned",
+   "msg": "39 questions from aircraft family (Q15056993, instance, 990 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Famous People",
+   "id": "famous-p166-grand-cross-of-the-legion",
+   "status": "skipped",
+   "msg": "\"Name a famous person who won the Grand Cross of the Legion of Honour\": only 19 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1181,28 +1118,14 @@
    "topic": "History",
    "id": "topic:history",
    "status": "hidden",
-   "msg": "16 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Math & Numbers",
-   "id": "topic:math",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "19 questions (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Middle Ages",
    "id": "topic:middleages",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Travel & Transport",
-   "id": "topic:travel",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "13 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

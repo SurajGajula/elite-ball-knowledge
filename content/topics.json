@@ -5174,6 +5174,749 @@
      ]
     }
    ]
+  },
+  {
+   "id": "one-piece",
+   "name": "One Piece",
+   "noun": "character",
+   "questions": [
+    {
+     "id": "one-piece-df-users",
+     "text": "Name a Devil Fruit user from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Devil Fruit Users",
+      "not": [
+       "Non-Canon Characters"
+      ]
+     }
+    },
+    {
+     "id": "one-piece-paramecia",
+     "text": "Name a Paramecia Devil Fruit user from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Paramecia Devil Fruit Users"
+     }
+    },
+    {
+     "id": "one-piece-zoan",
+     "text": "Name a Zoan Devil Fruit user from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Zoan Devil Fruit Users"
+     }
+    },
+    {
+     "id": "one-piece-logia",
+     "text": "Name a Logia Devil Fruit user from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Logia Devil Fruit Users"
+     }
+    },
+    {
+     "id": "one-piece-fruits",
+     "text": "Name a Devil Fruit from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Devil Fruits"
+     }
+    },
+    {
+     "id": "one-piece-marines",
+     "text": "Name a Marine from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Marines",
+      "not": [
+       "Non-Canon Characters"
+      ]
+     }
+    },
+    {
+     "id": "one-piece-captains",
+     "text": "Name a pirate captain from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Pirate Captains",
+      "not": [
+       "Non-Canon Characters"
+      ]
+     }
+    },
+    {
+     "id": "one-piece-whitebeard",
+     "text": "Name a member of the Whitebeard Pirates",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Whitebeard Pirates"
+     }
+    },
+    {
+     "id": "one-piece-bigmom",
+     "text": "Name a member of the Big Mom Pirates",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Big Mom Pirates"
+     }
+    },
+    {
+     "id": "one-piece-beasts",
+     "text": "Name a member of the Beasts Pirates",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Beasts Pirates"
+     }
+    },
+    {
+     "id": "one-piece-donquixote",
+     "text": "Name a member of the Donquixote Pirates",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Donquixote Pirates"
+     }
+    },
+    {
+     "id": "one-piece-revolutionary",
+     "text": "Name a member of the Revolutionary Army",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Revolutionary Army"
+     }
+    },
+    {
+     "id": "one-piece-fishmen",
+     "text": "Name a fish-man or merfolk from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "any": [
+       "Fishmen",
+       "Merfolk"
+      ]
+     }
+    },
+    {
+     "id": "one-piece-minks",
+     "text": "Name a mink from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Minks"
+     }
+    },
+    {
+     "id": "one-piece-giants",
+     "text": "Name a giant from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Giants"
+     }
+    },
+    {
+     "id": "one-piece-swordsmen",
+     "text": "Name a swordsman from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Swordsmen",
+      "not": [
+       "Non-Canon Characters"
+      ]
+     }
+    },
+    {
+     "id": "one-piece-conqueror",
+     "text": "Name a One Piece character with Conqueror's Haki",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Haoshoku Haki Users"
+     }
+    },
+    {
+     "id": "one-piece-wano",
+     "text": "Name a character from the Wano arc",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Wano Country Characters"
+     }
+    },
+    {
+     "id": "one-piece-dressrosa",
+     "text": "Name a character from the Dressrosa arc",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Dressrosa Characters"
+     }
+    },
+    {
+     "id": "one-piece-impel-down",
+     "text": "Name an Impel Down prisoner",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Impel Down Prisoners"
+     }
+    },
+    {
+     "id": "one-piece-islands",
+     "text": "Name an island from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Islands"
+     }
+    },
+    {
+     "id": "one-piece-arcs",
+     "text": "Name a One Piece story arc",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Story Arcs"
+     }
+    },
+    {
+     "id": "one-piece-bounty-hunters",
+     "text": "Name a bounty hunter from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Bounty Hunters"
+     }
+    },
+    {
+     "id": "one-piece-cipher-pol",
+     "text": "Name a Cipher Pol agent from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Cipher Pol"
+     }
+    },
+    {
+     "id": "one-piece-female",
+     "text": "Name a female One Piece character",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Female Characters",
+      "not": [
+       "Non-Canon Characters"
+      ]
+     }
+    },
+    {
+     "id": "one-piece-ships",
+     "text": "Name a ship from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Ships"
+     }
+    },
+    {
+     "id": "one-piece-doctors",
+     "text": "Name a doctor from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Doctors"
+     }
+    },
+    {
+     "id": "one-piece-animals",
+     "text": "Name an animal character from One Piece",
+     "fandom": {
+      "wiki": "onepiece",
+      "cat": "Animals"
+     }
+    }
+   ]
+  },
+  {
+   "id": "bleach",
+   "name": "Bleach",
+   "noun": "character",
+   "questions": [
+    {
+     "id": "bleach-shinigami",
+     "text": "Name a Soul Reaper from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Shinigami"
+     }
+    },
+    {
+     "id": "bleach-captains",
+     "text": "Name a Gotei 13 captain from Bleach (any era)",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Captains"
+     }
+    },
+    {
+     "id": "bleach-lieutenants",
+     "text": "Name a Gotei 13 lieutenant from Bleach (any era)",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Lieutenants"
+     }
+    },
+    {
+     "id": "bleach-gotei",
+     "text": "Name a member of the Gotei 13",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Gotei 13"
+     }
+    },
+    {
+     "id": "bleach-div-11",
+     "text": "Name a member of the 11th Division",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "11th Division"
+     }
+    },
+    {
+     "id": "bleach-div-12",
+     "text": "Name a member of the 12th Division",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "12th Division"
+     }
+    },
+    {
+     "id": "bleach-div-4",
+     "text": "Name a member of the 4th Division",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "4th Division"
+     }
+    },
+    {
+     "id": "bleach-hollows",
+     "text": "Name a Hollow from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Hollows"
+     }
+    },
+    {
+     "id": "bleach-arrancar",
+     "text": "Name an Arrancar from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Arrancar"
+     }
+    },
+    {
+     "id": "bleach-fraccion",
+     "text": "Name a Fracción from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Fracción"
+     }
+    },
+    {
+     "id": "bleach-resurreccion",
+     "text": "Name a Resurrección from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Resurrección"
+     }
+    },
+    {
+     "id": "bleach-quincy",
+     "text": "Name a Quincy from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Quincy"
+     }
+    },
+    {
+     "id": "bleach-sternritter",
+     "text": "Name a Sternritter from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Sternritter"
+     }
+    },
+    {
+     "id": "bleach-schrift",
+     "text": "Name a Schrift from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Schrift"
+     }
+    },
+    {
+     "id": "bleach-zanpakuto",
+     "text": "Name a Zanpakutō from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Zanpakutō"
+     }
+    },
+    {
+     "id": "bleach-bankai",
+     "text": "Name a Bankai from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Bankai"
+     }
+    },
+    {
+     "id": "bleach-kido",
+     "text": "Name a Kidō spell from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Kidō"
+     }
+    },
+    {
+     "id": "bleach-humans",
+     "text": "Name a human character from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Humans"
+     }
+    },
+    {
+     "id": "bleach-female",
+     "text": "Name a female Bleach character",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Female"
+     }
+    },
+    {
+     "id": "bleach-deceased",
+     "text": "Name a Bleach character who died",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Deceased"
+     }
+    },
+    {
+     "id": "bleach-locations",
+     "text": "Name a place from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Locations"
+     }
+    },
+    {
+     "id": "bleach-arcs",
+     "text": "Name a Bleach story arc",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Arcs"
+     }
+    },
+    {
+     "id": "bleach-rukongai",
+     "text": "Name a Bleach character from Rukongai",
+     "fandom": {
+      "wiki": "bleach",
+      "cat": "Rukongai Residents"
+     }
+    },
+    {
+     "id": "bleach-fullbringers",
+     "text": "Name a Fullbringer or Visored from Bleach",
+     "fandom": {
+      "wiki": "bleach",
+      "any": [
+       "Fullbringers",
+       "Visored"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": "naruto",
+   "name": "Naruto",
+   "noun": "character",
+   "questions": [
+    {
+     "id": "naruto-konoha",
+     "text": "Name a ninja from the Hidden Leaf",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Konohagakure",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-suna",
+     "text": "Name a ninja from the Hidden Sand",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Sunagakure",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-kiri",
+     "text": "Name a ninja from the Hidden Mist",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Kirigakure",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-kumo",
+     "text": "Name a ninja from the Hidden Cloud",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Kumogakure",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-iwa",
+     "text": "Name a ninja from the Hidden Stone",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Iwagakure",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-oto",
+     "text": "Name a ninja from the Hidden Sound",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Otogakure",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-akatsuki",
+     "text": "Name a member of Akatsuki (any era)",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Akatsuki",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-uchiha",
+     "text": "Name a member of the Uchiha clan",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Uchiha Clan",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-hyuga",
+     "text": "Name a member of the Hyūga clan",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Hyūga Clan",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-otsutsuki",
+     "text": "Name a member of the Ōtsutsuki clan",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Ōtsutsuki Clan",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-jinchuriki",
+     "text": "Name a jinchūriki from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Jinchūriki",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-kage",
+     "text": "Name a Kage from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Kage",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-missing-nin",
+     "text": "Name a missing-nin from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Missing-nin",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-anbu",
+     "text": "Name an Anbu member from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Anbu",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-jonin",
+     "text": "Name a jōnin from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Jōnin",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-chunin",
+     "text": "Name a chūnin from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Chūnin",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-genin",
+     "text": "Name a genin from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Genin",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-medical",
+     "text": "Name a medical-nin from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Medical-nin",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-sensors",
+     "text": "Name a sensor-type ninja from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Sensor Type",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-female",
+     "text": "Name a female Naruto character",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Female",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-deceased",
+     "text": "Name a Naruto character who died",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Deceased",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-kekkei",
+     "text": "Name a kekkei genkai from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": "Kekkei Genkai"
+     }
+    },
+    {
+     "id": "naruto-dojutsu",
+     "text": "Name a dōjutsu from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": "Dōjutsu"
+     }
+    },
+    {
+     "id": "naruto-tools",
+     "text": "Name a ninja tool or weapon from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": "Tools"
+     }
+    },
+    {
+     "id": "naruto-summons",
+     "text": "Name a summoned animal from Naruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": "Summons"
+     }
+    },
+    {
+     "id": "naruto-boruto",
+     "text": "Name a character introduced in Boruto",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Boruto Characters",
+       "Characters"
+      ]
+     }
+    },
+    {
+     "id": "naruto-sage",
+     "text": "Name a Naruto character who uses Sage Mode",
+     "fandom": {
+      "wiki": "naruto",
+      "cat": [
+       "Senjutsu Users",
+       "Characters"
+      ]
+     }
+    }
+   ]
   }
  ]
 }

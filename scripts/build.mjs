@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  MIN_ANSWERS, hash, slug, nkey, manualAnswers, applyOverrides, buildWikidata, planTopic, buildTopicQuestion,
+  MIN_ANSWERS, hash, slug, nkey, manualAnswers, applyOverrides, buildWikidata, buildFandom, fandomCategories, planTopic, buildTopicQuestion,
 } from "../src/build-lib.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -73,6 +73,7 @@ function reuse(old) {
   return true;
 }
 
+const fandomLog = [];
 for (const t of content.topics || []) {
   const skipTopic = ONLY.length && !ONLY.includes(t.id);
   const jobs = [];
@@ -81,13 +82,17 @@ for (const t of content.topics || []) {
   for (const q of t.questions || []) {
     considered.add(q.id);
     const h = String(hash(JSON.stringify(q))), old = prevQ.get(q.id);
-    if ((skipTopic || (old && old.h === h && (q.answers || fresh(old.at)))) && reuse(old)) continue;
+    if (skipTopic) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
+    if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
     jobs.push(async () => {
       try {
         let built;
         if (q.answers) {
           built = { answers: applyOverrides(manualAnswers(q), q), report: { at: today, total: 0 }, source: null };
+        } else if (q.fandom) {
+          built = await buildFandom(env, q);
+          fandomLog.push({ id: q.id, text: q.text, cats: built.report.cats, notes: built.report.notes, n: built.answers.length });
         } else {
           built = await buildWikidata(env, q);
         }
@@ -124,7 +129,8 @@ for (const t of content.topics || []) {
         considered.add(id);
         const spec = { ...sp, topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
         const h = String(hash(JSON.stringify(spec))), old = prevQ.get(id);
-        if ((skipTopic || (old && old.h === h && fresh(old.at))) && reuse(old)) continue;
+        if (skipTopic) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
+        if (old && old.h === h && fresh(old.at) && reuse(old)) continue;
         if (reuseSkip(t.name, id, h)) continue;
         jobs.push(async () => {
           try {
@@ -185,5 +191,19 @@ for (const e of log) latest.set(e.id, { ...e, at: today });
 const hidden = index.topics.filter((t) => !t.playable).map((t) => ({ topic: t.name, id: "topic:" + t.id, status: "hidden", msg: `${t.questions} questions (needs ${MIN_QUESTIONS})`, at: today }));
 const entries = [...latest.values()].filter((e) => considered.has(e.id) && e.status !== "built" && e.status !== "hidden" && !keep.has(e.id)).concat(hidden);
 fs.writeFileSync(path.join(OUT, "build-log.json"), JSON.stringify({ built: index.built, entries }, null, 1));
+// Fandom: which category each question used, and every big category per wiki (to check question ideas against).
+const wikis = new Set((content.topics || []).flatMap((t) => (t.questions || []).filter((q) => q.fandom).map((q) => q.fandom.wiki)));
+if (wikis.size) {
+  const FD = path.join(path.dirname(PLANS), "fandom");
+  fs.mkdirSync(FD, { recursive: true });
+  const prevF = readJSON(path.join(FD, "questions.json"), []);
+  const fl = new Map(prevF.map((x) => [x.id, x])); for (const x of fandomLog) fl.set(x.id, x);
+  fs.writeFileSync(path.join(FD, "questions.json"), JSON.stringify([...fl.values()].filter((x) => considered.has(x.id)), null, 1));
+  for (const w of wikis) {
+    const f = path.join(FD, w + ".json");
+    if (fs.existsSync(f) && Date.now() - fs.statSync(f).mtimeMs < 6 * 864e5 && !FORCE) continue;
+    try { fs.writeFileSync(f, JSON.stringify(await fandomCategories(w)).replace(/\],\[/g, "],\n[")); } catch (e) { console.log("categories for " + w + ": " + e.message); }
+  }
+}
 const playable = index.topics.filter((t) => t.playable).length;
 console.log(`\nDone: ${index.questions.length} questions, ${playable}/${index.topics.length} topics playable.`);

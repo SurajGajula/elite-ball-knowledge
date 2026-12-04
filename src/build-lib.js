@@ -232,6 +232,128 @@ async function buildWikidata(env, c) {
   return { answers, report, source: { type: "wikidata", cls: used.id, label: used.label, rel, sub: rel === "instance+sub", extra, vpattern: inner } };
 }
 
+/* ---------------- Fandom wikis (MediaWiki API on <wiki>.fandom.com) ---------------- */
+// Question: { fandom: { wiki: "onepiece", cat: "Marines" | ["A","B"] (in all), any: [...] (in at least one), not: [...] } }
+const FANDOM_OK = /^[a-z0-9-]{2,60}$/;
+async function fapi(wiki, params) {
+  if (!FANDOM_OK.test(wiki)) throw new Error("bad fandom wiki name " + wiki);
+  const u = `https://${wiki}.fandom.com/api.php?` + new URLSearchParams({ format: "json", formatversion: "2", ...params });
+  for (let i = 0; ; i++) {
+    const r = await fetch(u, { headers: { "User-Agent": UA } });
+    if (r.ok) return r.json();
+    if (i >= 3 || (r.status !== 429 && r.status < 500)) throw new Error(`${wiki}.fandom.com ${r.status}`);
+    await new Promise((res) => setTimeout(res, 2000 * (i + 1)));
+  }
+}
+const catCache = new Map();
+// Find the real category: exact title first, then the wiki's own search (logged so it can be checked).
+async function resolveCat(wiki, name, fuzzy = true) {
+  const k = wiki + "|" + name;
+  if (catCache.has(k)) return catCache.get(k);
+  const title = "Category:" + String(name).replace(/^Category:/i, "").replace(/_/g, " ");
+  let res = null;
+  const d = await fapi(wiki, { action: "query", prop: "categoryinfo", titles: title, redirects: "1" });
+  const pg = (d.query?.pages || [])[0];
+  if (pg && pg.categoryinfo && pg.categoryinfo.pages > 0) res = { title: pg.title, size: pg.categoryinfo.pages, exact: true };
+  if (!res && fuzzy) {
+    const s = await fapi(wiki, { action: "query", generator: "search", gsrsearch: String(name).replace(/^Category:/i, ""), gsrnamespace: "14", gsrlimit: "10", prop: "categoryinfo" });
+    const c = (s.query?.pages || []).filter((p) => (p.categoryinfo?.pages || 0) >= 10).sort((a, b) => (a.index || 0) - (b.index || 0))[0];
+    if (c) res = { title: c.title, size: c.categoryinfo.pages, exact: false };
+  }
+  catCache.set(k, res);
+  return res;
+}
+const memCache = new Map();
+async function catMembers(wiki, title) {
+  const k = wiki + "|" + title;
+  if (memCache.has(k)) return memCache.get(k);
+  const out = new Map();
+  let cont = {};
+  for (let i = 0; i < 12; i++) {
+    const d = await fapi(wiki, { action: "query", generator: "categorymembers", gcmtitle: title, gcmnamespace: "0", gcmlimit: "500", prop: "info|pageprops", ppprop: "disambiguation", ...cont });
+    for (const p of d.query?.pages || []) if (!p.redirect && !(p.pageprops && "disambiguation" in p.pageprops)) out.set(p.title, p.length || 0);
+    if (!d.continue) break;
+    cont = d.continue;
+  }
+  memCache.set(k, out);
+  return out;
+}
+const JUNK_TITLE = /\/|^(list|lists|timeline|gallery|history) of\b|\b(episode|chapter|volume) \d/i;
+const SMALL = new Set(["d", "no", "of", "the", "von", "de", "el", "la", "jr", "sr", "san", "sama", "kun", "chan"]);
+function fandomAnswers(titles) {
+  const base = titles.map(([t, len]) => ({ t, len, name: t.replace(/\s*\([^)]*\)\s*$/, "").trim().slice(0, 60) })).filter((a) => nkey(a.name).length >= 2);
+  // Short forms: each word of a name, and the part after "X: " in technique names, if no other answer shares it.
+  const parts = (n) => {
+    const out = new Set();
+    const after = n.includes(":") ? n.split(":").pop().trim() : "";
+    if (after) { out.add(after); out.add(after.replace(/\s+(technique|jutsu)$/i, "")); }
+    n.split(/[\s:]+/).map((w) => w.replace(/[.,]$/, "")).filter((w) => nkey(w).length >= 3 && !SMALL.has(norm(w))).forEach((w) => out.add(w));
+    return [...out].filter((x) => nkey(x) && nkey(x) !== nkey(n));
+  };
+  const count = new Map();
+  for (const a of base) for (const p of new Set(parts(a.name).map(nkey))) count.set(p, (count.get(p) || 0) + 1);
+  const seen = new Set(), A = [];
+  for (const a of base) {
+    const k = nkey(a.name);
+    if (seen.has(k)) continue;
+    seen.add(k);
+    const ali = parts(a.name).filter((p) => count.get(nkey(p)) === 1 && !seen.has(nkey(p)));
+    if (a.t !== a.name) ali.push(a.t);
+    A.push({ name: a.name, aliases: [...new Set(ali)].slice(0, 8), tier: 2, len: a.len });
+  }
+  // Popularity proxy: how much the wiki has written about it (main characters have long pages).
+  A.sort((x, y) => y.len - x.len);
+  A.forEach((a, i) => { a.r = A.length > 1 ? +(i / (A.length - 1)).toFixed(3) : 0; a.tier = i < A.length * 0.15 ? 1 : i < A.length * 0.5 ? 2 : 3; delete a.len; });
+  return A;
+}
+async function buildFandom(env, c) {
+  const f = c.fandom || {}, wiki = String(f.wiki || "").toLowerCase();
+  const all = [].concat(f.cat || []), any = [].concat(f.any || []), not = [].concat(f.not || []);
+  if (!all.length && !any.length) throw new Error("fandom question needs cat or any");
+  const used = [], notes = [];
+  const get = async (name, fuzzy) => {
+    const r = await resolveCat(wiki, name, fuzzy);
+    if (r) { used.push(r.title); if (!r.exact) notes.push(`"${name}" → ${r.title}`); }
+    return r;
+  };
+  let set = null;
+  for (const n of all) {
+    const r = await get(n, true);
+    if (!r) throw new Error(`no category like "${n}" on ${wiki}.fandom.com`);
+    const m = await catMembers(wiki, r.title);
+    set = set ? new Map([...set].filter(([t]) => m.has(t))) : new Map(m);
+  }
+  if (any.length) {
+    const u = new Map();
+    for (const n of any) { const r = await get(n, true); if (r) for (const [t, l] of await catMembers(wiki, r.title)) u.set(t, l); else notes.push(`"${n}" not found`); }
+    set = set ? new Map([...set].filter(([t]) => u.has(t))) : u;
+  }
+  for (const n of not) {
+    const r = await get(n, false);
+    if (!r) { notes.push(`exclude "${n}" not found`); continue; }
+    const m = await catMembers(wiki, r.title);
+    for (const t of m.keys()) set.delete(t);
+  }
+  const max = Math.min(400, Math.max(20, +f.max || 250));
+  const titles = [...set].filter(([t, len]) => !JUNK_TITLE.test(t) && len >= (+f.minBytes || 0)).sort((a, b) => b[1] - a[1]).slice(0, max);
+  const answers = applyOverrides(fandomAnswers(titles), c);
+  const report = { at: today(), total: answers.length, wiki, cats: used, notes };
+  if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})${notes.length ? "; " + notes.join("; ") : ""}`);
+  return { answers, report, source: { type: "fandom", wiki, cats: used } };
+}
+// Categories with 15+ pages on a wiki, saved by the build so question ideas can be checked against real ones.
+async function fandomCategories(wiki) {
+  const out = [];
+  let cont = {};
+  for (let i = 0; i < 20; i++) {
+    const d = await fapi(wiki, { action: "query", list: "allcategories", acmin: "15", aclimit: "500", acprop: "size", ...cont });
+    for (const c of d.query?.allcategories || []) out.push([c.category, c.pages]);
+    if (!d.continue) break;
+    cont = d.continue;
+  }
+  return out.sort((a, b) => b[1] - a[1]);
+}
+
 /* ---------------- Topics: one subject -> many questions ---------------- */
 const an = (s) => (/^[aeiou]/i.test(s) ? "an " : "a ") + s;
 // Things linked from the topic's items that make good "Name a ..." questions.
@@ -420,4 +542,4 @@ async function buildTopicQuestion(env, spec) {
   return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
 }
 
-export { MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, planTopic, buildTopicQuestion, playtest };
+export { MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, fandomCategories, planTopic, buildTopicQuestion, playtest };

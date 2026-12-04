@@ -1,13 +1,6 @@
 {
- "built": "2026-12-04T05:06:56.876Z",
+ "built": "2026-12-04T05:06:56.737Z",
  "entries": [
-  {
-   "topic": "Visual Novels",
-   "id": "vn-anime-adaptations",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
   {
    "topic": "Video Games",
    "id": "video-game-consoles",
@@ -16,143 +9,38 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Video Games",
-   "id": "board-games",
+   "topic": "Music",
+   "id": "beatles-songs",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Music",
-   "id": "instruments",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Music",
-   "id": "beatles-songs",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Music",
-   "id": "taylor-swift-albums",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Music",
    "id": "music-genres",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "fast-food-chains",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Food",
    "id": "pasta",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "cheeses",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "desserts",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "sauces",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "breads",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "soups",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Geography",
-   "id": "islands",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Geography",
-   "id": "rivers",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Geography",
-   "id": "us-states",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Geography",
-   "id": "deserts",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 18 answers for \"Name a type of pasta\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Geography",
    "id": "mountains",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Geography",
    "id": "lakes",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Geography",
-   "id": "volcanoes",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Geography",
-   "id": "national-parks",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1328,70 +1216,49 @@
    "topic": "Visual Novels",
    "id": "vn-main",
    "status": "skipped",
-   "msg": "\"Name a visual novel\": same answers as \"Name a video game\"",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p495-united-states",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p136-adventure-video-game",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "msg": "\"Name a visual novel\": same answers as \"Name a video game\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p123-mangagamer",
    "status": "skipped",
-   "msg": "\"Name a visual novel published by MangaGamer\": only 15 answers (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-has-p179",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "\"Name a visual novel published by MangaGamer\": only 15 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-chars-series-science-adventure",
    "status": "skipped",
-   "msg": "\"Name a character from the Science Adventure series\": only 14 answers (needs 20)",
+   "msg": "\"Name a character from the Science Adventure series\": only 14 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-original-video-animation",
    "status": "skipped",
-   "msg": "\"Name an original video animation\": only 9 answers (needs 20)",
+   "msg": "\"Name an original video animation\": only 9 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p495-people-s-republic-of-chin",
    "status": "skipped",
-   "msg": "\"Name a visual novel from the People's Republic of China\": only 18 answers (needs 20)",
+   "msg": "\"Name a visual novel from the People's Republic of China\": only 18 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p4969",
    "status": "skipped",
-   "msg": "\"Name an adaptation of a visual novel\": same answers as \"Name something adapted from a visual novel\"",
+   "msg": "\"Name an adaptation of a visual novel\": same answers as \"Name something adapted from a visual novel\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-fan-disc",
    "status": "skipped",
-   "msg": "\"Name a fan disc\": only 10 answers (needs 20)",
+   "msg": "\"Name a fan disc\": only 10 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1426,98 +1293,21 @@
    "topic": "Visual Novels",
    "id": "vn-p123-entergram",
    "status": "skipped",
-   "msg": "\"Name a visual novel published by Entergram\": only 16 answers (needs 20)",
+   "msg": "\"Name a visual novel published by Entergram\": only 16 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Anime",
    "id": "anime-p495-japan",
    "status": "skipped",
-   "msg": "\"Name an anime from Japan\": same answers as \"Name an anime\"",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Anime",
-   "id": "anime-based-on",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Anime",
-   "id": "anime-p725",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Anime",
-   "id": "anime-decade-p580-2000",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Anime",
-   "id": "anime-p57",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Anime",
-   "id": "anime-p449-tv-asahi",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Anime",
-   "id": "anime-letter-b",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Games",
-   "id": "games-p31-esports-discipline",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Games",
-   "id": "games-p123-nintendo",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "\"Name an anime from Japan\": same answers as \"Name an anime\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Video Games",
    "id": "games-p166-d-i-c-e-award-role-playin",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Movies",
-   "id": "films-has-p156",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Movies",
-   "id": "films-characters",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Movies",
-   "id": "films-based-on",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "status": "skipped",
+   "msg": "\"Name a video game that won the D.I.C.E. Award - Role-Playing Game of the Year\": only 19 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1531,70 +1321,154 @@
    "topic": "Movies",
    "id": "films-p136-comedy-film",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
    "topic": "TV Shows",
    "id": "tv-chars-series-marvel-s-abc-tele",
    "status": "skipped",
-   "msg": "\"Name a character from the Marvel's ABC television series series\": only 19 answers (needs 20)",
+   "msg": "\"Name a character from the Marvel's ABC television series series\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
-   "topic": "TV Shows",
-   "id": "tv-p136-drama-television-series",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "topic": "Music",
+   "id": "topic:bands",
+   "status": "planned",
+   "msg": "40 questions from musical group (Q215380, instance, 4780 items)",
    "at": "2026-12-04"
   },
   {
-   "topic": "TV Shows",
-   "id": "tv-based-on",
+   "topic": "Singers",
+   "id": "topic:singers",
+   "status": "planned",
+   "msg": "40 questions from singer (Q177220, occupation, 6772 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "topic:food",
+   "status": "planned",
+   "msg": "40 questions from dish (Q746549, instance, 617 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "topic:cities",
+   "status": "planned",
+   "msg": "40 questions from city (Q515, instance, 3347 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Books & Literature",
+   "id": "books-p31-novel-genre",
+   "status": "skipped",
+   "msg": "\"Name a novel genre\": same answers as \"Name a novel\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Music",
+   "id": "bands-p264-columbia-records",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
-   "topic": "TV Shows",
-   "id": "tv-decade-p577-2020",
+   "topic": "Music",
+   "id": "bands-decade-p571-1990",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Singers",
+   "id": "singers-p264-columbia-records",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Singers",
+   "id": "singers-p27-united-kingdom",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Singers",
+   "id": "singers-p19-london",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Singers",
+   "id": "singers-p136-rock-music",
    "status": "failed",
    "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "food-p276-indonesia",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "food-p31-type-of-food-or-dish",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "food-p186-table-salt",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "food-p495-turkey",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "food-p495-united-states",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "cities-p17-italy",
+   "status": "skipped",
+   "msg": "\"Name a city in Italy\": same answers as \"Name a comune of italy\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "cities-p112",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "cities-p17-india",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Books & Literature",
    "id": "topic:books",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Music",
-   "id": "topic:bands",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Singers",
-   "id": "topic:singers",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "topic:food",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Geography",
-   "id": "topic:cities",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "1 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

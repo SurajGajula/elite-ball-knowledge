@@ -5600,9 +5600,16 @@
       "wiki": "bleach",
       "cat": "Hollow",
       "not": [
-       "Anime Only"
+       "Anime Only",
+       "Shinigami",
+       "Quincy",
+       "Human",
+       "Zanpakutō Spirit"
       ]
-     }
+     },
+     "remove": [
+      "Hollowfication"
+     ]
     },
     {
      "id": "bleach-arrancar",

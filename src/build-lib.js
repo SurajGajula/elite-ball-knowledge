@@ -73,7 +73,14 @@ const today = () => new Date().toISOString().slice(0, 10);
 const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/(.)\1{2,}/g, "$1$1").trim().replace(/^(the|a|an) /, "");
 const nkey = (s) => norm(s).replace(/ /g, "");
 function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
+// Names written in the other order ("Unohana Retsu" for Retsu Unohana) count as the same answer.
 function match(answers, text) {
+  const m = match1(answers, text);
+  if (m) return m;
+  const w = norm(text).split(" ");
+  return w.length === 2 ? match1(answers, w[1] + " " + w[0]) : null;
+}
+function match1(answers, text) {
   const k = nkey(text);
   if (!k) { const raw = String(text || "").trim(); return raw ? answers.find((a) => [a.name, ...(a.aliases || [])].includes(raw)) || null : null; } // emoji answers
   for (const a of answers) if ([a.name, ...(a.aliases || [])].map(nkey).includes(k)) return a;

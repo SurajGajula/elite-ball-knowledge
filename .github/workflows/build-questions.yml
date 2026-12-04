@@ -12,17 +12,39 @@ on:
 permissions:
   contents: write
   actions: write
-concurrency: { group: build-questions, cancel-in-progress: false }
 jobs:
-  build:
+  # Hand-made and Fandom questions: a few minutes, published right away.
+  # A newer push replaces a quick build that is still running.
+  quick:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 30
+    concurrency: { group: build-quick, cancel-in-progress: true }
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - name: Build
+      - name: Build hand-made and Fandom questions
+        env:
+          PHASE: fast
+          FORCE: ${{ inputs.force && '1' || '' }}
+          ONLY: ${{ inputs.only }}
+        run: node scripts/build.mjs
+      - name: Publish
+        run: bash scripts/publish.sh "Rebuild hand-made and Fandom questions"
+
+  # Wikidata questions: slow (thousands of lookups). Runs one at a time and never blocks the quick job.
+  # Saves its progress after 80 minutes and starts another run to continue.
+  wikidata:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    concurrency: { group: build-wikidata, cancel-in-progress: false }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: main }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build all questions
         id: build
         env:
           FORCE: ${{ inputs.force && '1' || '' }}
@@ -31,15 +53,8 @@ jobs:
           AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
           AI_MODEL: ${{ secrets.AI_MODEL }}
         run: node scripts/build.mjs
-      - name: Commit built files
-        run: |
-          git config user.name "question-builder"
-          git config user.email "actions@users.noreply.github.com"
-          git add public/data build
-          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
-          git commit -m "Rebuild questions"
-          git pull --rebase origin main
-          git push
+      - name: Publish
+        run: bash scripts/publish.sh "Rebuild Wikidata questions"
       - name: Continue in a new run if this one ran out of time
         if: steps.build.outputs.more
         env: { GH_TOKEN: "${{ github.token }}" }

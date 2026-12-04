@@ -18,6 +18,9 @@ const MIN_QUESTIONS = 20; // a topic shows in the lobby once it has this many pl
 const CONCURRENCY = +(process.env.CONCURRENCY || 3); // Wikidata allows a few parallel queries per client
 const FORCE = process.env.FORCE === "1";
 const ONLY = (process.env.ONLY || "").split(",").filter(Boolean); // rebuild just these topic ids
+// PHASE=fast builds only hand-made and Fandom questions (minutes) and keeps Wikidata ones as they are,
+// so quick edits go live without waiting for the slow Wikidata build.
+const FAST = process.env.PHASE === "fast";
 const env = { AI_API_KEY: process.env.AI_API_KEY, AI_BASE_URL: process.env.AI_BASE_URL, AI_MODEL: process.env.AI_MODEL };
 
 const content = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "topics.json"), "utf8"));
@@ -53,13 +56,35 @@ const slim = (answers) => answers.map((a) => {
   return o;
 });
 
+// REINDEX=1: rebuild index.json from the question files (used after merging two builds' results).
+if (process.env.REINDEX === "1") {
+  const ids = new Set(), topicIds = new Set((content.topics || []).map((t) => t.id));
+  const questions = [];
+  for (const f of fs.readdirSync(QDIR)) {
+    if (!f.endsWith(".json")) continue;
+    const q = readJSON(path.join(QDIR, f), null);
+    if (!q || !topicIds.has(q.topicId)) continue;
+    const m = q.meta || { ...(prevQ.get(q.id) || {}), id: q.id, text: q.text, topic: q.topic, topicId: q.topicId, n: (q.answers || []).length };
+    if (q.fam) m.fam = q.fam;
+    if (q.note) m.note = q.note;
+    ids.add(q.id); questions.push(m);
+  }
+  questions.sort((a, b) => a.topicId.localeCompare(b.topicId) || a.text.localeCompare(b.text));
+  const topics = (content.topics || []).map((t) => { const n = questions.filter((q) => q.topicId === t.id && q.n >= MIN_ANSWERS).length; return { id: t.id, name: t.name, questions: n, playable: n >= MIN_QUESTIONS }; });
+  const out = { ...prev, v: today, built: new Date().toISOString(), minAnswers: MIN_ANSWERS, minQuestions: MIN_QUESTIONS, topics, questions, skipped: (prev.skipped || []).filter((s) => !ids.has(s.id)) };
+  fs.writeFileSync(path.join(OUT, "index.json"), JSON.stringify(out));
+  console.log(`Reindexed: ${questions.length} questions, ${topics.filter((t) => t.playable).length}/${topics.length} topics playable.`);
+  process.exit(0);
+}
+
 const index = { v: today, built: new Date().toISOString(), minAnswers: MIN_ANSWERS, minQuestions: MIN_QUESTIONS, topics: [], questions: [], skipped: [] };
 const plans = {};
 const keep = new Set();
 const considered = new Set(); // every question/topic id in the current content, for the log
 
 function save(meta, q) {
-  fs.writeFileSync(path.join(QDIR, meta.id + ".json"), JSON.stringify(q));
+  // The question file carries its own index entry, so index.json can be rebuilt from the files alone (REINDEX).
+  fs.writeFileSync(path.join(QDIR, meta.id + ".json"), JSON.stringify({ ...q, meta }));
   keep.add(meta.id);
   index.questions.push(meta);
 }
@@ -88,7 +113,7 @@ for (const t of content.topics || []) {
     const q = t.aliases ? { ...q0, aliases: { ...t.aliases, ...(q0.aliases || {}) } } : q0;
     considered.add(q.id);
     const h = String(hash(JSON.stringify(q))), old = prevQ.get(q.id);
-    if (skipTopic) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
+    if (skipTopic || (FAST && !q.answers && !q.fandom)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
     jobs.push(async () => {
@@ -117,7 +142,7 @@ for (const t of content.topics || []) {
     const { questions, ...def } = t;
     const ph = String(hash(JSON.stringify(def)));
     let plan = prevPlans[t.id];
-    if (!skipTopic && !overBudget() && (!plan || plan.h !== ph || !fresh(plan.at))) {
+    if (!skipTopic && !FAST && !overBudget() && (!plan || plan.h !== ph || !fresh(plan.at))) {
       try {
         const p = await planTopic(t);
         plan = { h: ph, at: today, anchor: p.anchor, specs: p.specs };
@@ -137,7 +162,7 @@ for (const t of content.topics || []) {
         considered.add(id);
         const spec = { ...sp, topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
         const h = String(hash(JSON.stringify(spec))), old = prevQ.get(id);
-        if (skipTopic) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
+        if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;
         if (reuseSkip(t.name, id, h)) continue;
         jobs.push(async () => {

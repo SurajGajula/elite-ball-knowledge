@@ -251,8 +251,9 @@ async function buildWikidata(env, c) {
       first = first || hit;
       inner = inner.replace(m[0], "wd:" + hit.id);
     }
-    const rows = await patternRows(inner, min, max);
-    const report = { cls: first?.id, clsLabel: first?.label, clsDesc: first?.desc, rel: "pattern" };
+    const wp = await wikipediaRows(c, inner, await patternRows(inner, min, max), min);
+    const rows = wp.rows;
+    const report = { cls: first?.id, clsLabel: first?.label, clsDesc: first?.desc, rel: "pattern", wp: { cats: wp.cats, added: wp.added, error: wp.error } };
     const fb = await finishBuild(env, rows, c.text, c.playtest !== false, report);
     const answers = applyOverrides(c.people ? addShortNames(fb) : fb, c);
     report.total = answers.length;
@@ -270,7 +271,9 @@ async function buildWikidata(env, c) {
     if (rows.length >= MIN_ANSWERS || (w.rel && rows.length)) { used = cand; rel = r; break outer; }
   }
   if (!used) throw new Error(`no answers found for "${w.class || w.cls}" (tried ${cands.map((x) => x.label + " " + x.id).join(", ")})`);
-  const report = { cls: used.id, clsLabel: used.label, clsDesc: used.desc, rel };
+  const wp = await wikipediaRows(c, inner, rows, min);
+  rows = wp.rows;
+  const report = { cls: used.id, clsLabel: used.label, clsDesc: used.desc, rel, wp: { cats: wp.cats, added: wp.added, error: wp.error } };
   const A = await finishBuild(env, rows, c.text, c.playtest !== false, report);
   const answers = applyOverrides(c.people ? addShortNames(A) : A, c);
   report.total = answers.length;
@@ -278,12 +281,51 @@ async function buildWikidata(env, c) {
   return { answers, report, source: { type: "wikidata", cls: used.id, label: used.label, rel, sub: rel === "instance+sub", extra, vpattern: inner } };
 }
 
+/* ---------------- Wikipedia categories as a second source ----------------
+// Wikidata often misses a detail that Wikipedia's categories have (a UFC striker tagged "kickboxer" but not
+// "Thai boxer", or neither). For "X who was also a Y" questions the build also reads Y's Wikipedia people
+// category (e.g. Category:Muay Thai practitioners, with subcategories) and adds every page in it that
+// Wikidata says is an X. Questions can also name categories themselves: wp: { cats: [...], base: "?item ...", deep: 2 }.
+async function wikipediaRows(c, inner, rows, min) {
+  try { return await wikipediaRowsInner(c, inner, rows, min); } catch (e) { return { rows, added: 0, cats: [], error: String(e.message || e).slice(0, 200) }; }
+}
+async function wikipediaRowsInner(c, inner, rows, min) {
+  let cats = [].concat(c.wp?.cats || []), base = c.wp?.base || null;
+  const deep = Math.min(3, Math.max(0, c.wp?.deep ?? 2));
+  if (!cats.length) {
+    const occ = [...String(inner).matchAll(/wdt:P106 wd:(Q\d+)/g)].map((m) => m[1]);
+    if (occ.length < 2) return { rows, added: 0, cats: [] };
+    base = base || `?item wdt:P106 wd:${occ[0]} .`;
+    const r = await sparql(`SELECT ?t WHERE { VALUES ?o { ${occ.slice(1).map((q) => "wd:" + q).join(" ")} } ?o wdt:P1792 ?cat . ?art schema:about ?cat ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }`);
+    cats = r.map((x) => String(x.t.value).replace(/^Category:/, ""));
+  }
+  if (!cats.length || !base) return { rows, added: 0, cats };
+  const titles = new Set();
+  for (const name of cats) {
+    const cat = await resolveCat("wikipedia", name).catch(() => null);
+    if (!cat) continue;
+    for (const t of (await catMembers("wikipedia", cat.title, deep)).keys()) titles.add(t);
+  }
+  const have = new Set(rows.map((r) => qidOf(r.item.value))), found = [];
+  const T = [...titles];
+  for (let i = 0; i < T.length; i += 200) {
+    const vals = T.slice(i, i + 200).map((t) => JSON.stringify(t) + "@en").join(" ");
+    const r = await sparql(`SELECT DISTINCT ?item WHERE { VALUES ?t { ${vals} } ?art schema:name ?t ; schema:isPartOf <https://en.wikipedia.org/> ; schema:about ?item . ${base} }`);
+    for (const x of r) { const q = qidOf(x.item.value); if (!have.has(q)) { have.add(q); found.push(q); } }
+  }
+  let extra = [];
+  for (let i = 0; i < found.length; i += 150) extra = extra.concat(await patternRows(`VALUES ?item { ${found.slice(i, i + 150).map((q) => "wd:" + q).join(" ")} }`, Math.min(min, 2), 150));
+  const all = rows.concat(extra).sort((a, b) => +b.links.value - +a.links.value);
+  return { rows: all, added: extra.length, cats };
+}
+
 /* ---------------- Fandom wikis (MediaWiki API on <wiki>.fandom.com) ---------------- */
 // Question: { fandom: { wiki: "onepiece", cat: "Marines" | ["A","B"] (in all), any: [...] (in at least one), not: [...], deep: 1 (include subcategories), rank: "length", rankWithin: ["Show people"], people: false (not names, so no one-word short forms), ask: "[[Prop::Value]]" (Semantic MediaWiki) } }
 const FANDOM_OK = /^[a-z0-9-]{2,60}$/;
 async function fapi(wiki, params) {
   if (!FANDOM_OK.test(wiki)) throw new Error("bad fandom wiki name " + wiki);
-  const u = `https://${wiki}.fandom.com/api.php?` + new URLSearchParams({ format: "json", formatversion: "2", ...params });
+  const base = wiki === "wikipedia" ? "https://en.wikipedia.org/w/api.php?" : `https://${wiki}.fandom.com/api.php?`;
+  const u = base + new URLSearchParams({ format: "json", formatversion: "2", ...params });
   for (let i = 0; ; i++) {
     const r = await fetch(u, { headers: { "User-Agent": UA } });
     if (r.ok) return r.json();
@@ -718,4 +760,4 @@ async function buildTopicQuestion(env, spec) {
   return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
 }
 
-export { addShortNames, MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };
+export { sparql, addShortNames, MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };

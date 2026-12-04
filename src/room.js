@@ -4,8 +4,8 @@
 // role passes on), nobody can see or forge other players' answers, and every player sees the same scores.
 // Uses WebSocket hibernation and alarms, so a room costs nothing while nobody is typing.
 import { DurableObject } from "cloudflare:workers";
-import { scoreRound, packQuestion, MAX_ANS, clean } from "../public/core.js";
-import { getStats, bumpStats, asset, getDaily, dailySubmit, getPack, today } from "./stats.js";
+import { scoreRound, packQuestion, MAX_ANS, clean, norm } from "../public/core.js";
+import { getStats, bumpStats, asset, getDaily, dailySubmit, getPack, today, recordMisses } from "./stats.js";
 
 const TIMES = [20, 30, 45, 60, 90];
 const HOST_GRACE = 20e3;       // a host who drops keeps the role this long before it passes on
@@ -236,6 +236,13 @@ export class GameRoom extends DurableObject {
     }
     await this.push();
     if (out.bump.length) this.ctx.waitUntil(bumpStats(this.env, g.q, out.bump).catch(() => {}));
+    // Answers that weren't on the list: counted per player, so the build can check the common ones and add them.
+    const missed = new Map();
+    for (const r of out.res) for (const x of new Map(r.it.filter((i) => i[3] === "x").map((i) => [norm(i[0]), i[0]])).entries()) {
+      if (!x[0] || x[0].length < 2) continue;
+      const m = missed.get(x[0]) || { text: x[1], n: 0 }; m.n++; missed.set(x[0], m);
+    }
+    if (missed.size && !g.q.startsWith("pk-")) this.ctx.waitUntil(recordMisses(this.env, g.q, [...missed].slice(0, 200).map(([k, v]) => ({ k, text: v.text, n: v.n }))).catch(() => {}));
     await this.schedule();
   }
 

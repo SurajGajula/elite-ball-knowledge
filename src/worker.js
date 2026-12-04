@@ -3,7 +3,7 @@
 // game rooms (src/room.js), pick counts (which shift answer rarity over time), the daily question, custom packs
 // and the answer-suggestion queue.
 import { DurableObject } from "cloudflare:workers";
-import { getStats, getDaily, createPack, getPack, mainStore } from "./stats.js";
+import { getStats, getDaily, createPack, getPack, mainStore, listMisses } from "./stats.js";
 
 const J = (b, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -49,6 +49,7 @@ export default {
         ctx.waitUntil(cache.put(ck, res.clone()).catch(() => {}));
         return res;
       }
+      if (p === "/api/misses" && req.method === "GET") return J(await listMisses(env, Math.max(2, +url.searchParams.get("min") || 3)));
       if (p === "/api/daily" && req.method === "GET") return J(await getDaily(env, url.origin));
       if (p === "/api/packs" && req.method === "POST") return J(await createPack(env, await req.json()));
       if (p.startsWith("/api/packs/") && req.method === "GET") {
@@ -83,7 +84,8 @@ export class Store extends DurableObject {
       CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
       CREATE TABLE IF NOT EXISTS daily(date TEXT PRIMARY KEY, data TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS daily_scores(date TEXT NOT NULL, score INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(date, score));
-      CREATE TABLE IF NOT EXISTS packs(id TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER);`);
+      CREATE TABLE IF NOT EXISTS packs(id TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER);
+      CREATE TABLE IF NOT EXISTS misses(pid TEXT NOT NULL, k TEXT NOT NULL, text TEXT, n INTEGER NOT NULL, rooms INTEGER NOT NULL, ts INTEGER, PRIMARY KEY(pid, k));`);
     // The old in-Worker question builder kept prompts here; questions are static files now.
     try { this.sql.exec("DROP TABLE IF EXISTS prompts"); this.sql.exec("DROP TABLE IF EXISTS builds"); } catch { /* fine */ }
   }
@@ -128,6 +130,20 @@ export class Store extends DurableObject {
   }
   async statsFor(pid) { await this.seedFromMain(pid); return this.stats([pid])[pid] || null; }
   async bumpShard(pid, keys) { await this.seedFromMain(pid); this.bump(pid, keys); return { ok: 1 }; }
+
+  // Missed answers (in the "misses" Store). n = players who typed it, rooms = rounds it came up in.
+  missAdd(pid, rows) {
+    const now = Date.now();
+    for (const r of rows.slice(0, 200)) {
+      const k = String(r.k || "").slice(0, 60), text = String(r.text || "").slice(0, 40), n = Math.max(1, Math.min(40, +r.n || 1));
+      if (!k) continue;
+      this.sql.exec("INSERT INTO misses(pid,k,text,n,rooms,ts) VALUES(?,?,?,?,1,?) ON CONFLICT(pid,k) DO UPDATE SET n=n+excluded.n, rooms=rooms+1, ts=excluded.ts", pid, k, text, n, now);
+    }
+    return { ok: 1 };
+  }
+  missList(min) {
+    return this.sql.exec("SELECT pid,k,text,n,rooms FROM misses WHERE n>=? AND rooms>=2 ORDER BY n DESC LIMIT 2000", min).toArray();
+  }
 
   // Daily question and its scores (in the "daily" Store).
   dailyGet(date) { const r = this.sql.exec("SELECT data FROM daily WHERE date=?", date).toArray()[0]; return r ? JSON.parse(r.data) : null; }

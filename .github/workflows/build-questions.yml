@@ -57,6 +57,9 @@ jobs:
           AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
           AI_MODEL: ${{ secrets.AI_MODEL }}
         run: node scripts/build.mjs
+      - name: Learn from answers players typed that weren't on the list
+        continue-on-error: true
+        run: node scripts/learn.mjs
       - name: Publish
         run: bash scripts/publish.sh "Rebuild Wikidata questions"
       - name: Continue in a new run if this one ran out of time

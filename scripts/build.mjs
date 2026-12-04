@@ -82,7 +82,13 @@ const plans = {};
 const keep = new Set();
 const considered = new Set(); // every question/topic id in the current content, for the log
 
+// Answers learned from players' misses (scripts/learn.mjs) survive rebuilds.
+const LEARNED = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "build", "learned.json"), "utf8")).accepted || {}; } catch { return {}; } })();
 function save(meta, q) {
+  for (const a of LEARNED[meta.id] || []) {
+    if (!q.answers.some((x) => [x.name, ...(x.aliases || [])].some((y) => nkey(y) === nkey(a.name)))) q.answers.push({ name: a.name, aliases: a.aliases || [], qid: a.qid, r: a.r ?? 0.75 });
+  }
+  meta.n = q.answers.length;
   // The question file carries its own index entry, so index.json can be rebuilt from the files alone (REINDEX).
   fs.writeFileSync(path.join(QDIR, meta.id + ".json"), JSON.stringify({ ...q, meta }));
   keep.add(meta.id);
@@ -135,7 +141,7 @@ for (const t of buildOrder) {
     if (t.people && q.people === undefined && q.wikidata) q = { ...q, people: true };
     considered.add(q.id);
     // RANK_V: bump when the way answers are ranked changes, so those questions rebuild.
-    const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links2" : "") + (q.yc ? "|yc:famous1" : ""))), old = prevQ.get(q.id);
+    const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links2" : "") + (q.yc ? "|yc:famous1" : "") + (q.wp || (JSON.stringify(q).match(/P106/g) || []).length >= 2 ? "|wp1" : ""))), old = prevQ.get(q.id);
     if (skipTopic || (FAST && !q.answers && !q.fandom && !q.yc)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
@@ -190,7 +196,7 @@ for (const t of buildOrder) {
         seen.add(id);
         considered.add(id);
         const spec = { ...sp, ...(t.people ? { people: true } : {}), ...(t.remove ? { remove: t.remove } : {}), topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
-        const h = String(hash(JSON.stringify(spec))), old = prevQ.get(id);
+        const h = String(hash(JSON.stringify(spec) + ((JSON.stringify(spec).match(/P106/g) || []).length >= 2 ? "|wp1" : ""))), old = prevQ.get(id);
         if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;
         if (reuseSkip(t.name, id, h)) continue;

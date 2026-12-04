@@ -13750,7 +13750,15 @@
        "Israel Adesanya|Adesanya|Izzy",
        1
       ]
-     ]
+     ],
+     "wp": {
+      "cats": [
+       "Muay Thai practitioners",
+       "Kickboxers"
+      ],
+      "base": "?item wdt:P106 wd:Q11607585 .",
+      "deep": 2
+     }
     },
     {
      "id": "mma-karate",

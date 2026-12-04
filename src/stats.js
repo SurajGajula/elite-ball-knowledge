@@ -62,3 +62,9 @@ export const dailySubmit = (env, date, score) => dailyStore(env).dailySubmit(dat
 
 export const createPack = (env, body) => packStore(env).packCreate(body);
 export const getPack = (env, id) => packStore(env).packGet(id);
+
+// Answers players typed that weren't on a question's list (one Store, "misses"). The question build reads the
+// common ones back (/api/misses), checks them against Wikidata, and adds the ones that really fit.
+const missStore = (env) => env.STORE.get(env.STORE.idFromName("misses"));
+export const recordMisses = (env, pid, rows) => (QID.test(pid) ? missStore(env).missAdd(pid, rows) : null);
+export const listMisses = (env, min) => missStore(env).missList(min);

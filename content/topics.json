@@ -23899,6 +23899,14 @@
      },
      "people": true
     }
+   ],
+   "skipGenerated": [
+    "p106-racing-automobile-driver",
+    "p106-racing-driver",
+    "p27-kingdom-of-italy",
+    "p54-scuderia-ferrari",
+    "p54-williams-racing",
+    "p54-alfa-romeo-racing"
    ]
   },
   {

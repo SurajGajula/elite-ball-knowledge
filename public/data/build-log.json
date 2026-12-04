@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T05:33:39.879Z",
+ "built": "2026-12-04T06:00:29.081Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -1817,13 +1817,6 @@
   {
    "topic": "Words & Language",
    "id": "topic:language",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Hunter x Hunter",
-   "id": "topic:hunter-x-hunter",
    "status": "hidden",
    "msg": "0 questions (needs 20)",
    "at": "2026-12-04"

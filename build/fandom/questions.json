@@ -694,7 +694,7 @@
    "ask: [[Affiliation::Konohagakure]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 249
+  "n": 246
  },
  {
   "id": "naruto-kara",
@@ -919,7 +919,7 @@
    "ask: [[Gender::Female]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 243
+  "n": 241
  },
  {
   "id": "naruto-clans",
@@ -947,5 +947,316 @@
   ],
   "notes": [],
   "n": 249
+ },
+ {
+  "id": "hxh-spell-cards",
+  "text": "Name a Greed Island spell card",
+  "cats": [
+   "Category:Spell cards"
+  ],
+  "notes": [],
+  "n": 44
+ },
+ {
+  "id": "hxh-chimera-ants",
+  "text": "Name a Chimera Ant",
+  "cats": [
+   "Category:Chimera Ants",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 39
+ },
+ {
+  "id": "hxh-gi-cards",
+  "text": "Name a Greed Island card",
+  "cats": [
+   "Category:Greed Island Cards"
+  ],
+  "notes": [],
+  "n": 162
+ },
+ {
+  "id": "hxh-deceased",
+  "text": "Name a Hunter x Hunter character who died",
+  "cats": [
+   "Category:Deceased characters",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 132
+ },
+ {
+  "id": "hxh-female",
+  "text": "Name a female Hunter x Hunter character",
+  "cats": [
+   "Category:Female characters",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 115
+ },
+ {
+  "id": "hxh-antagonists",
+  "text": "Name a Hunter x Hunter villain",
+  "cats": [
+   "Category:Antagonists",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 104
+ },
+ {
+  "id": "hxh-bodyguards",
+  "text": "Name a bodyguard of a Kakin prince",
+  "cats": [
+   "Category:Kakin Royal Bodyguard",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 76
+ },
+ {
+  "id": "hxh-locations",
+  "text": "Name a place from Hunter x Hunter",
+  "cats": [
+   "Category:Locations"
+  ],
+  "notes": [],
+  "n": 132
+ },
+ {
+  "id": "hxh-gi-players",
+  "text": "Name a Greed Island player",
+  "cats": [
+   "Category:Greed Island Players",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 75
+ },
+ {
+  "id": "hxh-examinees",
+  "text": "Name a Hunter Exam examinee",
+  "cats": [
+   "Category:Examinee",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 40
+ },
+ {
+  "id": "hxh-items",
+  "text": "Name an item from Hunter x Hunter",
+  "cats": [
+   "Category:Items"
+  ],
+  "notes": [],
+  "n": 61
+ },
+ {
+  "id": "hxh-criminals",
+  "text": "Name a wanted criminal from Hunter x Hunter",
+  "cats": [
+   "Category:Wanted Criminals",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 25
+ },
+ {
+  "id": "hxh-kakin-royals",
+  "text": "Name a member of the Kakin royal family",
+  "cats": [
+   "Category:Kakin Royal Family",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 24
+ },
+ {
+  "id": "hxh-beasts",
+  "text": "Name an animal or magical beast from Hunter x Hunter",
+  "cats": [
+   "Category:Fauna",
+   "Category:Magical beast"
+  ],
+  "notes": [],
+  "n": 70
+ },
+ {
+  "id": "hxh-meteor-city",
+  "text": "Name someone from Meteor City",
+  "cats": [
+   "Category:Meteor City Inhabitants",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 24
+ },
+ {
+  "id": "hxh-enhancers",
+  "text": "Name an Enhancer or Transmuter",
+  "cats": [
+   "Category:Enhancers",
+   "Category:Transmuters",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 32
+ },
+ {
+  "id": "hxh-kakin-army",
+  "text": "Name a soldier of the Kakin Royal Army",
+  "cats": [
+   "Category:Kakin Royal Army",
+   "Category:First Prince Benjamin's Personal Soldiers",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 24
+ },
+ {
+  "id": "hxh-mafia",
+  "text": "Name a member of the mafia in Hunter x Hunter",
+  "cats": [
+   "Category:Heil-Ly Family",
+   "Category:Groups",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 58
+ },
+ {
+  "id": "hxh-emitters",
+  "text": "Name an Emitter or Manipulator",
+  "cats": [
+   "Category:Emitters",
+   "Category:Manipulators",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 36
+ },
+ {
+  "id": "hxh-conjurers",
+  "text": "Name a Conjurer or Specialist",
+  "cats": [
+   "Category:Conjurers",
+   "Category:Specialists",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 32
+ },
+ {
+  "id": "hxh-s-cards",
+  "text": "Name an S-rank Greed Island card",
+  "cats": [
+   "Category:S rank cards"
+  ],
+  "notes": [],
+  "n": 23
+ },
+ {
+  "id": "hxh-a-cards",
+  "text": "Name an A-rank Greed Island card",
+  "cats": [
+   "Category:A rank cards"
+  ],
+  "notes": [],
+  "n": 41
+ },
+ {
+  "id": "hxh-black-whale",
+  "text": "Name a passenger on the Black Whale",
+  "cats": [
+   "Category:Black Whale 1 Passengers",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 219
+ },
+ {
+  "id": "hxh-hunters",
+  "text": "Name a Hunter (licensed) from Hunter x Hunter",
+  "cats": [
+   "Category:Unclassified Hunters",
+   "Category:Other Hunter Types",
+   "Category:Examiner",
+   "Category:Squadron Leaders",
+   "Category:Zodiac Twelve",
+   "Category:Non-canon Male characters",
+   "Category:Non-canon Antagonists",
+   "Category:Non-canon Deceased characters",
+   "Category:Game-only characters",
+   "Category:Unnamed Characters"
+  ],
+  "notes": [],
+  "n": 91
  }
 ]

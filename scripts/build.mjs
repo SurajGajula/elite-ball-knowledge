@@ -111,7 +111,10 @@ function failed(topic, id, e, old, again) {
   if (again && /\b(429|50\d)\b|fetch failed|timeout|aborted/i.test(m)) { retryLater.push(again); return; }
   note(topic, id, "failed", m + (reuse(old) ? " (kept the last good version)" : ""));
 }
-for (const t of content.topics || []) {
+// Topics with nothing live yet go first, so a new topic doesn't wait behind several budget-limited runs.
+const hasLive = new Set(prev.questions.map((q) => q.topicId));
+const buildOrder = [...(content.topics || [])].sort((a, b) => hasLive.has(a.id) - hasLive.has(b.id));
+for (const t of buildOrder) {
   const skipTopic = ONLY.length && !ONLY.includes(t.id);
   const jobs = [];
   // Extra questions: hand-made or single Wikidata lists.

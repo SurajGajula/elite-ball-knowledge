@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T09:12:53.939Z",
+ "built": "2026-12-04T09:39:06.285Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -121,38 +121,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Computer Science",
-   "id": "data-structures",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Computer Science",
-   "id": "file-formats",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Tech & Internet",
-   "id": "operating-systems",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Tech & Internet",
    "id": "tech-companies",
    "status": "failed",
    "msg": "only 15 answers for \"Name a tech company\" (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "The Human Body",
-   "id": "bones",
-   "status": "failed",
-   "msg": "fetch failed",
    "at": "2026-12-04"
   },
   {
@@ -201,28 +173,14 @@
    "topic": "Nature",
    "id": "flowers",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Nature",
-   "id": "vegetables",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Nature",
-   "id": "trees",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 7 answers for \"Name a flower\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Nature",
    "id": "herbs",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name an herb\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -233,108 +191,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Nature",
-   "id": "gemstones",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Nature",
-   "id": "rocks",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Nature",
-   "id": "mushrooms",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Horror & Halloween",
-   "id": "horror-games",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Horror & Halloween",
-   "id": "monsters",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Horror & Halloween",
-   "id": "horror-novels",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Horror & Halloween",
-   "id": "horror-villains",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Ancient World",
-   "id": "roman-emperors",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Ancient World",
    "id": "greek-philosophers",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Ancient World",
-   "id": "pharaohs",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Ancient World",
-   "id": "roman-gods",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Ancient World",
-   "id": "ancient-cities",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Ancient World",
-   "id": "wonders",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Art & Architecture",
-   "id": "arch-styles",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Art & Architecture",
-   "id": "skyscrapers",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name an ancient Greek philosopher\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -347,27 +207,6 @@
   {
    "topic": "Art & Architecture",
    "id": "cathedrals",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Art & Architecture",
-   "id": "sculptures",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Art & Architecture",
-   "id": "art-museums",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Art & Architecture",
-   "id": "art-movements",
    "status": "failed",
    "msg": "fetch failed",
    "at": "2026-12-04"
@@ -1216,49 +1055,112 @@
    "topic": "Countries of the World",
    "id": "countries-p463-organisation-for-the-proh",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of Organisation for the Prohibition of Chemical Weapons\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of Organisation for the Prohibition of Chemical Weapons\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-united-nations",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of United Nations\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of United Nations\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Computer Science",
    "id": "compsci-p3966-concurrent-computing",
    "status": "skipped",
-   "msg": "\"Name a programming language that supports concurrent computing\": only 19 answers (needs 20)",
+   "msg": "\"Name a programming language that supports concurrent computing\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-characters",
    "status": "skipped",
-   "msg": "\"Name a website character\": only 11 answers (needs 20)",
+   "msg": "\"Name a website character\": only 11 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-p400-android",
    "status": "skipped",
-   "msg": "\"Name a website on Android\": only 19 answers (needs 20)",
+   "msg": "\"Name a website on Android\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-chars-polandball",
    "status": "skipped",
-   "msg": "\"Name a character from Polandball\": only 5 answers (needs 20)",
+   "msg": "\"Name a character from Polandball\": only 5 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-decade-p571-2010",
    "status": "skipped",
-   "msg": "\"Name a website founded in the 2010s\": only 19 answers (needs 20)",
+   "msg": "\"Name a website founded in the 2010s\": only 19 answers (needs 20) (cached)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "topic:nature",
+   "status": "planned",
+   "msg": "19 questions from plant (Q756, taxon, 1799 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Horror & Halloween",
+   "id": "topic:horror",
+   "status": "planned",
+   "msg": "40 questions from film (Q11424, instance+sub, 2325 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "topic:art",
+   "status": "planned",
+   "msg": "33 questions from painting (Q3305213, instance, 340 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "nature-p166-tree-of-the-year-hungary",
+   "status": "skipped",
+   "msg": "\"Name a plant that won the Tree of the Year (Hungary)\": only 16 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "nature-p166-tree-of-the-year-austria",
+   "status": "skipped",
+   "msg": "\"Name a plant that won the Tree of the Year (Austria)\": only 17 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Horror & Halloween",
+   "id": "horror-p136-horror-film",
+   "status": "skipped",
+   "msg": "\"Name a horror film horror movie\": same answers as \"Name a horror movie\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "art-main",
+   "status": "skipped",
+   "msg": "\"Name a painting\": same answers as \"Name a painting made with oil paint\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "art-chars-mona-lisa",
+   "status": "skipped",
+   "msg": "\"Name a character from Mona Lisa\": only 17 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "art-p276-muse-e-d-orsay",
+   "status": "skipped",
+   "msg": "\"Name a painting in Musée d'Orsay\": same answers as \"Name a painting in the collection of Musée d'Orsay\"",
    "at": "2026-12-04"
   },
   {
@@ -1293,35 +1195,14 @@
    "topic": "The Human Body",
    "id": "topic:body",
    "status": "hidden",
-   "msg": "4 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Nature",
-   "id": "topic:nature",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Horror & Halloween",
-   "id": "topic:horror",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "5 questions (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Ancient World",
    "id": "topic:ancient",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Art & Architecture",
-   "id": "topic:art",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "6 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

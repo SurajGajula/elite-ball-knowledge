@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T05:58:59.036Z",
+ "built": "2026-12-04T05:33:39.879Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -12,14 +12,7 @@
    "topic": "Music",
    "id": "beatles-songs",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Music",
-   "id": "music-genres",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "no answers found for \"song\" (tried song Q7366, poetry Q482, poem Q5185279)",
    "at": "2026-12-04"
   },
   {
@@ -30,66 +23,17 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Geography",
-   "id": "mountains",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Geography",
-   "id": "lakes",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Sports",
-   "id": "sports",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Sports",
-   "id": "nfl-teams",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Sports",
-   "id": "nba-teams",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Sports",
-   "id": "mlb-teams",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Sports",
    "id": "nhl-teams",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Sports",
-   "id": "f1-drivers",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Cars",
    "id": "car-brands",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1307,21 +1251,7 @@
    "topic": "Video Games",
    "id": "games-p166-d-i-c-e-award-role-playin",
    "status": "skipped",
-   "msg": "\"Name a video game that won the D.I.C.E. Award - Role-Playing Game of the Year\": only 19 answers (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Movies",
-   "id": "films-p161-robert-de-niro",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Movies",
-   "id": "films-p136-comedy-film",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "msg": "\"Name a video game that won the D.I.C.E. Award - Role-Playing Game of the Year\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1363,105 +1293,252 @@
    "topic": "Books & Literature",
    "id": "books-p31-novel-genre",
    "status": "skipped",
-   "msg": "\"Name a novel genre\": same answers as \"Name a novel\"",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Music",
-   "id": "bands-p264-columbia-records",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Music",
-   "id": "bands-decade-p571-1990",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Singers",
-   "id": "singers-p264-columbia-records",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Singers",
-   "id": "singers-p27-united-kingdom",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Singers",
-   "id": "singers-p19-london",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Singers",
-   "id": "singers-p136-rock-music",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "food-p276-indonesia",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "food-p31-type-of-food-or-dish",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "food-p186-table-salt",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "food-p495-turkey",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "food-p495-united-states",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "\"Name a novel genre\": same answers as \"Name a novel\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Geography",
    "id": "cities-p17-italy",
    "status": "skipped",
-   "msg": "\"Name a city in Italy\": same answers as \"Name a comune of italy\"",
+   "msg": "\"Name a city in Italy\": same answers as \"Name a comune of italy\" (cached)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Geography",
-   "id": "cities-p112",
+   "topic": "Sports",
+   "id": "topic:soccer",
+   "status": "planned",
+   "msg": "40 questions from association football club (Q476028, instance, 3053 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "topic:gamechars",
+   "status": "planned",
+   "msg": "40 questions from video game character (Q1569167, instance, 1314 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Cars",
+   "id": "topic:cars",
+   "status": "planned",
+   "msg": "40 questions from car model (Q3231690, instance, 4077 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "topic:heroes",
+   "status": "planned",
+   "msg": "40 questions from superhero film (Q1535153, genre, 365 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "topic:nba",
+   "status": "planned",
+   "msg": "40 questions from basketball player (Q3665646, occupation, 632 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "soccer-decade-p571-1920",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "soccer-p17-spain",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "soccer-p118-laliga-2",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "soccer-p159-montevideo",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-p1441-mortal-kombat",
+   "status": "skipped",
+   "msg": "\"Name a video game character from Mortal Kombat\": same answers as \"Name a video game character from the Mortal Kombat universe\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-decade-p571-2000",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-p106-vigilante",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Geography",
-   "id": "cities-p17-india",
+   "topic": "Video Game Characters",
+   "id": "gamechars-p31-film-character",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-p1441-super-smash-bros-ultimat",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Cars",
+   "id": "cars-p17-france",
+   "status": "skipped",
+   "msg": "\"Name a car in France\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Cars",
+   "id": "cars-letter-b",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Cars",
+   "id": "cars-decade-p580-2000",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Cars",
+   "id": "cars-p495-japan",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "heroes-p179-marvel-cinematic-universe",
+   "status": "skipped",
+   "msg": "\"Name a superhero in the Marvel Cinematic Universe series\": only 13 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "heroes-p272-marvel-entertainment",
+   "status": "skipped",
+   "msg": "\"Name a superhero from Marvel Entertainment\": only 11 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "heroes-p840-los-angeles",
+   "status": "skipped",
+   "msg": "\"Name a superhero set in Los Angeles\": only 14 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "heroes-has-p4969",
+   "status": "skipped",
+   "msg": "\"Name a superhero that got an adaptation\": only 16 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "heroes-p161-stan-lee",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "heroes-p179-the-infinity-saga",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "heroes-p272-warner-bros-animation",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "heroes-p179-batman-in-film",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "nba-p106-television-actor",
+   "status": "skipped",
+   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "nba-p166-nba-most-valuable-player",
+   "status": "skipped",
+   "msg": "\"Name a basketball player who won the NBA Most Valuable Player Award\": only 15 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "nba-decade-p569-1930",
+   "status": "skipped",
+   "msg": "\"Name a basketball player born in the 1930s\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "nba-p166-all-nba-team",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "nba-decade-p569-1980",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "nba-letter-d",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "nba-p166-nba-all-rookie-team",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "nba-p54-los-angeles-lakers",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
@@ -1469,41 +1546,6 @@
    "id": "topic:books",
    "status": "hidden",
    "msg": "1 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Sports",
-   "id": "topic:soccer",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "topic:gamechars",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Cars",
-   "id": "topic:cars",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "topic:heroes",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Basketball",
-   "id": "topic:nba",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

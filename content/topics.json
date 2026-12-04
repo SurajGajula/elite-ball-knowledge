@@ -468,9 +468,7 @@
       "pattern": "?item wdt:P118 wd:Q155223 . ?item wdt:P31 wd:Q13393265 ."
      },
      "min": 1,
-     "people": false,
-     "note": "Full or short names, e.g. Lakers, Celtics",
-     "aliases": {}
+     "note": "Full or short names, e.g. Lakers, Celtics"
     },
     {
      "id": "nba-mvps",
@@ -596,7 +594,6 @@
       "pattern": "?t wdt:P118 wd:Q155223 . ?t wdt:P115 ?item ."
      },
      "min": 1,
-     "people": false,
      "note": "e.g. Madison Square Garden, United Center"
     },
     {
@@ -2908,37 +2905,6 @@
       "pattern": "?item wdt:P1441 ?f . ?f wdt:P136 {{horror film}} . ?item wdt:P31/wdt:P279* {{fictional human}} ."
      },
      "min": 5
-    }
-   ]
-  },
-  {
-   "id": "kpop",
-   "name": "K-pop",
-   "wikidata": {
-    "class": "musical group",
-    "filters": [
-     [
-      "P136",
-      "K-pop"
-     ]
-    ]
-   },
-   "noun": "K-pop group",
-   "minLinks": 3,
-   "questions": [
-    {
-     "id": "kpop-groups",
-     "text": "Name a K-pop group",
-     "wikidata": {
-      "class": "musical group",
-      "filters": [
-       [
-        "P136",
-        "K-pop"
-       ]
-      ]
-     },
-     "min": 3
     }
    ]
   },
@@ -7689,6 +7655,1586 @@
     "Sean O'Malley": [
      "Suga",
      "Suga Sean"
+    ]
+   }
+  },
+  {
+   "id": "taylor-swift",
+   "name": "Taylor Swift",
+   "noun": "song",
+   "aliases": {
+    "Shake It Off": [
+     "Shake it off"
+    ],
+    "All Too Well": [
+     "All Too Well 10 Minute Version"
+    ],
+    "...Ready For It?": [
+     "Ready for It"
+    ],
+    "Look What You Made Me Do": [
+     "LWYMMD"
+    ],
+    "We Are Never Ever Getting Back Together": [
+     "We Are Never Getting Back Together"
+    ],
+    "I Knew You Were Trouble": [
+     "I Knew You Were Trouble."
+    ]
+   },
+   "questions": [
+    {
+     "id": "ts-songs",
+     "text": "Name a Taylor Swift song",
+     "fandom": {
+      "wiki": "taylorswift",
+      "any": [
+       "Songs written by Taylor Swift",
+       "Songs produced by Taylor Swift"
+      ],
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Any song she wrote or released, e.g. Love Story, Cruel Summer"
+    },
+    {
+     "id": "ts-fearless",
+     "text": "Name a song from Fearless",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Fearless songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Including Taylor's Version and vault tracks, e.g. Love Story, You Belong with Me"
+    },
+    {
+     "id": "ts-red",
+     "text": "Name a song from Red",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Red songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Including Taylor's Version and vault tracks, e.g. All Too Well, 22",
+     "add": [
+      [
+       "Red",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "ts-speak-now",
+     "text": "Name a song from Speak Now",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Speak Now songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Enchanted, Mine"
+    },
+    {
+     "id": "ts-1989",
+     "text": "Name a song from 1989",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "1989 songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Blank Space, Style"
+    },
+    {
+     "id": "ts-rep-lover",
+     "text": "Name a song from Reputation or Lover",
+     "fandom": {
+      "wiki": "taylorswift",
+      "any": [
+       "Reputation songs",
+       "Lover songs"
+      ],
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Delicate, Cruel Summer",
+     "add": [
+      [
+       "Lover",
+       2
+      ]
+     ]
+    },
+    {
+     "id": "ts-folklore-evermore",
+     "text": "Name a song from Folklore or Evermore",
+     "fandom": {
+      "wiki": "taylorswift",
+      "any": [
+       "Folklore songs",
+       "Evermore songs"
+      ],
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. cardigan, willow"
+    },
+    {
+     "id": "ts-midnights",
+     "text": "Name a song from Midnights",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Midnights songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Anti-Hero, Karma"
+    },
+    {
+     "id": "ts-ttpd",
+     "text": "Name a song from The Tortured Poets Department",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "The Tortured Poets Department songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Fortnight, Down Bad"
+    },
+    {
+     "id": "ts-vault",
+     "text": "Name a From the Vault song",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "From The Vault songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Unreleased tracks from the Taylor's Version re-records, e.g. \"Slut!\", All Too Well"
+    },
+    {
+     "id": "ts-unreleased",
+     "text": "Name an unreleased Taylor Swift song",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Unreleased songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Songs that leaked or were performed but never released"
+    },
+    {
+     "id": "ts-collabs",
+     "text": "Name a Taylor Swift collaboration",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Collaborations",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Songs with or featuring other artists, e.g. Exile, Snow on the Beach"
+    },
+    {
+     "id": "ts-covers",
+     "text": "Name a song Taylor Swift has covered",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Covers",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Untouchable, Apologize"
+    },
+    {
+     "id": "ts-friends",
+     "text": "Name a famous friend of Taylor Swift",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Friends"
+     },
+     "note": "e.g. Selena Gomez, Blake Lively"
+    },
+    {
+     "id": "ts-collaborators",
+     "text": "Name an artist Taylor Swift has worked with",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Collaborators"
+     },
+     "note": "e.g. Ed Sheeran, Bon Iver"
+    },
+    {
+     "id": "ts-opening-acts",
+     "text": "Name a Taylor Swift opening act",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Opening acts"
+     },
+     "note": "Artists who opened her tours, e.g. Sabrina Carpenter"
+    },
+    {
+     "id": "ts-antonoff",
+     "text": "Name a song Jack Antonoff produced for Taylor",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Songs produced by Jack Antonoff",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Out of the Woods, Anti-Hero"
+    },
+    {
+     "id": "ts-max-martin",
+     "text": "Name a song Max Martin produced for Taylor",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Songs produced by Max Martin",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Shake It Off, Blank Space"
+    },
+    {
+     "id": "ts-dessner",
+     "text": "Name a song Aaron Dessner produced for Taylor",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Songs produced by Aaron Dessner",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. willow, the 1"
+    },
+    {
+     "id": "ts-pre-debut",
+     "text": "Name a Taylor Swift song from before 2006",
+     "fandom": {
+      "wiki": "taylorswift",
+      "any": [
+       "2003 songs",
+       "2004 songs",
+       "2005 songs"
+      ],
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Early and demo songs from before her first album"
+    },
+    {
+     "id": "ts-bonus",
+     "text": "Name a Taylor Swift bonus track",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Bonus Tracks",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Deluxe and bonus edition tracks"
+    },
+    {
+     "id": "ts-filmography",
+     "text": "Name a movie or show Taylor Swift appeared in",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "Filmography",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Valentine's Day, Cats"
+    },
+    {
+     "id": "ts-2021",
+     "text": "Name a Taylor Swift song released in 2021",
+     "fandom": {
+      "wiki": "taylorswift",
+      "cat": "2021 songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Mostly Fearless and Red (Taylor's Version) tracks"
+    }
+   ]
+  },
+  {
+   "id": "jujutsu-kaisen",
+   "name": "Jujutsu Kaisen",
+   "noun": "character",
+   "aliases": {
+    "Sukuna": [
+     "Ryomen Sukuna",
+     "Ryomen"
+    ],
+    "Satoru Gojo": [
+     "Gojo"
+    ],
+    "Yuji Itadori": [
+     "Itadori",
+     "Yuji"
+    ],
+    "Megumi Fushiguro": [
+     "Megumi"
+    ],
+    "Nobara Kugisaki": [
+     "Nobara"
+    ],
+    "Suguru Geto": [
+     "Geto",
+     "Getou"
+    ],
+    "Kento Nanami": [
+     "Nanami"
+    ],
+    "Aoi Todo": [
+     "Todo",
+     "Todou"
+    ],
+    "Toji Fushiguro": [
+     "Toji"
+    ],
+    "Yuta Okkotsu": [
+     "Yuta"
+    ],
+    "Kenjaku": [
+     "Pseudo-Geto"
+    ],
+    "Hollow Technique: Purple": [
+     "Hollow Purple",
+     "Purple"
+    ],
+    "Cursed Technique Lapse: Blue": [
+     "Blue"
+    ],
+    "Cursed Technique Reversal: Red": [
+     "Red"
+    ],
+    "Kinji Hakari": [
+     "Hakari"
+    ],
+    "Hajime Kashimo": [
+     "Kashimo"
+    ]
+   },
+   "questions": [
+    {
+     "id": "jjk-characters",
+     "text": "Name a Jujutsu Kaisen character",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Characters"
+     },
+     "note": "e.g. Gojo, Sukuna"
+    },
+    {
+     "id": "jjk-sorcerers",
+     "text": "Name a jujutsu sorcerer",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Jujutsu Sorcerers"
+     },
+     "note": "e.g. Gojo, Megumi"
+    },
+    {
+     "id": "jjk-female",
+     "text": "Name a female Jujutsu Kaisen character",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Female"
+     },
+     "note": "e.g. Nobara, Maki"
+    },
+    {
+     "id": "jjk-male",
+     "text": "Name a male Jujutsu Kaisen character",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Male"
+     },
+     "note": "e.g. Yuji, Toji"
+    },
+    {
+     "id": "jjk-students",
+     "text": "Name a jujutsu student",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Students"
+     },
+     "note": "Tokyo or Kyoto Jujutsu High, e.g. Yuji, Todo"
+    },
+    {
+     "id": "jjk-curses",
+     "text": "Name a cursed spirit",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Cursed Spirits"
+     },
+     "note": "e.g. Mahito, Jogo"
+    },
+    {
+     "id": "jjk-curse-users",
+     "text": "Name a curse user",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Curse Users"
+     },
+     "note": "Sorcerers who work against jujutsu society, e.g. Geto"
+    },
+    {
+     "id": "jjk-culling",
+     "text": "Name a Culling Game player",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Culling Game Players"
+     },
+     "note": "e.g. Hiromi Higuruma, Hajime Kashimo"
+    },
+    {
+     "id": "jjk-innate",
+     "text": "Name an innate technique",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Innate Techniques",
+      "people": false
+     },
+     "note": "e.g. Limitless, Ten Shadows",
+     "add": [
+      [
+       "Limitless",
+       1
+      ],
+      [
+       "Ten Shadows Technique|Ten Shadows",
+       1
+      ]
+     ]
+    },
+    {
+     "id": "jjk-extension",
+     "text": "Name a technique extension or move",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Extension Techniques",
+      "people": false
+     },
+     "note": "e.g. Piercing Blood, Hollow Technique: Purple"
+    },
+    {
+     "id": "jjk-non-sorcerers",
+     "text": "Name a non-sorcerer in Jujutsu Kaisen",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Non-Sorcerers"
+     },
+     "note": "People without cursed techniques, e.g. Toji"
+    },
+    {
+     "id": "jjk-terms",
+     "text": "Name a Jujutsu Kaisen term",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Terminology",
+      "people": false
+     },
+     "note": "e.g. Domain Expansion, Cursed Energy"
+    },
+    {
+     "id": "jjk-tokyo-high",
+     "text": "Name someone from Tokyo Jujutsu High",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "any": [
+       "Tokyo Jujutsu High",
+       "Kyoto Jujutsu High"
+      ]
+     },
+     "note": "Students and teachers, e.g. Gojo, Panda"
+    },
+    {
+     "id": "jjk-zenin",
+     "text": "Name a member of the Zenin family",
+     "fandom": {
+      "wiki": "jujutsu-kaisen",
+      "cat": "Zenin Family"
+     },
+     "note": "e.g. Maki, Naoya"
+    }
+   ]
+  },
+  {
+   "id": "kpop",
+   "name": "K-pop",
+   "noun": "idol",
+   "aliases": {
+    "Jung Kook": [
+     "Jungkook",
+     "JK"
+    ],
+    "Rosé": [
+     "Rose",
+     "Rosie"
+    ],
+    "BLACKPINK": [
+     "Black Pink"
+    ],
+    "Stray Kids": [
+     "SKZ"
+    ],
+    "Girls' Generation": [
+     "SNSD"
+    ],
+    "Taeyeon": [
+     "Kim Taeyeon"
+    ],
+    "Lisa": [
+     "Lalisa"
+    ],
+    "V": [
+     "Taehyung",
+     "Kim Taehyung"
+    ],
+    "RM": [
+     "Namjoon",
+     "Rap Monster"
+    ],
+    "Jimin": [
+     "Park Jimin"
+    ],
+    "Suga": [
+     "Yoongi",
+     "Agust D"
+    ],
+    "Jin": [
+     "Seokjin"
+    ],
+    "J-Hope": [
+     "Hoseok",
+     "jhope"
+    ],
+    "I-dle": [
+     "(G)I-DLE",
+     "GIDLE",
+     "G-IDLE"
+    ],
+    "IZ*ONE": [
+     "IZONE"
+    ],
+    "NewJeans": [
+     "New Jeans"
+    ],
+    "LE SSERAFIM": [
+     "Le Sserafim",
+     "Sserafim"
+    ]
+   },
+   "questions": [
+    {
+     "id": "kpop-girl-groups",
+     "text": "Name a K-pop girl group",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "Female groups",
+      "people": false
+     },
+     "note": "e.g. BLACKPINK, TWICE"
+    },
+    {
+     "id": "kpop-boy-groups",
+     "text": "Name a K-pop boy group",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "Male groups",
+      "people": false
+     },
+     "note": "e.g. BTS, Stray Kids"
+    },
+    {
+     "id": "kpop-female-idols",
+     "text": "Name a female K-pop idol",
+     "fandom": {
+      "wiki": "kpop",
+      "any": [
+       "Female singers",
+       "Female rappers"
+      ]
+     },
+     "note": "Group members or soloists, e.g. Jennie, Karina"
+    },
+    {
+     "id": "kpop-male-idols",
+     "text": "Name a male K-pop idol",
+     "fandom": {
+      "wiki": "kpop",
+      "any": [
+       "Male singers",
+       "Male rappers"
+      ]
+     },
+     "note": "Group members or soloists, e.g. Jungkook, Felix"
+    },
+    {
+     "id": "kpop-female-soloists",
+     "text": "Name a female K-pop soloist",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "Female soloists"
+     },
+     "note": "e.g. IU, Taeyeon"
+    },
+    {
+     "id": "kpop-male-soloists",
+     "text": "Name a male K-pop soloist",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "Male soloists"
+     },
+     "note": "e.g. G-Dragon, Taemin"
+    },
+    {
+     "id": "kpop-rappers",
+     "text": "Name a K-pop rapper",
+     "fandom": {
+      "wiki": "kpop",
+      "any": [
+       "Male rappers",
+       "Female rappers"
+      ]
+     },
+     "note": "e.g. RM, Lisa"
+    },
+    {
+     "id": "kpop-sm",
+     "text": "Name an SM Entertainment artist",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "SM Entertainment"
+     },
+     "note": "e.g. EXO, aespa"
+    },
+    {
+     "id": "kpop-jyp",
+     "text": "Name a JYP Entertainment artist",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "JYP Entertainment"
+     },
+     "note": "e.g. TWICE, Stray Kids"
+    },
+    {
+     "id": "kpop-yg",
+     "text": "Name a YG Entertainment artist",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "YG Entertainment"
+     },
+     "note": "e.g. BIGBANG, BLACKPINK"
+    },
+    {
+     "id": "kpop-starship",
+     "text": "Name a Starship Entertainment artist",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "Starship Entertainment"
+     },
+     "note": "e.g. IVE, MONSTA X"
+    },
+    {
+     "id": "kpop-hybe",
+     "text": "Name a HYBE artist",
+     "fandom": {
+      "wiki": "kpop",
+      "any": [
+       "HYBE",
+       "Pledis Entertainment"
+      ]
+     },
+     "note": "Including Big Hit, Pledis and other HYBE labels, e.g. BTS, SEVENTEEN"
+    },
+    {
+     "id": "kpop-survival",
+     "text": "Name a K-pop survival show",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "Survival shows",
+      "people": false
+     },
+     "note": "e.g. Produce 101, I-LAND"
+    },
+    {
+     "id": "kpop-produce",
+     "text": "Name a Produce 101 contestant (any season)",
+     "fandom": {
+      "wiki": "kpop",
+      "any": [
+       "Produce 101",
+       "Produce 101 Season 2",
+       "Produce 48",
+       "Produce X 101"
+      ]
+     },
+     "note": "e.g. Kang Daniel, Jeon Somi"
+    },
+    {
+     "id": "kpop-twice-songs",
+     "text": "Name a TWICE song",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "TWICE songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Turn It Up, Cheer Up"
+    },
+    {
+     "id": "kpop-ive-songs",
+     "text": "Name an IVE song",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "IVE songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. LOVE DIVE, I AM"
+    },
+    {
+     "id": "kpop-itzy-songs",
+     "text": "Name an ITZY song",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "ITZY songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Wannabe, Icy"
+    },
+    {
+     "id": "kpop-bts",
+     "text": "Name a BTS song or member",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "BTS"
+     },
+     "note": "Songs, albums or members, e.g. Dynamite, Jungkook"
+    },
+    {
+     "id": "kpop-straykids",
+     "text": "Name a Stray Kids song or member",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "Stray Kids"
+     },
+     "note": "Songs, albums or members, e.g. Bang Chan, Felix"
+    },
+    {
+     "id": "kpop-seventeen",
+     "text": "Name a SEVENTEEN song or member",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "SEVENTEEN"
+     },
+     "note": "Songs, albums, units or members, e.g. Hoshi, Mingyu"
+    },
+    {
+     "id": "kpop-blackpink",
+     "text": "Name a BLACKPINK song or member",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "BLACKPINK"
+     },
+     "note": "e.g. How You Like That, Rosé"
+    },
+    {
+     "id": "kpop-born-2000",
+     "text": "Name a K-pop idol born in 2000",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "2000 births"
+     },
+     "note": "e.g. Haechan, Yeji"
+    },
+    {
+     "id": "kpop-born-97",
+     "text": "Name a K-pop idol born in 1997",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "1997 births"
+     },
+     "note": "e.g. Jungkook, Mingyu"
+    },
+    {
+     "id": "kpop-debut-2018",
+     "text": "Name a K-pop act that debuted in 2018",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "2018 debuts",
+      "people": false
+     },
+     "note": "Groups or soloists, e.g. Stray Kids, IZ*ONE"
+    },
+    {
+     "id": "kpop-debut-2022",
+     "text": "Name a K-pop act that debuted in 2022",
+     "fandom": {
+      "wiki": "kpop",
+      "cat": "2022 debuts",
+      "people": false
+     },
+     "note": "Groups or soloists, e.g. NewJeans, LE SSERAFIM"
+    }
+   ]
+  },
+  {
+   "id": "disney-channel",
+   "name": "Disney Channel",
+   "noun": "character",
+   "aliases": {
+    "Heinz Doofenshmirtz": [
+     "Doofenshmirtz",
+     "Doof",
+     "Dr. Doofenshmirtz"
+    ],
+    "Perry the Platypus": [
+     "Perry",
+     "Agent P"
+    ],
+    "Phineas Flynn": [
+     "Phineas"
+    ],
+    "Ferb Fletcher": [
+     "Ferb"
+    ],
+    "Miley Stewart": [
+     "Hannah Montana",
+     "Miley"
+    ],
+    "Alex Russo": [
+     "Alex"
+    ],
+    "Dipper Pines": [
+     "Dipper"
+    ],
+    "Mabel Pines": [
+     "Mabel"
+    ],
+    "Stan Pines": [
+     "Grunkle Stan",
+     "Stan"
+    ],
+    "Bill Cipher": [
+     "Bill"
+    ],
+    "Ron Stoppable": [
+     "Ron"
+    ],
+    "Kim Possible": [
+     "Kim"
+    ],
+    "Troy Bolton": [
+     "Troy"
+    ],
+    "Sharpay Evans": [
+     "Sharpay"
+    ],
+    "Gabriella Montez": [
+     "Gabriella"
+    ],
+    "Zack Martin": [
+     "Zack"
+    ],
+    "Cody Martin": [
+     "Cody"
+    ],
+    "London Tipton": [
+     "London"
+    ],
+    "Raven Baxter": [
+     "Raven"
+    ],
+    "Luz Noceda": [
+     "Luz"
+    ],
+    "Eda Clawthorne": [
+     "Eda"
+    ],
+    "Marion Moseby": [
+     "Moseby",
+     "Mr. Moseby"
+    ]
+   },
+   "questions": [
+    {
+     "id": "dc-shows",
+     "text": "Name a Disney Channel show",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Disney Channel shows",
+      "people": false
+     },
+     "note": "Live-action or animated, e.g. Hannah Montana, Gravity Falls"
+    },
+    {
+     "id": "dc-dcoms",
+     "text": "Name a Disney Channel Original Movie",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Disney Channel films",
+      "people": false
+     },
+     "note": "e.g. High School Musical, Camp Rock"
+    },
+    {
+     "id": "dc-actors",
+     "text": "Name a Disney Channel actor or actress",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Disney Channel Actors and Actresses",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ]
+     },
+     "note": "e.g. Selena Gomez, Zendaya"
+    },
+    {
+     "id": "dc-phineas",
+     "text": "Name a Phineas and Ferb character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Phineas and Ferb characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Phineas and Ferb characters",
+       "Phineas and Ferb people",
+       "Phineas and Ferb"
+      ]
+     },
+     "note": "e.g. Perry the Platypus, Dr. Doofenshmirtz"
+    },
+    {
+     "id": "dc-kim-possible",
+     "text": "Name a Kim Possible character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Kim Possible characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Kim Possible characters",
+       "Kim Possible people",
+       "Kim Possible"
+      ]
+     },
+     "note": "e.g. Ron Stoppable, Shego"
+    },
+    {
+     "id": "dc-gravity-falls",
+     "text": "Name a Gravity Falls character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Gravity Falls characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Gravity Falls characters",
+       "Gravity Falls people",
+       "Gravity Falls"
+      ]
+     },
+     "note": "e.g. Dipper, Bill Cipher"
+    },
+    {
+     "id": "dc-amphibia",
+     "text": "Name an Amphibia character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Amphibia characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Amphibia characters",
+       "Amphibia people",
+       "Amphibia"
+      ]
+     },
+     "note": "e.g. Anne, Sprig"
+    },
+    {
+     "id": "dc-suite-life",
+     "text": "Name a Suite Life character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "The Suite Life characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "The Suite Life characters",
+       "The Suite Life people",
+       "The Suite Life"
+      ]
+     },
+     "note": "Either show, e.g. Zack, London Tipton"
+    },
+    {
+     "id": "dc-descendants",
+     "text": "Name a Descendants character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Descendants characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Descendants characters",
+       "Descendants people",
+       "Descendants"
+      ]
+     },
+     "note": "e.g. Mal, Evie"
+    },
+    {
+     "id": "dc-wizards",
+     "text": "Name a Wizards of Waverly Place character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Wizards of Waverly Place characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Wizards of Waverly Place characters",
+       "Wizards of Waverly Place people",
+       "Wizards of Waverly Place"
+      ]
+     },
+     "note": "e.g. Alex Russo, Justin"
+    },
+    {
+     "id": "dc-big-city-greens",
+     "text": "Name a Big City Greens character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Big City Greens characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Big City Greens characters",
+       "Big City Greens people",
+       "Big City Greens"
+      ]
+     },
+     "note": "e.g. Cricket, Tilly"
+    },
+    {
+     "id": "dc-good-luck-charlie",
+     "text": "Name a Good Luck Charlie character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Good Luck Charlie characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Good Luck Charlie characters",
+       "Good Luck Charlie people",
+       "Good Luck Charlie"
+      ]
+     },
+     "note": "e.g. Teddy, Charlie"
+    },
+    {
+     "id": "dc-star-vs",
+     "text": "Name a Star vs. the Forces of Evil character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Star vs. the Forces of Evil characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Star vs. the Forces of Evil characters",
+       "Star vs. the Forces of Evil people",
+       "Star vs. the Forces of Evil"
+      ]
+     },
+     "note": "e.g. Star Butterfly, Marco"
+    },
+    {
+     "id": "dc-hsmtmts",
+     "text": "Name a High School Musical character (movies or series)",
+     "fandom": {
+      "wiki": "disney",
+      "any": [
+       "High School Musical characters",
+       "High School Musical: The Musical: The Series characters"
+      ],
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "High School Musical characters",
+       "High School Musical people",
+       "High School Musical",
+       "High School Musical: The Musical: The Series characters",
+       "High School Musical: The Musical: The Series people",
+       "High School Musical: The Musical: The Series"
+      ]
+     },
+     "note": "e.g. Troy, Sharpay"
+    },
+    {
+     "id": "dc-jessie",
+     "text": "Name a Jessie character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Jessie characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Jessie characters",
+       "Jessie people",
+       "Jessie"
+      ]
+     },
+     "note": "e.g. Jessie, Zuri"
+    },
+    {
+     "id": "dc-raven",
+     "text": "Name a That's So Raven or Raven's Home character",
+     "fandom": {
+      "wiki": "disney",
+      "any": [
+       "That's So Raven characters",
+       "Raven's Home characters"
+      ],
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "That's So Raven characters",
+       "That's So Raven people",
+       "That's So Raven",
+       "Raven's Home characters",
+       "Raven's Home people",
+       "Raven's Home"
+      ]
+     },
+     "note": "e.g. Raven, Chelsea"
+    },
+    {
+     "id": "dc-shake-it-up",
+     "text": "Name a Shake It Up character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Shake It Up characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Shake It Up characters",
+       "Shake It Up people",
+       "Shake It Up"
+      ]
+     },
+     "note": "e.g. CeCe, Rocky"
+    },
+    {
+     "id": "dc-hannah",
+     "text": "Name a Hannah Montana character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Hannah Montana characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Hannah Montana characters",
+       "Hannah Montana people",
+       "Hannah Montana"
+      ]
+     },
+     "note": "e.g. Miley, Lilly"
+    },
+    {
+     "id": "dc-owl-house",
+     "text": "Name an Owl House character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "The Owl House characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "The Owl House characters",
+       "The Owl House people",
+       "The Owl House"
+      ]
+     },
+     "note": "e.g. Luz, Eda"
+    },
+    {
+     "id": "dc-austin-ally",
+     "text": "Name an Austin & Ally character",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Austin & Ally characters",
+      "not": [
+       "Holiday figures",
+       "Legendary creatures",
+       "Species",
+       "Character groups",
+       "Characters in the Disney animated features canon"
+      ],
+      "rankWithin": [
+       "Austin & Ally characters",
+       "Austin & Ally people",
+       "Austin & Ally"
+      ]
+     },
+     "note": "e.g. Austin, Ally"
+    },
+    {
+     "id": "dc-hsm-songs",
+     "text": "Name a High School Musical song",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "High School Musical songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "Movies or series, e.g. Breaking Free"
+    },
+    {
+     "id": "dc-hannah-songs",
+     "text": "Name a Hannah Montana song",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Hannah Montana songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. The Best of Both Worlds"
+    },
+    {
+     "id": "dc-camp-rock",
+     "text": "Name a Camp Rock song",
+     "fandom": {
+      "wiki": "disney",
+      "cat": "Camp Rock songs",
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. This Is Me"
+    },
+    {
+     "id": "dc-pnf-songs",
+     "text": "Name a Phineas and Ferb song",
+     "fandom": {
+      "wiki": "disney",
+      "any": [
+       "Season 1 Phineas and Ferb songs",
+       "Season 2 Phineas and Ferb songs",
+       "Season 3 Phineas and Ferb songs",
+       "Season 4 Phineas and Ferb songs"
+      ],
+      "people": false,
+      "rank": "length"
+     },
+     "note": "e.g. Gitchee Gitchee Goo"
+    }
+   ]
+  },
+  {
+   "id": "nfl",
+   "name": "NFL",
+   "noun": "football player",
+   "people": true,
+   "wikidata": {
+    "class": "American football player",
+    "rel": "occupation"
+   },
+   "minLinks": 10,
+   "questions": [
+    {
+     "id": "nfl-teams",
+     "text": "Name an NFL team",
+     "wikidata": {
+      "pattern": "?item wdt:P118 wd:Q1215884 . ?item wdt:P31 wd:Q17156793 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "Full or short names, e.g. Chiefs, Cowboys"
+    },
+    {
+     "id": "nfl-stadiums",
+     "text": "Name an NFL stadium",
+     "wikidata": {
+      "pattern": "?t wdt:P118 wd:Q1215884 . ?t wdt:P115 ?item ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Lambeau Field, AT&T Stadium"
+    },
+    {
+     "id": "nfl-hof",
+     "text": "Name a Pro Football Hall of Famer",
+     "wikidata": {
+      "pattern": "?item wdt:P166 wd:Q778412 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "Players, coaches or executives, e.g. Jerry Rice, Vince Lombardi"
+    },
+    {
+     "id": "nfl-heisman",
+     "text": "Name a Heisman Trophy winner",
+     "wikidata": {
+      "pattern": "?item wdt:P166 wd:Q1035067 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "College football's top award, e.g. Lamar Jackson, Joe Burrow"
+    },
+    {
+     "id": "nfl-qb",
+     "text": "Name an NFL quarterback",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 ?t . ?t wdt:P118 wd:Q1215884 . ?item wdt:P413 wd:Q622747 ."
+     },
+     "min": 5,
+     "max": 250,
+     "note": "Any era, e.g. Tom Brady, Patrick Mahomes"
+    },
+    {
+     "id": "nfl-wr",
+     "text": "Name an NFL wide receiver",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 ?t . ?t wdt:P118 wd:Q1215884 . ?item wdt:P413 wd:Q918224 ."
+     },
+     "min": 5,
+     "max": 250,
+     "note": "Any era, e.g. Jerry Rice, Justin Jefferson"
+    },
+    {
+     "id": "nfl-rb",
+     "text": "Name an NFL running back",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 ?t . ?t wdt:P118 wd:Q1215884 . ?item wdt:P413 wd:Q912985 ."
+     },
+     "min": 5,
+     "max": 250,
+     "note": "Any era, e.g. Barry Sanders, Derrick Henry"
+    },
+    {
+     "id": "nfl-te",
+     "text": "Name an NFL tight end",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 ?t . ?t wdt:P118 wd:Q1215884 . ?item wdt:P413 wd:Q1153176 ."
+     },
+     "min": 4,
+     "max": 250,
+     "note": "Any era, e.g. Travis Kelce, Rob Gronkowski"
+    },
+    {
+     "id": "nfl-lb",
+     "text": "Name an NFL linebacker",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 ?t . ?t wdt:P118 wd:Q1215884 . ?item wdt:P413 wd:Q528145 ."
+     },
+     "min": 4,
+     "max": 250,
+     "note": "Any era, e.g. Ray Lewis, Lawrence Taylor"
+    },
+    {
+     "id": "nfl-chiefs",
+     "text": "Name someone who played for the Kansas City Chiefs",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 wd:Q223522 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Anyone on the roster, any era, e.g. Mahomes, Kelce"
+    },
+    {
+     "id": "nfl-cowboys",
+     "text": "Name someone who played for the Dallas Cowboys",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 wd:Q204862 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Anyone on the roster, any era, e.g. Troy Aikman, Dak Prescott"
+    },
+    {
+     "id": "nfl-patriots",
+     "text": "Name someone who played for the New England Patriots",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 wd:Q193390 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Anyone on the roster, any era, e.g. Brady, Gronkowski"
+    },
+    {
+     "id": "nfl-packers",
+     "text": "Name someone who played for the Green Bay Packers",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 wd:Q213837 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Anyone on the roster, any era, e.g. Favre, Rodgers"
+    },
+    {
+     "id": "nfl-steelers",
+     "text": "Name someone who played for the Pittsburgh Steelers",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 wd:Q191477 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Anyone on the roster, any era, e.g. Terry Bradshaw, Troy Polamalu"
+    },
+    {
+     "id": "nfl-niners",
+     "text": "Name someone who played for the San Francisco 49ers",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 wd:Q337758 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Anyone on the roster, any era, e.g. Joe Montana, Jerry Rice"
+    },
+    {
+     "id": "nfl-eagles",
+     "text": "Name someone who played for the Philadelphia Eagles",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P54 wd:Q219714 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Anyone on the roster, any era, e.g. Jalen Hurts, Michael Vick"
+    },
+    {
+     "id": "nfl-alabama",
+     "text": "Name a football player who went to Alabama",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P69 wd:Q492318 ."
+     },
+     "min": 2,
+     "max": 250,
+     "note": "e.g. Joe Namath, Derrick Henry"
+    },
+    {
+     "id": "nfl-ohio-state",
+     "text": "Name a football player who went to Ohio State",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q19204627 . ?item wdt:P69 wd:Q309331 ."
+     },
+     "min": 2,
+     "max": 250,
+     "note": "e.g. Joe Burrow, C.J. Stroud"
+    }
+   ],
+   "aliases": {
+    "San Francisco 49ers": [
+     "Niners",
+     "49ers"
+    ],
+    "Tom Brady": [
+     "TB12"
+    ],
+    "Patrick Mahomes": [
+     "Mahomes"
+    ],
+    "Travis Kelce": [
+     "Kelce"
+    ],
+    "Rob Gronkowski": [
+     "Gronk"
+    ],
+    "Lawrence Taylor": [
+     "LT"
+    ],
+    "Michael Vick": [
+     "Vick"
+    ],
+    "Brett Favre": [
+     "Favre"
     ]
    }
   }

@@ -279,7 +279,7 @@ async function buildWikidata(env, c) {
 }
 
 /* ---------------- Fandom wikis (MediaWiki API on <wiki>.fandom.com) ---------------- */
-// Question: { fandom: { wiki: "onepiece", cat: "Marines" | ["A","B"] (in all), any: [...] (in at least one), not: [...], deep: 1 (include subcategories), people: false (not names, so no one-word short forms), ask: "[[Prop::Value]]" (Semantic MediaWiki) } }
+// Question: { fandom: { wiki: "onepiece", cat: "Marines" | ["A","B"] (in all), any: [...] (in at least one), not: [...], deep: 1 (include subcategories), rank: "length", rankWithin: ["Show people"], people: false (not names, so no one-word short forms), ask: "[[Prop::Value]]" (Semantic MediaWiki) } }
 const FANDOM_OK = /^[a-z0-9-]{2,60}$/;
 async function fapi(wiki, params) {
   if (!FANDOM_OK.test(wiki)) throw new Error("bad fandom wiki name " + wiki);
@@ -287,8 +287,9 @@ async function fapi(wiki, params) {
   for (let i = 0; ; i++) {
     const r = await fetch(u, { headers: { "User-Agent": UA } });
     if (r.ok) return r.json();
-    if (i >= 3 || (r.status !== 429 && r.status < 500)) throw new Error(`${wiki}.fandom.com ${r.status}`);
-    await new Promise((res) => setTimeout(res, 2000 * (i + 1)));
+    if (i >= 6 || (r.status !== 429 && r.status < 500)) throw new Error(`${wiki}.fandom.com ${r.status}`);
+    const ra = +(r.headers.get("retry-after") || 0);
+    await new Promise((res) => setTimeout(res, Math.min(30000, Math.max(ra * 1000, 2000 * 2 ** i))));
   }
 }
 const catCache = new Map();
@@ -361,20 +362,22 @@ async function catPages(wiki, title) {
 // Popularity on a wiki: how many articles link to the page (main characters are linked from thousands,
 // minor ones from a handful). Counted up to 4000; page length breaks ties. Cached per wiki for the whole build.
 const linkCache = new Map();
-async function linkCount(wiki, title) {
+async function linkFrom(wiki, title) {
   const k = wiki + "|" + title;
   if (!linkCache.has(k)) linkCache.set(k, (async () => {
-    let n = 0, cont = {};
+    const out = [];
+    let cont = {};
     for (let i = 0; i < 8; i++) {
       const d = await fapi(wiki, { action: "query", list: "backlinks", bltitle: title, blnamespace: "0", bllimit: "500", blfilterredir: "nonredirects", ...cont });
-      n += (d.query?.backlinks || []).length;
+      for (const b of d.query?.backlinks || []) out.push(b.title);
       if (!d.continue) break;
       cont = d.continue;
     }
-    return n;
-  })().catch(() => 0));
+    return out;
+  })().catch(() => { linkCache.delete(k); return null; })); // unknown, not zero: don't rank it as obscure
   return linkCache.get(k);
 }
+const linkCount = async (wiki, title) => (await linkFrom(wiki, title) || []).length;
 async function poolMap(items, n, fn) {
   const out = new Array(items.length); let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
@@ -452,7 +455,14 @@ async function buildFandom(env, c) {
   // Overview pages filed in their own category ("Kidō" in Category:Kidō, "Miscellaneous Quincy") aren't answers.
   const own = new Set(used.map((c) => nkey(c.replace(/^Category:/, "")).replace(/s$/, "")));
   const cand = [...set].filter(([t, len]) => !JUNK_TITLE.test(t) && !/^miscellaneous\b/i.test(t) && !own.has(nkey(t).replace(/s$/, "")) && len >= (+f.minBytes || 0));
-  const links = await poolMap(cand, 8, ([t]) => linkCount(wiki, t));
+  // rank: "links" (default; how many articles link here) or "length" (better for songs, where list pages
+  // link every obscure track but famous singles have long articles).
+  // rankWithin: count only links from pages in these categories (a show's own pages), so crossover guests
+  // rank low and the show's main characters rank high.
+  const byLen = f.rank === "length";
+  let scope = null;
+  if (f.rankWithin) { scope = new Set(); for (const n of [].concat(f.rankWithin)) { const r = await resolveCat(wiki, n); if (r) for (const t of (await catMembers(wiki, r.title)).keys()) scope.add(t); } }
+  const links = byLen ? cand.map(() => 0) : await poolMap(cand, 3, async ([t]) => { let L = await linkFrom(wiki, t); if (!L) L = await linkFrom(wiki, t); if (!L) throw new Error(`couldn't count links for ${t} on ${wiki}.fandom.com`); return scope ? L.filter((x) => scope.has(x)).length * 10000 + Math.min(9999, L.length) : L.length; });
   const titles = cand.map(([t, len], i) => [t, len, links[i]]).sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, max);
   const answers = applyOverrides(fandomAnswers(titles, f.people !== false), c);
   const report = { at: today(), total: answers.length, wiki, cats: used, notes };

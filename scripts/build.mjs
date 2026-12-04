@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  MIN_ANSWERS, hash, slug, nkey, manualAnswers, applyOverrides, buildWikidata, buildFandom, fandomCategories, planTopic, buildTopicQuestion,
+  MIN_ANSWERS, hash, slug, nkey, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion,
 } from "../src/build-lib.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -126,7 +126,7 @@ for (const t of buildOrder) {
     considered.add(q.id);
     // RANK_V: bump when the way answers are ranked changes, so those questions rebuild.
     const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links2" : ""))), old = prevQ.get(q.id);
-    if (skipTopic || (FAST && !q.answers && !q.fandom)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
+    if (skipTopic || (FAST && !q.answers && !q.fandom && !q.yc)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
     const run = async (last) => {
@@ -135,6 +135,8 @@ for (const t of buildOrder) {
         let built;
         if (q.answers) {
           built = { answers: applyOverrides(manualAnswers(q), q), report: { at: today, total: 0 }, source: null };
+        } else if (q.yc) {
+          built = await buildYC(env, q);
         } else if (q.fandom) {
           built = await buildFandom(env, q);
           fandomLog.push({ id: q.id, text: q.text, cats: built.report.cats, notes: built.report.notes, n: built.answers.length });

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T11:33:40.876Z",
+ "built": "2026-12-04T17:23:19.270Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -1087,6 +1087,20 @@
    "at": "2026-12-04"
   },
   {
+   "topic": "Silicon Valley",
+   "id": "yc-companies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Silicon Valley",
+   "id": "yc-fintech",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
    "topic": "Books & Literature",
    "id": "topic:books",
    "status": "hidden",
@@ -1145,6 +1159,13 @@
   {
    "topic": "Jujutsu Kaisen",
    "id": "topic:jujutsu-kaisen",
+   "status": "hidden",
+   "msg": "13 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Silicon Valley",
+   "id": "topic:silicon-valley",
    "status": "hidden",
    "msg": "13 questions (needs 20)",
    "at": "2026-12-04"

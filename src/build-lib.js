@@ -469,6 +469,49 @@ async function buildFandom(env, c) {
   if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})${notes.length ? "; " + notes.join("; ") : ""}`);
   return { answers, report, source: { type: "fandom", wiki, cats: used } };
 }
+// Y Combinator companies, from the community feed at yc-oss.github.io (YC's own directory index, refreshed daily).
+// c.yc: { industry, tag, status, top, max } — each filter optional; industry/tag may be lists (any of).
+// Fame is approximated by YC's "top company" flag, then team size.
+let ycAll = null;
+async function ycCompanies() {
+  if (ycAll) return ycAll;
+  let last = "";
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await fetch("https://yc-oss.github.io/api/companies/all.json", { headers: { "User-Agent": UA }, signal: AbortSignal.timeout(120000) });
+      if (r.ok) return (ycAll = await r.json());
+      last = "YC list " + r.status;
+    } catch (e) { last = String(e.message || e); }
+    await new Promise((ok) => setTimeout(ok, 5000 * (i + 1)));
+  }
+  throw new Error(last || "couldn't load the YC company list");
+}
+const tierOfR = (r) => (r < 0.1 ? 1 : r < 0.3 ? 2 : r < 0.6 ? 3 : r < 0.85 ? 4 : 5);
+async function buildYC(env, c) {
+  const f = c.yc || {}, low = (x) => [].concat(x || []).map((v) => String(v).toLowerCase());
+  const inds = low(f.industry), tags = low(f.tag), st = low(f.status);
+  const max = Math.min(1500, Math.max(20, +f.max || 600));
+  const rows = (await ycCompanies()).filter((x) => x && x.name && !x.nonprofit &&
+    (!inds.length || [x.industry, x.subindustry, ...(x.industries || [])].some((v) => inds.includes(String(v || "").toLowerCase()))) &&
+    (!tags.length || (x.tags || []).some((v) => tags.includes(String(v).toLowerCase()))) &&
+    (!st.length || st.includes(String(x.status || "").toLowerCase())) &&
+    (!f.top || x.top_company));
+  rows.sort((a, b) => (b.top_company ? 1 : 0) - (a.top_company ? 1 : 0) || (+b.team_size || 0) - (+a.team_size || 0));
+  const seen = new Set(), list = [];
+  for (const x of rows) { const k = nkey(x.name); if (!k || seen.has(k)) continue; seen.add(k); list.push(x); if (list.length >= max) break; }
+  const n = list.length;
+  let answers = list.map((x, i) => {
+    const al = new Set((x.former_names || []).filter(Boolean).map(String));
+    const bare = String(x.name).replace(/(\s+(ai|inc\.?|labs|hq)|\.(ai|com|io|co|so|dev|app))$/i, "").trim();
+    if (bare !== x.name && nkey(bare).length >= 4) al.add(bare);
+    const r = n > 1 ? +(i / (n - 1)).toFixed(3) : 0;
+    return { name: String(x.name).slice(0, 60), aliases: [...al].slice(0, 6), r, tier: tierOfR(r) };
+  });
+  answers = applyOverrides(answers, c);
+  const report = { at: today(), total: answers.length, matched: rows.length };
+  if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})`);
+  return { answers, report, source: { type: "yc", filter: { industry: f.industry || null, tag: f.tag || null, status: f.status || null } } };
+}
 // Categories with 15+ pages on a wiki, saved by the build so question ideas can be checked against real ones.
 async function fandomCategories(wiki) {
   const out = [];
@@ -671,4 +714,4 @@ async function buildTopicQuestion(env, spec) {
   return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
 }
 
-export { MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, fandomCategories, planTopic, buildTopicQuestion, playtest };
+export { MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };

@@ -48,7 +48,8 @@
      "id": "board-games",
      "text": "Name a board game",
      "wikidata": {
-      "class": "board game"
+      "class": "board game",
+      "rel": "any"
      }
     },
     {
@@ -159,7 +160,7 @@
      "text": "Name a musical instrument",
      "wikidata": {
       "class": "musical instrument",
-      "rel": "instance+sub"
+      "rel": "any"
      },
      "min": 3
     },
@@ -188,7 +189,8 @@
    "id": "food",
    "name": "Food",
    "wikidata": {
-    "class": "dish"
+    "class": "dish",
+    "rel": "any"
    },
    "noun": "dish",
    "minLinks": 8,
@@ -204,7 +206,8 @@
      "id": "cheeses",
      "text": "Name a cheese",
      "wikidata": {
-      "class": "cheese"
+      "class": "cheese",
+      "rel": "any"
      }
     },
     {
@@ -221,7 +224,7 @@
      "text": "Name a type of bread",
      "wikidata": {
       "class": "bread",
-      "rel": "instance+sub"
+      "rel": "any"
      },
      "min": 3
     },
@@ -230,7 +233,7 @@
      "text": "Name a sauce",
      "wikidata": {
       "class": "sauce",
-      "rel": "instance+sub"
+      "rel": "any"
      },
      "min": 3
     },
@@ -239,7 +242,7 @@
      "text": "Name a dessert",
      "wikidata": {
       "class": "dessert",
-      "rel": "instance+sub"
+      "rel": "any"
      },
      "min": 3
     },
@@ -248,10 +251,22 @@
      "text": "Name a soup",
      "wikidata": {
       "class": "soup",
-      "rel": "instance+sub"
+      "rel": "any"
      },
      "min": 3
     }
+   ],
+   "skipGenerated": [
+    "p186-water",
+    "p186-table-salt",
+    "p186-sugar",
+    "p186-flour",
+    "p186-egg-as-food",
+    "p186-meat",
+    "p31-food",
+    "p31-type-of-food-or-dish",
+    "p276-",
+    "p17-"
    ]
   },
   {
@@ -356,7 +371,7 @@
      "text": "Name a sport",
      "wikidata": {
       "class": "sport",
-      "rel": "instance+sub"
+      "rel": "any"
      },
      "min": 3
     },
@@ -417,10 +432,31 @@
    "id": "gamechars",
    "name": "Video Game Characters",
    "wikidata": {
-    "class": "video game character"
+    "class": "video game character",
+    "rel": "any"
    },
    "noun": "video game character",
-   "minLinks": 3
+   "minLinks": 3,
+   "remove": [
+    "non-player character",
+    "player character",
+    "boss",
+    "playable character",
+    "video game character"
+   ],
+   "skipGenerated": [
+    "p725",
+    "p4969",
+    "based-on",
+    "p175",
+    "p170",
+    "decade-",
+    "p27-",
+    "p31-fictional-human",
+    "p31-comics-character",
+    "p31-film-character",
+    "p31-television-character"
+   ]
   },
   {
    "id": "cars",
@@ -756,6 +792,12 @@
      },
      "min": 5
     }
+   ],
+   "skipGenerated": [
+    "based-on",
+    "p31-yo-kai",
+    "p31-school-of-buddhism",
+    "p17-"
    ]
   },
   {
@@ -805,7 +847,7 @@
      "text": "Name a mythical creature",
      "wikidata": {
       "class": "legendary creature",
-      "rel": "instance+sub"
+      "rel": "any"
      },
      "min": 15
     }

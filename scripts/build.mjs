@@ -157,12 +157,15 @@ for (const t of content.topics || []) {
     if (plan) {
       plans[t.id] = plan;
       const seen = new Set();
+      // skipGenerated: generated question keys (prefixes) a topic leaves out, e.g. "p186-water".
+      const skipG = (t.skipGenerated || []).map(String);
       for (const sp of plan.specs) {
+        if (skipG.some((k) => slug(sp.key).startsWith(k) || sp.key.startsWith(k))) continue;
         const id = (t.id + "-" + slug(sp.key)).slice(0, 48).replace(/-$/, "");
         if (seen.has(id)) continue;
         seen.add(id);
         considered.add(id);
-        const spec = { ...sp, ...(t.people ? { people: true } : {}), topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
+        const spec = { ...sp, ...(t.people ? { people: true } : {}), ...(t.remove ? { remove: t.remove } : {}), topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
         const h = String(hash(JSON.stringify(spec))), old = prevQ.get(id);
         if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;

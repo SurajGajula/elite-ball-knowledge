@@ -666,7 +666,7 @@ async function buildTopicQuestion(env, spec) {
   const rows = await patternRows(spec.inner, 1, Math.min(300, spec.max || 250));
   const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName };
   const fb = await finishBuild(env, rows, spec.text, !!spec.playtest, report);
-  const answers = spec.people ? addShortNames(fb) : fb;
+  const answers = applyOverrides(spec.people ? addShortNames(fb) : fb, spec);
   if (answers.length < spec.need) return { skipped: `only ${answers.length} answers (needs ${spec.need})` };
   return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
 }

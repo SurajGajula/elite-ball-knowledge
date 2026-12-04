@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T06:28:57.282Z",
+ "built": "2026-12-04T06:56:42.411Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -23,48 +23,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Politicians",
-   "id": "us-vice-presidents",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Politicians",
-   "id": "french-presidents",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Religion & Belief",
-   "id": "bible-books",
-   "status": "failed",
-   "msg": "Wikidata query failed (502)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Religion & Belief",
-   "id": "religious-texts",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Religion & Belief",
-   "id": "popes",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Mythology & Legend",
-   "id": "norse-gods",
-   "status": "failed",
-   "msg": "Wikidata query failed (502)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Mythology & Legend",
    "id": "egyptian-gods",
    "status": "failed",
@@ -73,37 +31,16 @@
   },
   {
    "topic": "Science",
-   "id": "minerals",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Science",
-   "id": "chemical-elements",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Science",
    "id": "diseases",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
    "topic": "Monarchs",
    "id": "french-kings",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Monarchs",
-   "id": "english-monarchs",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1395,143 +1332,248 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Saints",
-   "id": "saints-p27-ottoman-empire",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Saints",
-   "id": "saints-p106-nun",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Saints",
-   "id": "saints-p39-abbess",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Saints",
-   "id": "saints-letter-t",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Mythology & Legend",
    "id": "gods-p179-tirthankara",
    "status": "skipped",
-   "msg": "\"Name a god in the Tirthankara series\": same answers as \"Name a god that's part of a series\"",
+   "msg": "\"Name a god in the Tirthankara series\": same answers as \"Name a god that's part of a series\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Mythology & Legend",
    "id": "gods-p31-norse-deity",
    "status": "skipped",
-   "msg": "\"Name a norse deity\": same answers as \"Name a god from the Norse mythology\"",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Mythology & Legend",
-   "id": "gods-letter-a",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "\"Name a norse deity\": same answers as \"Name a god from the Norse mythology\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Mythology & Legend",
    "id": "gods-p1080-journey-to-the-west-univ",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Mythology & Legend",
-   "id": "gods-based-on",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "status": "skipped",
+   "msg": "\"Name a god from the Journey to the West universe\": same answers as \"Name a god from Journey to the West\"",
    "at": "2026-12-04"
   },
   {
    "topic": "Philosophers",
    "id": "philosophers-based-on",
    "status": "skipped",
-   "msg": "\"Name something adapted from a philosopher\": only 8 answers (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Philosophers",
-   "id": "philosophers-p463-royal-society-of-london",
-   "status": "failed",
-   "msg": "Wikidata query failed (502)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Philosophers",
-   "id": "philosophers-p135-western-philosophy",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Philosophers",
-   "id": "philosophers-letter-a",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Philosophers",
-   "id": "philosophers-p27-france",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Philosophers",
-   "id": "philosophers-p69-humboldt-universita-t-zu-b",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "\"Name something adapted from a philosopher\": only 8 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Painters",
    "id": "painters-based-on",
    "status": "skipped",
-   "msg": "\"Name something adapted from a painter\": only 6 answers (needs 20)",
+   "msg": "\"Name something adapted from a painter\": only 6 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Painters",
-   "id": "painters-p27-france",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "topic": "Science",
+   "id": "topic:scientists",
+   "status": "planned",
+   "msg": "40 questions from scientist (Q901, occupation+sub, 2498 items)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Painters",
-   "id": "painters-p166-knight-of-the-legion-of-h",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "topic": "Writers",
+   "id": "topic:novelists",
+   "status": "planned",
+   "msg": "40 questions from novelist (Q6625963, occupation, 1446 items)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Painters",
-   "id": "painters-p136-portrait",
+   "topic": "Actors",
+   "id": "topic:actors",
+   "status": "planned",
+   "msg": "40 questions from film actor (Q10800557, occupation, 1731 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "topic:rappers",
+   "status": "planned",
+   "msg": "40 questions from rapper (Q2252262, occupation, 885 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Monarchs",
+   "id": "topic:monarchs",
+   "status": "planned",
+   "msg": "40 questions from monarch (Q116, occupation, 942 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Science",
+   "id": "scientists-p166-nobel-prize-in-physics",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Painters",
-   "id": "painters-p106-draftsperson",
+   "topic": "Science",
+   "id": "scientists-p102-democratic-party",
    "status": "failed",
-   "msg": "Wikidata query failed (500)",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Science",
+   "id": "scientists-p106-university-teacher",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Science",
+   "id": "scientists-p463-national-academy-of-scien",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Writers",
+   "id": "novelists-p106-writer",
+   "status": "skipped",
+   "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Writers",
+   "id": "novelists-p463-acade-mie-franc-aise",
+   "status": "skipped",
+   "msg": "\"Name a novelist that's a member of Académie Française\": same answers as \"Name someone who served as Member of the Académie française\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Writers",
+   "id": "novelists-p27-united-states",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Writers",
+   "id": "novelists-p136-science-fiction",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Writers",
+   "id": "novelists-p27-united-kingdom",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Writers",
+   "id": "novelists-p19-new-york-city",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Actors",
+   "id": "actors-p166-star-on-hollywood-walk-of",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Actors",
+   "id": "actors-p106-stage-actor",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Actors",
+   "id": "actors-p19-los-angeles",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "rappers-p27-canada",
+   "status": "skipped",
+   "msg": "\"Name a rapper from Canada\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "rappers-p19-chicago",
+   "status": "skipped",
+   "msg": "\"Name a rapper born in Chicago\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "rappers-p19-atlanta",
+   "status": "skipped",
+   "msg": "\"Name a rapper born in Atlanta\": only 18 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "rappers-p19-the-bronx",
+   "status": "skipped",
+   "msg": "\"Name a rapper born in The Bronx\": only 18 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "rappers-p136-hardcore-hip-hop",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "rappers-p19-los-angeles",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "rappers-p264-atlantic-records",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "rappers-p106-record-producer",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Monarchs",
+   "id": "monarchs-p27-kingdom-of-denmark",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Monarchs",
+   "id": "monarchs-p166-knight-of-the-order-of-th",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Monarchs",
+   "id": "monarchs-p39-monarch-of-denmark",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Monarchs",
+   "id": "monarchs-p106-military-personnel",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1545,42 +1587,7 @@
    "topic": "Religion & Belief",
    "id": "topic:religions",
    "status": "hidden",
-   "msg": "16 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Science",
-   "id": "topic:scientists",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Writers",
-   "id": "topic:novelists",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Actors",
-   "id": "topic:actors",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Rappers",
-   "id": "topic:rappers",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Monarchs",
-   "id": "topic:monarchs",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "19 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

@@ -1,0 +1,167 @@
+// Game rules shared by the browser and the game server (src/room.js), so both score an answer the same way.
+// Plain ES module with no dependencies.
+
+export const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase()
+  .replace(/[^a-z0-9]+/g, " ").replace(/(.)\1{2,}/g, "$1$1").trim().replace(/^(the|a|an) /, "");
+export const key = (s) => norm(s).replace(/ /g, "");
+export const clean = (s) => String(s || "").replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g, "");
+
+// Rarity tiers: index 0 Common .. 4 Legendary.
+export const RT = [
+  { n: "Common", p: 10, c: "r0", e: "⬜" },
+  { n: "Uncommon", p: 25, c: "r1", e: "🟩" },
+  { n: "Rare", p: 50, c: "r2", e: "🟦" },
+  { n: "Epic", p: 100, c: "r3", e: "🟪" },
+  { n: "Legendary", p: 200, c: "r4", e: "🟨" },
+];
+const R_OF_TIER = { 1: 0.05, 2: 0.45, 3: 0.8 }, CUT = [0.1, 0.3, 0.6, 0.85];
+export const MAX_ANS = 500;
+
+// Tiers are assigned by rank WITHIN each question, so every question has answers of every tier.
+// Rank = popularity from the build, blended with real pick rates once a question has been played enough.
+const TCACHE = new WeakMap();
+export function tiersOf(P, st) {
+  const total = st?.total || 0, c = TCACHE.get(P);
+  if (c && c.total === total) return c.m;
+  const A = P.answers || [], n = A.length, w = total >= 30 ? Math.min(1, total / 150) : 0;
+  const sc = A.map((a, i) => {
+    let p = typeof a.r === "number" ? a.r : (R_OF_TIER[a.tier] ?? 0.45);
+    if (w) {
+      const sh = (st.counts?.[key(a.name)] || 0) / total;
+      const ps = sh >= 0.08 ? 0.05 : sh >= 0.03 ? 0.2 : sh >= 0.01 ? 0.45 : sh > 0 ? 0.72 : 0.95;
+      p = w * ps + (1 - w) * p;
+    }
+    return [i, p];
+  }).sort((x, y) => x[1] - y[1] || x[0] - y[0]);
+  const m = new Map();
+  sc.forEach(([i], k) => { const q = n > 1 ? k / (n - 1) : 0; m.set(A[i], q < CUT[0] ? 0 : q < CUT[1] ? 1 : q < CUT[2] ? 2 : q < CUT[3] ? 3 : 4); });
+  TCACHE.set(P, { total, m });
+  return m;
+}
+export function rarity(a, st, P) {
+  if (P) { const t = tiersOf(P, st).get(a); if (t != null) return t; }
+  const p = typeof a.r === "number" ? a.r : (R_OF_TIER[a.tier] ?? 0.45);
+  return p < 0.1 ? 0 : p < 0.3 ? 1 : p < 0.6 ? 2 : p < 0.85 ? 3 : 4;
+}
+
+// Typo distance: insertions, deletions, substitutions and swapped neighbours ("Sasuek") each count as one.
+export function lev(a, b, max = 3) {
+  if (Math.abs(a.length - b.length) > max) return max + 1;
+  const m = a.length, n = b.length;
+  let pp = null, p = Array.from({ length: n + 1 }, (_, j) => j);
+  for (let i = 1; i <= m; i++) {
+    const c = [i]; let lo = i;
+    for (let j = 1; j <= n; j++) {
+      let v = Math.min(p[j] + 1, c[j - 1] + 1, p[j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+      if (pp && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) v = Math.min(v, pp[j - 2] + 1);
+      c[j] = v; if (v < lo) lo = v;
+    }
+    if (lo > max) return max + 1;
+    pp = p; p = c;
+  }
+  return p[n];
+}
+// How many slips a name allows: none under 6 letters, 1 up to 9, 2 from 10, 3 from 15.
+// Doubled letters never count ("Lufy"), the first letter must be right, and sequel numbers must match ("GTA VI" is not "GTA V").
+const tolOf = (x) => (x.length >= 15 ? 3 : x.length >= 10 ? 2 : x.length >= 6 ? 1 : 0);
+const sq = (z) => z.replace(/(.)\1+/g, "$1");
+const nums = (t) => norm(t).split(" ").map((w) => (/^\d+$/.test(w) ? w : /^(i{1,3}|iv|vi{0,3}|ix|x{1,3})$/.test(w) && w !== "i" ? "r" + w : "")).filter(Boolean).join(",");
+const names = (a) => [a.name, ...(a.aliases || [])];
+
+// Matching order: exact, exact with the name order flipped ("Unohana Retsu"), then the closest answer within its typo allowance.
+export function match(P, text) {
+  const k = key(text);
+  if (!k) { const raw = String(text || "").trim(); return raw ? (P.answers || []).find((a) => names(a).includes(raw)) || null : null; }
+  const w = norm(text).split(" "), r = w.length === 2 ? key(w[1] + " " + w[0]) : null;
+  return exact(P, k) || (r && exact(P, r)) || fuzzy(P, text, k) || (r && fuzzy(P, text, r)) || null;
+}
+function exact(P, k) { for (const a of P.answers || []) if (names(a).some((x) => key(x) === k)) return a; return null; }
+function fuzzy(P, text, k) {
+  if (k.length < 4) return null;
+  const n = nums(text), sk = sq(k);
+  let best = null, bd = 99;
+  for (const a of P.answers || []) for (const raw of names(a)) {
+    const x = key(raw);
+    if (x[0] !== k[0] || nums(raw) !== n) continue;
+    if (sq(x) === sk) return a;
+    const t = tolOf(x); if (!t) continue;
+    const d = lev(sk, sq(x), t);
+    if (d <= t && d < bd) { bd = d; best = a; }
+  }
+  return best;
+}
+// "Close!": not a match, but within a couple more slips of a real answer (or the start of a long one).
+// Used only to nudge a player to fix their spelling; it never reveals the answer.
+export function near(P, text) {
+  const k = key(text);
+  if (k.length < 4 || sq(k).length < 4) return false;
+  const sk = sq(k);
+  for (const a of P.answers || []) for (const raw of names(a)) {
+    const x = key(raw);
+    if (x.length < 4 || x[0] !== k[0]) continue;
+    if (x.length >= 8 && k.length >= 5 && x.startsWith(k)) return true;
+    const t = tolOf(x) + 1;
+    if (Math.abs(x.length - k.length) <= t && lev(sk, sq(x), t) <= t) return true;
+  }
+  return false;
+}
+
+// Score one round. subs: [{id, nick, list: [typed strings]}]. Each answer earns its rarity points, halved for each
+// other player who said it too (jinxed). Returns per-player results, the round's best picks, and answers nobody said.
+// item = [typed, matched name or '', points, code]; code = tier digit (or x = no match) + s<k> when k players said it.
+export function scoreRound(P, st, subs) {
+  const canon = (x) => (x.m ? key(x.m.name) || x.m.name : "u" + (key(x.t) || x.t));
+  const cleaned = subs.map((s) => {
+    const seen = new Set(), items = [];
+    for (const raw of (s.list || []).slice(0, MAX_ANS)) {
+      const t = clean(raw).trim().slice(0, 40);
+      if (!t) continue;
+      const m = match(P, t), k = canon({ t, m });
+      if (seen.has(k)) continue;
+      seen.add(k); items.push({ t, m });
+    }
+    return { ...s, items };
+  });
+  const cnt = {};
+  cleaned.forEach((s) => new Set(s.items.map(canon)).forEach((c) => (cnt[c] = (cnt[c] || 0) + 1)));
+  const bump = [];
+  const res = cleaned.map((s) => {
+    let total = 0;
+    const it = s.items.map((x) => {
+      if (!x.m) return [x.t, "", 0, "x"];
+      const tier = rarity(x.m, st, P), k = cnt[canon(x)] || 1, pts = Math.floor(RT[tier].p / 2 ** (k - 1));
+      bump.push(key(x.m.name));
+      total += pts;
+      return [x.t, key(x.m.name) !== key(x.t) ? x.m.name : "", pts, tier + (k > 1 ? "s" + k : "")];
+    }).sort((a, b) => b[2] - a[2]);
+    return { id: s.id, nick: s.nick, pts: total, it };
+  }).sort((a, b) => b.pts - a.pts);
+  // Best picks: highest-scoring answers (rarer first on ties), each answer once.
+  const bestMap = new Map();
+  res.forEach((r) => r.it.forEach((x) => {
+    if (x[2] <= 0) return;
+    const nm = x[1] || x[0], k = key(nm) || nm, b = bestMap.get(k);
+    if (b) { if (!b[1].includes(r.nick)) b[1].push(r.nick); } else bestMap.set(k, [nm, [r.nick], x[2], +x[3][0]]);
+  }));
+  const best = [...bestMap.values()].sort((a, b) => b[2] - a[2] || b[3] - a[3]).slice(0, 3);
+  // Answers nobody said: the best-known ones (what you "should" have got) and a few deep cuts.
+  const said = new Set(cleaned.flatMap((s) => s.items.filter((x) => x.m).map((x) => key(x.m.name))));
+  const TM = tiersOf(P, st), A = (P.answers || []).filter((a) => !said.has(key(a.name)));
+  const byRank = A.map((a) => [a, TM.get(a)]).sort((x, y) => x[1] - y[1] || (x[0].r ?? 0.5) - (y[0].r ?? 0.5));
+  const missed = byRank.filter(([, t]) => t <= 1).slice(0, 6).map(([a, t]) => [a.name, t]);
+  const deep = byRank.filter(([, t]) => t >= 3);
+  const deepPick = [];
+  for (let i = 0; i < 3 && deep.length; i++) deepPick.push(deep.splice(Math.floor(Math.random() * deep.length), 1)[0]);
+  return { res, best, miss: { top: missed, deep: deepPick.map(([a, t]) => [a.name, t]) }, bump };
+}
+
+// Turn a custom pack question ({text, answers: ["name | alias", ...] best known first}) into a playable question.
+export function packQuestion(id, q) {
+  const lines = (q.answers || []).map((s) => String(s).split("|").map((x) => clean(x).trim().slice(0, 60)).filter(Boolean)).filter((l) => l.length);
+  const n = lines.length, seen = new Set(), answers = [];
+  lines.forEach((l, i) => {
+    const k = key(l[0]); if (!k || seen.has(k)) return; seen.add(k);
+    answers.push({ name: l[0], aliases: l.slice(1, 8), r: n > 1 ? +(i / (n - 1)).toFixed(3) : 0 });
+  });
+  return { id, text: clean(q.text).trim().slice(0, 100), note: q.note ? clean(q.note).slice(0, 140) : "", topic: "Custom", answers };
+}

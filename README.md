@@ -119,3 +119,14 @@ In the lobby, the host picks topics, and rounds draw only from those. Rounds nev
 - The lobby loads just the index. The host downloads only the questions picked for that game.
 - The Worker (`src/worker.js`) handles only game rooms, pick counts (`/api/stats?ids=`, `/api/bump`) and player suggestions. Its work doesn't grow with the number or size of questions.
 - Optional repo secrets `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` turn on the AI playtest during builds.
+
+### Game rooms
+
+Each game is one Durable Object (`src/room.js`) and it runs the whole game: players, the timer
+(an alarm), everyone's answers and the scores. Browsers only send what a player does. So a host whose
+phone locks doesn't end the game (the host role passes on after 20 seconds), players can rejoin
+with the same seat, and nobody can see or change another player's answers. Scoring rules live in
+`public/core.js`, shared by the browser (instant feedback) and the room (the real score).
+Rooms hibernate between messages, so idle rooms cost nothing. Pick counts are stored per question
+(`q:<id>` Store shards) so busy questions don't queue behind each other. The daily question, its
+scores and custom question packs live in their own Stores. See `dev/README.md` to run it locally.

@@ -1,7 +1,9 @@
 // Elite Ball Knowledge on Cloudflare. Questions are static files under /data (built by GitHub Actions and served from the CDN),
 // so this Worker's work doesn't grow with the size of the question library. It only handles what must be live:
-// game rooms, pick counts (which shift answer rarity over time) and the answer-suggestion queue.
+// game rooms (src/room.js), pick counts (which shift answer rarity over time), the daily question, custom packs
+// and the answer-suggestion queue.
 import { DurableObject } from "cloudflare:workers";
+import { getStats, getDaily, createPack, getPack, mainStore } from "./stats.js";
 
 const J = (b, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -17,34 +19,48 @@ function isEditor(req, env) {
   return d === 0;
 }
 
+export { GameRoom } from "./room.js";
+
+// Room codes: 4 letters for party games, "s" + 11 characters for private solo and daily games.
+const ROOM = /^([a-z]{4}|s[a-z0-9]{11})$/;
+
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
     if (!p.startsWith("/api/")) return env.ASSETS.fetch(req); // the site and /data/* question files
 
-    // Live game rooms: one Durable Object per 4-letter code.
+    // Live game rooms: one Durable Object per code.
     if (p.startsWith("/api/room/")) {
       const code = p.split("/")[3] || "";
-      if (!/^[a-z]{4}$/.test(code)) return J({ error: "bad room code" }, 400);
+      if (!ROOM.test(code)) return J({ error: "bad room code" }, 400);
       if (req.headers.get("Upgrade") !== "websocket") return J({ error: "expected websocket" }, 426);
       return env.ROOMS.get(env.ROOMS.idFromName(code)).fetch(req);
     }
 
-    const store = env.STORE.get(env.STORE.idFromName("main"));
     try {
-      // Pick counts for the questions in a game (?ids=a,b,c), or one question.
+      // Pick counts for the questions in a game (?ids=a,b,c). Briefly cached at the edge: they change slowly.
       if (p === "/api/stats" && req.method === "GET") {
         const ids = (url.searchParams.get("ids") || "").split(",").filter((x) => QID.test(x)).slice(0, 50);
-        return J(await store.stats(ids));
+        const cache = caches.default, ck = new Request(url.origin + "/api/stats?ids=" + ids.join(","));
+        const hit = await cache.match(ck).catch(() => null);
+        if (hit) return hit;
+        const res = new Response(JSON.stringify(await getStats(env, ids)), { headers: { "content-type": "application/json", "cache-control": "public, max-age=30" } });
+        ctx.waitUntil(cache.put(ck, res.clone()).catch(() => {}));
+        return res;
       }
+      if (p === "/api/daily" && req.method === "GET") return J(await getDaily(env, url.origin));
+      if (p === "/api/packs" && req.method === "POST") return J(await createPack(env, await req.json()));
+      if (p.startsWith("/api/packs/") && req.method === "GET") {
+        const id = p.slice(11);
+        if (!/^[a-z0-9]{6}$/.test(id)) return J({ error: "bad pack code" }, 400);
+        const pack = await getPack(env, id);
+        return pack ? J({ id, ...pack }) : J({ error: "no such pack" }, 404);
+      }
+      const store = mainStore(env);
       if (p === "/api/suggestions" && req.method === "GET") return J(await store.suggestions());
       if (p === "/api/suggestions" && req.method === "POST") return J(await store.addSuggestion(await req.json()));
-      if (p === "/api/bump" && req.method === "POST") {
-        const b = await req.json();
-        await store.bump(String(b.pid || ""), Array.isArray(b.keys) ? b.keys : []);
-        return J({ ok: 1 });
-      }
+      if (p === "/api/bump" && req.method === "POST") return J({ ok: 1 }); // rooms record picks themselves now
       if (p === "/api/whoami") return J({ editor: isEditor(req, env), configured: !!env.EDITOR_KEY });
       if (p.startsWith("/api/suggestions/") && req.method === "DELETE") {
         if (!isEditor(req, env)) return J({ error: "editors only" }, 403);
@@ -52,7 +68,7 @@ export default {
       }
       return J({ error: "not found" }, 404);
     } catch (e) {
-      return J({ error: String((e && e.message) || e) }, 500);
+      return J({ error: String((e && e.message) || e) }, e && e.status ? e.status : 500);
     }
   },
 };
@@ -63,7 +79,11 @@ export class Store extends DurableObject {
     super(ctx, env);
     this.sql = ctx.storage.sql;
     this.sql.exec(`CREATE TABLE IF NOT EXISTS stats(pid TEXT PRIMARY KEY, counts TEXT NOT NULL DEFAULT '{}', total INTEGER NOT NULL DEFAULT 0);
-      CREATE TABLE IF NOT EXISTS suggestions(id TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER);`);
+      CREATE TABLE IF NOT EXISTS suggestions(id TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER);
+      CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+      CREATE TABLE IF NOT EXISTS daily(date TEXT PRIMARY KEY, data TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS daily_scores(date TEXT NOT NULL, score INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(date, score));
+      CREATE TABLE IF NOT EXISTS packs(id TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER);`);
     // The old in-Worker question builder kept prompts here; questions are static files now.
     try { this.sql.exec("DROP TABLE IF EXISTS prompts"); this.sql.exec("DROP TABLE IF EXISTS builds"); } catch { /* fine */ }
   }
@@ -95,6 +115,55 @@ export class Store extends DurableObject {
     this.sql.exec("INSERT INTO suggestions(id,data,ts) VALUES(?,?,?)", crypto.randomUUID(), JSON.stringify(data), Date.now());
     return { ok: 1 };
   }
+  // Shards: each question's counts live in their own Store ("q:<id>"). Counts recorded before sharding
+  // stay in "main"; a shard copies them over the first time it's asked.
+  async seedFromMain(pid) {
+    if (this.sql.exec("SELECT 1 FROM stats WHERE pid=?", pid).toArray().length) return;
+    if (this.sql.exec("SELECT 1 FROM meta WHERE k=?", "seeded:" + pid).toArray().length) return;
+    let r = null;
+    try { r = (await this.env.STORE.get(this.env.STORE.idFromName("main")).stats([pid]))[pid]; } catch { return; }
+    if (r && !this.sql.exec("SELECT 1 FROM stats WHERE pid=?", pid).toArray().length)
+      this.sql.exec("INSERT INTO stats(pid,counts,total) VALUES(?,?,?)", pid, JSON.stringify(r.counts), r.total);
+    this.sql.exec("INSERT OR REPLACE INTO meta(k,v) VALUES(?,?)", "seeded:" + pid, "1");
+  }
+  async statsFor(pid) { await this.seedFromMain(pid); return this.stats([pid])[pid] || null; }
+  async bumpShard(pid, keys) { await this.seedFromMain(pid); this.bump(pid, keys); return { ok: 1 }; }
+
+  // Daily question and its scores (in the "daily" Store).
+  dailyGet(date) { const r = this.sql.exec("SELECT data FROM daily WHERE date=?", date).toArray()[0]; return r ? JSON.parse(r.data) : null; }
+  dailyRecent(n) { return this.sql.exec("SELECT data FROM daily ORDER BY date DESC LIMIT ?", n).toArray().map((r) => JSON.parse(r.data).id); }
+  dailySet(date, pick) { const have = this.dailyGet(date); if (have) return have; this.sql.exec("INSERT INTO daily(date,data) VALUES(?,?)", date, JSON.stringify(pick)); return pick; }
+  dailySubmit(date, score) {
+    score = Math.max(0, Math.min(1e6, Math.floor(+score || 0)));
+    this.sql.exec("INSERT INTO daily_scores(date,score,n) VALUES(?,?,1) ON CONFLICT(date,score) DO UPDATE SET n=n+1", date, score);
+    const below = this.sql.exec("SELECT COALESCE(SUM(n),0) AS c FROM daily_scores WHERE date=? AND score<?", date, score).toArray()[0].c;
+    const all = this.sql.exec("SELECT COALESCE(SUM(n),0) AS c FROM daily_scores WHERE date=?", date).toArray()[0].c;
+    return { players: all, beat: all > 1 ? Math.round((100 * below) / (all - 1)) : null };
+  }
+
+  // Custom question packs (in the "packs" Store): made by players, shared by a 6-character code.
+  packCreate(b) {
+    const name = String(b && b.name || "").trim().slice(0, 60) || "Custom pack";
+    const qs = (Array.isArray(b && b.questions) ? b.questions : []).slice(0, 50).map((q) => ({
+      text: String(q && q.text || "").trim().slice(0, 100),
+      note: String(q && q.note || "").trim().slice(0, 140),
+      answers: (Array.isArray(q && q.answers) ? q.answers : String(q && q.answers || "").split("\n")).map((x) => String(x).trim().slice(0, 120)).filter(Boolean).slice(0, 1000),
+    })).filter((q) => q.text && q.answers.length >= 5);
+    if (!qs.length) throw Object.assign(new Error("Add at least one question with 5 or more answers"), { status: 400 });
+    const data = JSON.stringify({ name, questions: qs });
+    if (data.length > 400000) throw Object.assign(new Error("That pack is too big (keep it under about 400 KB)"), { status: 400 });
+    if (this.sql.exec("SELECT COUNT(*) AS n FROM packs").toArray()[0].n >= 200000) throw new Error("pack storage is full");
+    const A = "abcdefghjkmnpqrstuvwxyz23456789";
+    for (let i = 0; i < 20; i++) {
+      const id = Array.from(crypto.getRandomValues(new Uint8Array(6)), (x) => A[x % A.length]).join("");
+      if (this.sql.exec("SELECT 1 FROM packs WHERE id=?", id).toArray().length) continue;
+      this.sql.exec("INSERT INTO packs(id,data,ts) VALUES(?,?,?)", id, data, Date.now());
+      return { id, name, questions: qs.length };
+    }
+    throw new Error("try again");
+  }
+  packGet(id) { const r = this.sql.exec("SELECT data FROM packs WHERE id=?", id).toArray()[0]; return r ? JSON.parse(r.data) : null; }
+
   bump(pid, keys) {
     if (!QID.test(pid) || !keys.length || keys.length > 50) return;
     const row = this.sql.exec("SELECT counts,total FROM stats WHERE pid=?", pid).toArray()[0];
@@ -105,66 +174,4 @@ export class Store extends DurableObject {
     if (Object.keys(counts).length > 2000) return;
     this.sql.exec("INSERT INTO stats(pid,counts,total) VALUES(?,?,?) ON CONFLICT(pid) DO UPDATE SET counts=excluded.counts,total=excluded.total", pid, JSON.stringify(counts), total);
   }
-}
-
-/* ---------------- GameRoom: live presence for one room code ---------------- */
-// Each player keeps one presence object (name, answer, votes; the host's also holds the game state).
-// The room relays changes to everyone. Hibernation keeps idle rooms free; presence is saved to storage.
-export class GameRoom extends DurableObject {
-  constructor(ctx, env) {
-    super(ctx, env);
-    this.pres = new Map();
-    ctx.blockConcurrencyWhile(async () => {
-      const live = new Set(ctx.getWebSockets().map((w) => (w.deserializeAttachment() || {}).id));
-      const saved = await ctx.storage.list({ prefix: "p:" });
-      for (const [k, v] of saved) {
-        const id = k.slice(2);
-        if (live.has(id)) this.pres.set(id, v);
-        else await ctx.storage.delete(k);
-      }
-    });
-  }
-  async fetch(req) {
-    const cid = new URL(req.url).searchParams.get("cid") || "";
-    if (!/^[a-z0-9]{10,16}$/.test(cid)) return new Response("bad client id", { status: 400 });
-    if (this.ctx.getWebSockets().length >= 40) return new Response("room full", { status: 429 });
-    // A reconnect from the same tab replaces its old socket and keeps its seat.
-    for (const w of this.ctx.getWebSockets()) {
-      if ((w.deserializeAttachment() || {}).id === cid) { try { w.close(4000, "replaced"); } catch {} }
-    }
-    const [client, server] = Object.values(new WebSocketPair());
-    this.ctx.acceptWebSocket(server);
-    server.serializeAttachment({ id: cid });
-    const peers = [...this.pres].map(([peer, presence]) => ({ peer, presence }));
-    server.send(JSON.stringify({ t: "hello", id: cid, peers }));
-    return new Response(null, { status: 101, webSocket: client });
-  }
-  send(msg, except) {
-    const s = JSON.stringify(msg);
-    for (const w of this.ctx.getWebSockets()) {
-      if (w === except) continue;
-      try { w.send(s); } catch {}
-    }
-  }
-  async webSocketMessage(ws, m) {
-    if (typeof m !== "string" || m.length > 256000) return;
-    let d;
-    try { d = JSON.parse(m); } catch { return; }
-    const id = (ws.deserializeAttachment() || {}).id;
-    if (!id || d.t !== "p" || !d.p || typeof d.p !== "object" || Array.isArray(d.p)) return;
-    this.pres.set(id, d.p);
-    await this.ctx.storage.put("p:" + id, d.p);
-    this.send({ t: "peer", peer: id, presence: d.p });
-  }
-  async gone(ws) {
-    const id = (ws.deserializeAttachment() || {}).id;
-    if (!id) return;
-    const still = this.ctx.getWebSockets().some((w) => w !== ws && (w.deserializeAttachment() || {}).id === id && w.readyState === 1);
-    if (still) return;
-    this.pres.delete(id);
-    await this.ctx.storage.delete("p:" + id);
-    this.send({ t: "left", peer: id }, ws);
-  }
-  async webSocketClose(ws) { try { ws.close(); } catch {} await this.gone(ws); }
-  async webSocketError(ws) { await this.gone(ws); }
 }

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T08:07:51.545Z",
+ "built": "2026-12-04T07:49:24.376Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -19,7 +19,7 @@
    "topic": "Food",
    "id": "pasta",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "only 18 answers for \"Name a type of pasta\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -30,150 +30,80 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Science",
-   "id": "diseases",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Monarchs",
    "id": "french-kings",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Animals",
-   "id": "horse-breeds",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Animals",
-   "id": "sharks",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Animals",
-   "id": "snakes",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 6 answers for \"Name a king of France\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Animals",
    "id": "dinosaurs",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Animals",
    "id": "cat-breeds",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Theology",
    "id": "heresies",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "could not find a Wikidata class for Christian heresy",
    "at": "2026-12-04"
   },
   {
    "topic": "Theology",
    "id": "angels",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Theology",
-   "id": "prophets",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "no answers found for \"angel\" (tried Angel Q665157, Ángel Q2605655, Angel Q12648436)",
    "at": "2026-12-04"
   },
   {
    "topic": "Theology",
    "id": "ecumenical-councils",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Theology",
    "id": "religious-orders",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "no answers found for \"Catholic religious order\" (tried Catholic Religious Orders in South Asia, 1500–1835 Q140384223, Catholic Religious Orders and the Aging Process: Research, Training, and Service Programs Q70378828)",
    "at": "2026-12-04"
   },
   {
    "topic": "Theology",
    "id": "church-fathers",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "War & Military",
-   "id": "ww1-battles",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "War & Military",
-   "id": "battles",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "War & Military",
-   "id": "ww2-battles",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "War & Military",
-   "id": "civil-war-battles",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 3 answers for \"Name a Church Father\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "War & Military",
    "id": "tanks",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "War & Military",
-   "id": "military-commanders",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 8 answers for \"Name a tank\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "War & Military",
    "id": "fighter-jets",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 4 answers for \"Name a fighter aircraft\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "War & Military",
    "id": "empires",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "no answers found for \"empire\" (tried Empire Distribution Q18149651, Empire Interactive Q2714179, Russian Empire Q34266)",
    "at": "2026-12-04"
   },
   {
@@ -1395,34 +1325,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Science",
-   "id": "scientists-p166-nobel-prize-in-physics",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Science",
-   "id": "scientists-p102-democratic-party",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Science",
-   "id": "scientists-p106-university-teacher",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Science",
-   "id": "scientists-p463-national-academy-of-scien",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Writers",
    "id": "novelists-p106-writer",
    "status": "skipped",
@@ -1434,55 +1336,6 @@
    "id": "novelists-p463-acade-mie-franc-aise",
    "status": "skipped",
    "msg": "\"Name a novelist that's a member of Académie Française\": same answers as \"Name someone who served as Member of the Académie française\" (cached)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Writers",
-   "id": "novelists-p27-united-states",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Writers",
-   "id": "novelists-p136-science-fiction",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Writers",
-   "id": "novelists-p27-united-kingdom",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Writers",
-   "id": "novelists-p19-new-york-city",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Actors",
-   "id": "actors-p166-star-on-hollywood-walk-of",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Actors",
-   "id": "actors-p106-stage-actor",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Actors",
-   "id": "actors-p19-los-angeles",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1514,62 +1367,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Rappers",
-   "id": "rappers-p136-hardcore-hip-hop",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Rappers",
-   "id": "rappers-p19-los-angeles",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Rappers",
-   "id": "rappers-p264-atlantic-records",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Rappers",
-   "id": "rappers-p106-record-producer",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Monarchs",
-   "id": "monarchs-p27-kingdom-of-denmark",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Monarchs",
-   "id": "monarchs-p166-knight-of-the-order-of-th",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Monarchs",
-   "id": "monarchs-p39-monarch-of-denmark",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Monarchs",
-   "id": "monarchs-p106-military-personnel",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Food",
    "id": "cheeses",
    "status": "failed",
@@ -1585,72 +1382,135 @@
   },
   {
    "topic": "Food",
-   "id": "food-main",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
    "id": "food-p495-japan",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Food",
-   "id": "food-letter-b",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "food-letter-p",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "gamechars-has-p156",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Video Game Characters",
    "id": "gamechars-p1441-digimon-story-cyber-sleu",
    "status": "skipped",
-   "msg": "\"Name a video game character from Digimon Story: Cyber Sleuth\": same answers as \"Name a video game character from the Digimon universe\"",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "gamechars-p106-vigilante",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "gamechars-letter-s",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "msg": "\"Name a video game character from Digimon Story: Cyber Sleuth\": same answers as \"Name a video game character from the Digimon universe\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Video Game Characters",
    "id": "gamechars-p1441-digimon-new-century",
+   "status": "skipped",
+   "msg": "\"Name a video game character from Digimon New Century\": same answers as \"Name a video game character from the Digimon universe\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Explorers",
+   "id": "topic:explorers",
+   "status": "planned",
+   "msg": "40 questions from explorer (Q11900058, occupation, 1129 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Soccer Players",
+   "id": "topic:footballers",
+   "status": "planned",
+   "msg": "40 questions from association football player (Q937857, occupation, 3059 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Animals",
+   "id": "topic:animals",
+   "status": "planned",
+   "msg": "19 questions from dog breed (Q39367, instance, 733 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "topic:theology",
+   "status": "planned",
+   "msg": "40 questions from theologian (Q1234713, occupation, 1710 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Explorers",
+   "id": "explorers-p166-fellow-of-the-royal-socie",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Explorers",
+   "id": "explorers-letter-a",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Explorers",
+   "id": "explorers-p463-saint-petersburg-academy",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Soccer Players",
+   "id": "footballers-p54-japan-men-s-national-footb",
+   "status": "skipped",
+   "msg": "\"Name a soccer player who played for Japan men's national football team\": same answers as \"Name a soccer player from Japan\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Soccer Players",
+   "id": "footballers-p166-silbernes-lorbeerblatt",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Soccer Players",
+   "id": "footballers-letter-a",
    "status": "failed",
    "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Jujutsu Kaisen",
-   "id": "jjk-zenin",
+   "topic": "Soccer Players",
+   "id": "footballers-p118-major-league-soccer",
    "status": "failed",
-   "msg": "jujutsu-kaisen.fandom.com 429",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Soccer Players",
+   "id": "footballers-p27-spain",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "theology-p166-fellow-of-the-royal-socie",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "theology-letter-a",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "theology-p27-germany",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "theology-p39-cardinal",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1668,38 +1528,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Explorers",
-   "id": "topic:explorers",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Soccer Players",
-   "id": "topic:footballers",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Animals",
-   "id": "topic:animals",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Theology",
-   "id": "topic:theology",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "War & Military",
    "id": "topic:wars",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "8 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

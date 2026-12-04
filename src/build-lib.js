@@ -117,14 +117,36 @@ async function wdSearch(term) {
   const j = await r.json();
   return (j.search || []).map((x) => ({ id: x.id, label: x.label || x.id, desc: x.description || "" }));
 }
+// SPARQL goes to QLever (a fast engine over a fresh copy of Wikidata, answers in seconds) and falls back
+// to the Wikidata Query Service, which is rate-limited per address and often times out on shared CI machines.
+const PREFIXES = `PREFIX wd: <http://www.wikidata.org/entity/>
+PREFIX wdt: <http://www.wikidata.org/prop/direct/>
+PREFIX wikibase: <http://wikiba.se/ontology#>
+PREFIX rdfs: <http://www.w3.org/2000/01/rdf-schema#>
+PREFIX skos: <http://www.w3.org/2004/02/skos/core#>
+PREFIX schema: <http://schema.org/>
+`;
+const ENDPOINTS = [
+  { url: "https://qlever.cs.uni-freiburg.de/api/wikidata", tries: 3 },
+  { url: "https://query.wikidata.org/sparql", tries: 3 },
+];
 async function sparql(q) {
-  // Retry politely when Wikidata is busy or rate-limiting (429/5xx), honouring Retry-After.
-  for (let attempt = 0; ; attempt++) {
-    const r = await fetch("https://query.wikidata.org/sparql", { method: "POST", headers: { Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded", "User-Agent": UA }, body: "query=" + encodeURIComponent(q) });
-    if (r.ok) return (await r.json()).results.bindings;
-    if ((r.status === 429 || r.status >= 500) && attempt < 4) { const ra = +(r.headers.get("retry-after") || 0); await new Promise((ok) => setTimeout(ok, Math.max(ra * 1000, 5000 * 2 ** attempt))); continue; }
-    throw new Error("Wikidata query failed (" + r.status + ")");
+  const body = "query=" + encodeURIComponent((/^\s*PREFIX/i.test(q) ? "" : PREFIXES) + q);
+  let last = "";
+  for (const ep of ENDPOINTS) {
+    for (let attempt = 0; attempt < ep.tries; attempt++) {
+      let r;
+      try {
+        r = await fetch(ep.url, { method: "POST", headers: { Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded", "User-Agent": UA }, body, signal: AbortSignal.timeout(90000) });
+      } catch (e) { last = String(e.message || e); await new Promise((ok) => setTimeout(ok, 3000 * (attempt + 1))); continue; }
+      if (r.ok) return (await r.json()).results.bindings;
+      last = ep.url.includes("qlever") ? "QLever " + r.status : "Wikidata query failed (" + r.status + ")";
+      if (r.status !== 429 && r.status < 500) break; // a bad query won't get better on retry; try the other engine
+      const ra = +(r.headers.get("retry-after") || 0);
+      await new Promise((ok) => setTimeout(ok, Math.min(30000, Math.max(ra * 1000, 3000 * 2 ** attempt))));
+    }
   }
+  throw new Error(last || "SPARQL query failed");
 }
 const MIN_ANSWERS = 20; // every question needs at least this many valid answers
 const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*", occupation: "wdt:P106", "occupation+sub": "wdt:P106/wdt:P279*", position: "wdt:P39", canonized: "wdt:P411", religion: "wdt:P140", taxon: "wdt:P171+", "subclass+": "wdt:P279+", any: "(wdt:P31|wdt:P279)+" };

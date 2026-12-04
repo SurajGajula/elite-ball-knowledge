@@ -7,7 +7,7 @@
 import fs from "node:fs";
 import path from "node:path";
 import {
-  MIN_ANSWERS, hash, slug, nkey, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion,
+  MIN_ANSWERS, hash, slug, nkey, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, addShortNames, fandomCategories, planTopic, buildTopicQuestion,
 } from "../src/build-lib.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -95,8 +95,18 @@ function reuseSkip(topic, id, h) {
   if (!s || s.h !== h || !fresh(s.at)) return false;
   index.skipped.push(s); note(topic, id, "skipped", s.msg + " (cached)"); return true;
 }
+// A hand-made or extra question moved to another topic keeps its answers; only its topic changes.
+const qTopic = new Map();
+for (const t of content.topics || []) for (const q of t.questions || []) qTopic.set(q.id, t);
 function reuse(old) {
-  if (!old || !fs.existsSync(path.join(QDIR, old.id + ".json"))) return false;
+  const f = old && path.join(QDIR, old.id + ".json");
+  if (!old || !fs.existsSync(f)) return false;
+  const t = qTopic.get(old.id);
+  if (t && (old.topicId !== t.id || old.topic !== t.name)) {
+    old = { ...old, topic: t.name, topicId: t.id };
+    const d = readJSON(f, null);
+    if (d) fs.writeFileSync(f, JSON.stringify({ ...d, topic: t.name, topicId: t.id, ...(d.meta ? { meta: { ...d.meta, topic: t.name, topicId: t.id } } : {}) }));
+  }
   keep.add(old.id);
   index.questions.push(old);
   return true;
@@ -134,7 +144,7 @@ for (const t of buildOrder) {
       try {
         let built;
         if (q.answers) {
-          built = { answers: applyOverrides(manualAnswers(q), q), report: { at: today, total: 0 }, source: null };
+          built = { answers: applyOverrides(q.people ? addShortNames(manualAnswers(q)) : manualAnswers(q), q), report: { at: today, total: 0 }, source: null };
         } else if (q.yc) {
           built = await buildYC(env, q);
         } else if (q.fandom) {

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T17:29:55.447Z",
+ "built": "2026-12-04T17:36:50.899Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -1084,6 +1084,20 @@
    "id": "nfl-p27-united-states",
    "status": "skipped",
    "msg": "\"Name a football player from the United States\": same answers as \"Name a football player\" (cached)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Startups",
+   "id": "yc-early",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Startups",
+   "id": "yc-2020s",
+   "status": "failed",
+   "msg": "fetch failed",
    "at": "2026-12-04"
   },
   {

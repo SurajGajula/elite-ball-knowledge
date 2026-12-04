@@ -497,7 +497,8 @@ async function buildYC(env, c) {
     (!inds.length || [x.industry, x.subindustry, ...(x.industries || [])].some((v) => inds.includes(String(v || "").toLowerCase()))) &&
     (!tags.length || (x.tags || []).some((v) => tags.includes(String(v).toLowerCase()))) &&
     (!st.length || st.includes(String(x.status || "").toLowerCase())) &&
-    (!f.top || x.top_company));
+    (!f.top || x.top_company) &&
+    (!f.years || ((y) => y >= f.years[0] && y <= f.years[1])(+(String(x.batch || "").match(/\d{4}/) || [0])[0])));
   const fam = (x) => { const i = YC_FAMOUS.indexOf(nkey(x.name)); return i < 0 ? 1e9 : i; };
   rows.sort((a, b) => fam(a) - fam(b) || (b.top_company ? 1 : 0) - (a.top_company ? 1 : 0) || (+b.team_size || 0) - (+a.team_size || 0));
   const seen = new Set(), list = [];
@@ -513,7 +514,7 @@ async function buildYC(env, c) {
   answers = applyOverrides(answers, c);
   const report = { at: today(), total: answers.length, matched: rows.length };
   if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})`);
-  return { answers, report, source: { type: "yc", filter: { industry: f.industry || null, tag: f.tag || null, status: f.status || null } } };
+  return { answers, report, source: { type: "yc", filter: { industry: f.industry || null, tag: f.tag || null, status: f.status || null, years: f.years || null } } };
 }
 // Categories with 15+ pages on a wiki, saved by the build so question ideas can be checked against real ones.
 async function fandomCategories(wiki) {
@@ -717,4 +718,4 @@ async function buildTopicQuestion(env, spec) {
   return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
 }
 
-export { MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };
+export { addShortNames, MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };

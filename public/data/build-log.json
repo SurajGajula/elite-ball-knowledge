@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T06:56:42.411Z",
+ "built": "2026-12-04T07:22:50.956Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -19,7 +19,7 @@
    "topic": "Food",
    "id": "pasta",
    "status": "failed",
-   "msg": "only 18 answers for \"Name a type of pasta\" (needs 20)",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1139,7 +1139,7 @@
    "topic": "Food",
    "id": "topic:food",
    "status": "planned",
-   "msg": "40 questions from dish (Q746549, instance, 617 items)",
+   "msg": "40 questions from dish (Q746549, any, 3875 items)",
    "at": "2026-12-04"
   },
   {
@@ -1174,7 +1174,7 @@
    "topic": "Video Game Characters",
    "id": "topic:gamechars",
    "status": "planned",
-   "msg": "40 questions from video game character (Q1569167, instance, 1314 items)",
+   "msg": "40 questions from video game character (Q1569167, any, 2408 items)",
    "at": "2026-12-04"
   },
   {
@@ -1196,13 +1196,6 @@
    "id": "topic:nba",
    "status": "planned",
    "msg": "40 questions from basketball player (Q3665646, occupation, 632 items)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "gamechars-p1441-mortal-kombat",
-   "status": "skipped",
-   "msg": "\"Name a video game character from Mortal Kombat\": same answers as \"Name a video game character from the Mortal Kombat universe\" (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1349,7 +1342,7 @@
    "topic": "Mythology & Legend",
    "id": "gods-p1080-journey-to-the-west-univ",
    "status": "skipped",
-   "msg": "\"Name a god from the Journey to the West universe\": same answers as \"Name a god from Journey to the West\"",
+   "msg": "\"Name a god from the Journey to the West universe\": same answers as \"Name a god from Journey to the West\" (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1433,14 +1426,14 @@
    "topic": "Writers",
    "id": "novelists-p106-writer",
    "status": "skipped",
-   "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\"",
+   "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Writers",
    "id": "novelists-p463-acade-mie-franc-aise",
    "status": "skipped",
-   "msg": "\"Name a novelist that's a member of Académie Française\": same answers as \"Name someone who served as Member of the Académie française\"",
+   "msg": "\"Name a novelist that's a member of Académie Française\": same answers as \"Name someone who served as Member of the Académie française\" (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1496,28 +1489,28 @@
    "topic": "Rappers",
    "id": "rappers-p27-canada",
    "status": "skipped",
-   "msg": "\"Name a rapper from Canada\": only 19 answers (needs 20)",
+   "msg": "\"Name a rapper from Canada\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Rappers",
    "id": "rappers-p19-chicago",
    "status": "skipped",
-   "msg": "\"Name a rapper born in Chicago\": only 19 answers (needs 20)",
+   "msg": "\"Name a rapper born in Chicago\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Rappers",
    "id": "rappers-p19-atlanta",
    "status": "skipped",
-   "msg": "\"Name a rapper born in Atlanta\": only 18 answers (needs 20)",
+   "msg": "\"Name a rapper born in Atlanta\": only 18 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Rappers",
    "id": "rappers-p19-the-bronx",
    "status": "skipped",
-   "msg": "\"Name a rapper born in The Bronx\": only 18 answers (needs 20)",
+   "msg": "\"Name a rapper born in The Bronx\": only 18 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1577,6 +1570,83 @@
    "at": "2026-12-04"
   },
   {
+   "topic": "Food",
+   "id": "cheeses",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "desserts",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "food-main",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "food-p495-japan",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "food-letter-b",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "food-letter-p",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-has-p156",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-p1441-digimon-story-cyber-sleu",
+   "status": "skipped",
+   "msg": "\"Name a video game character from Digimon Story: Cyber Sleuth\": same answers as \"Name a video game character from the Digimon universe\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-p106-vigilante",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-letter-s",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-p1441-digimon-new-century",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
    "topic": "Books & Literature",
    "id": "topic:books",
    "status": "hidden",
@@ -1587,7 +1657,7 @@
    "topic": "Religion & Belief",
    "id": "topic:religions",
    "status": "hidden",
-   "msg": "19 questions (needs 20)",
+   "msg": "15 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

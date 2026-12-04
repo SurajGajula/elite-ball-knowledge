@@ -1898,6 +1898,445 @@
      }
     }
    ]
+  },
+  {
+   "id": "theology",
+   "name": "Theology",
+   "wikidata": {
+    "class": "theologian",
+    "rel": "occupation"
+   },
+   "noun": "theologian",
+   "minLinks": 15,
+   "questions": [
+    {
+     "id": "prophets",
+     "text": "Name a prophet",
+     "wikidata": {
+      "class": "prophet",
+      "rel": "occupation"
+     },
+     "min": 5
+    },
+    {
+     "id": "angels",
+     "text": "Name an angel or archangel",
+     "wikidata": {
+      "class": "angel",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    },
+    {
+     "id": "heresies",
+     "text": "Name a Christian heresy",
+     "wikidata": {
+      "class": "Christian heresy",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    },
+    {
+     "id": "ecumenical-councils",
+     "text": "Name an ecumenical council",
+     "wikidata": {
+      "class": "ecumenical council"
+     },
+     "min": 3
+    },
+    {
+     "id": "religious-orders",
+     "text": "Name a Catholic religious order",
+     "wikidata": {
+      "class": "Catholic religious order",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "church-fathers",
+     "text": "Name a Church Father",
+     "wikidata": {
+      "class": "Church Fathers",
+      "rel": "occupation"
+     },
+     "min": 5
+    }
+   ]
+  },
+  {
+   "id": "wars",
+   "name": "Wars",
+   "wikidata": {
+    "class": "war",
+    "rel": "instance+sub"
+   },
+   "noun": "war",
+   "minLinks": 20,
+   "questions": [
+    {
+     "id": "battles",
+     "text": "Name a famous battle",
+     "wikidata": {
+      "class": "battle",
+      "rel": "instance+sub"
+     },
+     "min": 25
+    },
+    {
+     "id": "ww2-battles",
+     "text": "Name a World War II battle",
+     "wikidata": {
+      "class": "battle",
+      "rel": "instance+sub",
+      "filters": [
+       [
+        "P361",
+        "World War II"
+       ]
+      ]
+     },
+     "min": 5
+    },
+    {
+     "id": "ww1-battles",
+     "text": "Name a World War I battle",
+     "wikidata": {
+      "class": "battle",
+      "rel": "instance+sub",
+      "filters": [
+       [
+        "P361",
+        "World War I"
+       ]
+      ]
+     },
+     "min": 5
+    },
+    {
+     "id": "civil-war-battles",
+     "text": "Name an American Civil War battle",
+     "wikidata": {
+      "class": "battle",
+      "rel": "instance+sub",
+      "filters": [
+       [
+        "P361",
+        "American Civil War"
+       ]
+      ]
+     },
+     "min": 3
+    },
+    {
+     "id": "military-commanders",
+     "text": "Name a famous military commander",
+     "wikidata": {
+      "class": "military officer",
+      "rel": "occupation"
+     },
+     "min": 40
+    },
+    {
+     "id": "tanks",
+     "text": "Name a tank",
+     "wikidata": {
+      "class": "tank",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "fighter-jets",
+     "text": "Name a fighter aircraft",
+     "wikidata": {
+      "class": "fighter aircraft",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "empires",
+     "text": "Name an empire",
+     "wikidata": {
+      "class": "empire",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    }
+   ]
+  },
+  {
+   "id": "government",
+   "name": "Government",
+   "wikidata": {
+    "class": "political party"
+   },
+   "noun": "political party",
+   "minLinks": 15,
+   "questions": [
+    {
+     "id": "forms-of-government",
+     "text": "Name a form of government",
+     "wikidata": {
+      "class": "form of government",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "ideologies",
+     "text": "Name a political ideology",
+     "wikidata": {
+      "class": "political ideology",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "us-agencies",
+     "text": "Name a US federal agency",
+     "wikidata": {
+      "class": "independent agency of the United States government",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    },
+    {
+     "id": "intl-orgs",
+     "text": "Name an international organization",
+     "wikidata": {
+      "class": "international organization",
+      "rel": "instance+sub"
+     },
+     "min": 30
+    },
+    {
+     "id": "constitutional-amendments",
+     "text": "Name an amendment to the US Constitution",
+     "wikidata": {
+      "class": "amendment to the United States Constitution"
+     },
+     "min": 1
+    },
+    {
+     "id": "parliaments",
+     "text": "Name a national parliament or legislature",
+     "wikidata": {
+      "class": "parliament",
+      "rel": "instance+sub"
+     },
+     "min": 15
+    }
+   ]
+  },
+  {
+   "id": "law",
+   "name": "Law",
+   "wikidata": {
+    "class": "United States Supreme Court case"
+   },
+   "noun": "Supreme Court case",
+   "minLinks": 3,
+   "questions": [
+    {
+     "id": "crimes",
+     "text": "Name a crime",
+     "wikidata": {
+      "class": "crime",
+      "rel": "instance+sub"
+     },
+     "min": 20
+    },
+    {
+     "id": "trials",
+     "text": "Name a famous trial",
+     "wikidata": {
+      "class": "trial",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "areas-of-law",
+     "text": "Name an area of law",
+     "wikidata": {
+      "class": "area of law",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "treaties",
+     "text": "Name a famous treaty",
+     "wikidata": {
+      "class": "treaty",
+      "rel": "instance+sub"
+     },
+     "min": 20
+    },
+    {
+     "id": "law-schools",
+     "text": "Name a law school",
+     "wikidata": {
+      "class": "law school"
+     },
+     "min": 5
+    },
+    {
+     "id": "lawyers",
+     "text": "Name a famous lawyer",
+     "wikidata": {
+      "class": "lawyer",
+      "rel": "occupation"
+     },
+     "min": 60
+    }
+   ]
+  },
+  {
+   "id": "medicine",
+   "name": "Medicine",
+   "wikidata": {
+    "class": "disease",
+    "rel": "any"
+   },
+   "noun": "disease",
+   "minLinks": 30,
+   "questions": [
+    {
+     "id": "bones",
+     "text": "Name a bone in the human body",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{bone}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "muscles",
+     "text": "Name a muscle",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{skeletal muscle}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "organs",
+     "text": "Name an organ of the human body",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{organ}} ."
+     },
+     "min": 25
+    },
+    {
+     "id": "hormones",
+     "text": "Name a hormone",
+     "wikidata": {
+      "pattern": "{ ?item wdt:P2868 {{hormone}} } UNION { ?item (wdt:P31|wdt:P279)+ {{hormone}} }"
+     },
+     "min": 10
+    },
+    {
+     "id": "vaccines",
+     "text": "Name a vaccine",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{vaccine}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "antibiotics",
+     "text": "Name an antibiotic",
+     "wikidata": {
+      "pattern": "{ ?item wdt:P2868 {{antibiotic}} } UNION { ?item (wdt:P31|wdt:P279)+ {{antibiotic}} }"
+     },
+     "min": 10
+    },
+    {
+     "id": "painkillers",
+     "text": "Name a painkiller",
+     "wikidata": {
+      "pattern": "{ ?item wdt:P2868 {{analgesic}} } UNION { ?item (wdt:P31|wdt:P279)+ {{analgesic}} }"
+     },
+     "min": 10
+    },
+    {
+     "id": "antidepressants",
+     "text": "Name an antidepressant",
+     "wikidata": {
+      "pattern": "{ ?item wdt:P2868 {{antidepressant}} } UNION { ?item (wdt:P31|wdt:P279)+ {{antidepressant}} }"
+     },
+     "min": 10
+    },
+    {
+     "id": "medical-specialties",
+     "text": "Name a medical specialty",
+     "wikidata": {
+      "class": "medical specialty",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "mental-disorders",
+     "text": "Name a mental disorder",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{mental disorder}} ."
+     },
+     "min": 20
+    },
+    {
+     "id": "cancers",
+     "text": "Name a type of cancer",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{cancer}} ."
+     },
+     "min": 15
+    },
+    {
+     "id": "infectious-diseases",
+     "text": "Name an infectious disease",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{infectious disease}} ."
+     },
+     "min": 25
+    },
+    {
+     "id": "viruses",
+     "text": "Name a virus",
+     "wikidata": {
+      "class": "Viruses",
+      "rel": "taxon"
+     },
+     "min": 20
+    },
+    {
+     "id": "surgeries",
+     "text": "Name a surgical procedure",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{surgical procedure}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "physicians",
+     "text": "Name a famous physician",
+     "wikidata": {
+      "class": "physician",
+      "rel": "occupation"
+     },
+     "min": 50
+    },
+    {
+     "id": "epidemics",
+     "text": "Name a pandemic or epidemic",
+     "wikidata": {
+      "class": "epidemic",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    }
+   ]
   }
  ]
 }

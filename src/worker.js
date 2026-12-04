@@ -471,7 +471,7 @@ async function sparql(q) {
   return (await r.json()).results.bindings;
 }
 const MIN_ANSWERS = 20; // every question needs at least this many valid answers
-const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*", occupation: "wdt:P106", "occupation+sub": "wdt:P106/wdt:P279*", position: "wdt:P39", canonized: "wdt:P411", religion: "wdt:P140", taxon: "wdt:P171+" };
+const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*", occupation: "wdt:P106", "occupation+sub": "wdt:P106/wdt:P279*", position: "wdt:P39", canonized: "wdt:P411", religion: "wdt:P140", taxon: "wdt:P171+", "subclass+": "wdt:P279+", any: "(wdt:P31|wdt:P279)+" };
 const qidOf = (u) => String(u).split("/").pop();
 
 // Fetch candidate answers for a SPARQL pattern that binds ?item (best known first).
@@ -594,6 +594,7 @@ const ROLES = {
   P179: (c) => `Name ${an(c)} series`, P4969: (c) => `Name an adaptation of ${an(c)}`, P175: (c) => `Name ${an(c)} performer`,
   P161: (c) => `Name an actor from ${an(c)}`, P272: (c) => `Name ${an(c)} production company`, P176: (c) => `Name ${an(c)} manufacturer`,
   P287: (c) => `Name ${an(c)} designer`,
+  P2176: (c) => `Name a drug used to treat ${an(c)}`, P780: (c) => `Name a symptom of ${an(c)}`, P1995: (c) => `Name a medical specialty that treats ${an(c)}`,
 };
 // Slices of a topic's main list: property -> [question text, family].
 const SLICES = {
@@ -619,6 +620,9 @@ const SLICES = {
   P840: [(c, l) => `Name ${an(c)} set in ${l}`, "setting"], P921: [(c, l) => `Name ${an(c)} about ${l}`, "subject"],
   // places
   P131: [(c, l) => `Name ${an(c)} in ${l}`, "region"], P30: [(c, l) => `Name ${an(c)} in ${l}`, "continent"],
+  // wars, government, medicine
+  P710: [(c, l, tl) => `Name ${an(c)} involving ${tl}`, "participant"], P1142: [(c, l) => `Name ${an(c)} associated with ${l}`, "ideology"],
+  P780: [(c, l) => `Name ${an(c)} that causes ${l.toLowerCase()}`, "symptom"], P1995: [(c, l) => `Name ${an(c)} treated in ${l.toLowerCase()}`, "specialty"],
   // food
   P2012: [(c, l) => `Name ${an(c)} from ${l}`, "cuisine"], P527: [(c, l) => `Name ${an(c)} made with ${l.toLowerCase()}`, "ingredient"],
   P186: [(c, l) => `Name ${an(c)} made with ${l.toLowerCase()}`, "ingredient"],
@@ -693,7 +697,7 @@ async function planTopic(t) {
     }
   } catch { /* fewer questions */ }
   // Slices by decade: born in (people), released (works) or founded/formed (groups, clubs, companies).
-  const DATES = people ? [["P569", "born in the"]] : [["P577", "from the"], ["P571", "founded in the"]];
+  const DATES = people ? [["P569", "born in the"]] : [["P577", "from the"], ["P580", "that started in the"], ["P571", "founded in the"]];
   for (const [dp, phrase] of DATES) {
     try {
       const rows = await sparql(`SELECT ?dec (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:${dp} ?d . BIND(FLOOR(YEAR(?d) / 10) * 10 AS ?dec) } GROUP BY ?dec HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 8`);

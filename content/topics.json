@@ -245,8 +245,99 @@
       "rel": "any"
      },
      "min": 3,
-     "remove": ["gazpacho"],
-     "add": [["cake", 1], ["pie", 1], ["cheesecake|cheese cake", 1], ["cupcake", 1], ["muffin", 2], ["cinnamon roll|cinnamon bun", 2], ["carrot cake", 2], ["red velvet cake", 2], ["pumpkin pie", 2], ["pecan pie", 2], ["key lime pie", 2], ["crêpe|crepe", 2], ["waffle", 2], ["fudge", 2], ["milkshake", 2], ["s'mores|smores|smore", 2], ["mousse|chocolate mousse", 2], ["churro", 2], ["éclair|eclair", 2], ["cannoli", 3], ["mochi", 3], ["tres leches cake|tres leches", 3]]
+     "remove": [
+      "gazpacho"
+     ],
+     "add": [
+      [
+       "cake",
+       1
+      ],
+      [
+       "pie",
+       1
+      ],
+      [
+       "cheesecake|cheese cake",
+       1
+      ],
+      [
+       "cupcake",
+       1
+      ],
+      [
+       "muffin",
+       2
+      ],
+      [
+       "cinnamon roll|cinnamon bun",
+       2
+      ],
+      [
+       "carrot cake",
+       2
+      ],
+      [
+       "red velvet cake",
+       2
+      ],
+      [
+       "pumpkin pie",
+       2
+      ],
+      [
+       "pecan pie",
+       2
+      ],
+      [
+       "key lime pie",
+       2
+      ],
+      [
+       "crêpe|crepe",
+       2
+      ],
+      [
+       "waffle",
+       2
+      ],
+      [
+       "fudge",
+       2
+      ],
+      [
+       "milkshake",
+       2
+      ],
+      [
+       "s'mores|smores|smore",
+       2
+      ],
+      [
+       "mousse|chocolate mousse",
+       2
+      ],
+      [
+       "churro",
+       2
+      ],
+      [
+       "éclair|eclair",
+       2
+      ],
+      [
+       "cannoli",
+       3
+      ],
+      [
+       "mochi",
+       3
+      ],
+      [
+       "tres leches cake|tres leches",
+       3
+      ]
+     ]
     },
     {
      "id": "soups",
@@ -376,20 +467,6 @@
       "rel": "any"
      },
      "min": 3
-    },
-    {
-     "id": "nfl-teams",
-     "text": "Name an NFL team",
-     "wikidata": {
-      "class": "American football team",
-      "filters": [
-       [
-        "P118",
-        "National Football League"
-       ]
-      ]
-     },
-     "min": 1
     },
     {
      "id": "mlb-teams",

@@ -233,7 +233,7 @@ async function buildWikidata(env, c) {
 }
 
 /* ---------------- Fandom wikis (MediaWiki API on <wiki>.fandom.com) ---------------- */
-// Question: { fandom: { wiki: "onepiece", cat: "Marines" | ["A","B"] (in all), any: [...] (in at least one), not: [...] } }
+// Question: { fandom: { wiki: "onepiece", cat: "Marines" | ["A","B"] (in all), any: [...] (in at least one), not: [...], deep: 1 (include subcategories), people: false (not names, so no one-word short forms), ask: "[[Prop::Value]]" (Semantic MediaWiki) } }
 const FANDOM_OK = /^[a-z0-9-]{2,60}$/;
 async function fapi(wiki, params) {
   if (!FANDOM_OK.test(wiki)) throw new Error("bad fandom wiki name " + wiki);
@@ -246,8 +246,8 @@ async function fapi(wiki, params) {
   }
 }
 const catCache = new Map();
-// Find the real category: exact title first, then the wiki's own search (logged so it can be checked).
-async function resolveCat(wiki, name, fuzzy = true) {
+// Find the category by its exact title (no guessing: a near match is usually the wrong list).
+async function resolveCat(wiki, name, fuzzy = false) {
   const k = wiki + "|" + name;
   if (catCache.has(k)) return catCache.get(k);
   const title = "Category:" + String(name).replace(/^Category:/i, "").replace(/_/g, " ");
@@ -264,7 +264,41 @@ async function resolveCat(wiki, name, fuzzy = true) {
   return res;
 }
 const memCache = new Map();
-async function catMembers(wiki, title) {
+// Pages in a category, optionally including its subcategories (deep = how many levels down).
+async function catMembers(wiki, title, deep = 0) {
+  const own = await catPages(wiki, title);
+  if (!deep) return own;
+  const out = new Map(own), seen = new Set([title]);
+  let level = [title];
+  for (let d = 0; d < deep && level.length; d++) {
+    const next = [];
+    for (const c of level) {
+      const r = await fapi(wiki, { action: "query", list: "categorymembers", cmtitle: c, cmtype: "subcat", cmlimit: "500" });
+      for (const m of r.query?.categorymembers || []) if (!seen.has(m.title) && seen.size < 200) { seen.add(m.title); next.push(m.title); }
+    }
+    for (const c of next) for (const [t, l] of await catPages(wiki, c)) out.set(t, l);
+    level = next;
+  }
+  return out;
+}
+// Semantic MediaWiki query (wikis that have it, e.g. Narutopedia): "[[Affiliation::Konohagakure]][[Category:Characters]]".
+async function smwAsk(wiki, query) {
+  if (/\|/.test(query)) throw new Error("ask query must not contain |");
+  const titles = [];
+  for (let off = 0; off < 5000;) {
+    const d = await fapi(wiki, { action: "ask", query: `${query}|limit=500|offset=${off}` });
+    titles.push(...Object.keys(d.query?.results || {}));
+    if (d["query-continue-offset"] == null) break;
+    off = d["query-continue-offset"];
+  }
+  const out = new Map();
+  for (let i = 0; i < titles.length; i += 50) {
+    const d = await fapi(wiki, { action: "query", prop: "info|pageprops", ppprop: "disambiguation", titles: titles.slice(i, i + 50).join("|") });
+    for (const p of d.query?.pages || []) if (!p.missing && !p.redirect && p.ns === 0 && !(p.pageprops && "disambiguation" in p.pageprops)) out.set(p.title, p.length || 0);
+  }
+  return out;
+}
+async function catPages(wiki, title) {
   const k = wiki + "|" + title;
   if (memCache.has(k)) return memCache.get(k);
   const out = new Map();
@@ -280,14 +314,15 @@ async function catMembers(wiki, title) {
 }
 const JUNK_TITLE = /\/|^(list|lists|timeline|gallery|history) of\b|\b(episode|chapter|volume) \d/i;
 const SMALL = new Set(["d", "no", "of", "the", "von", "de", "el", "la", "jr", "sr", "san", "sama", "kun", "chan"]);
-function fandomAnswers(titles) {
+function fandomAnswers(titles, people = true) {
   const base = titles.map(([t, len]) => ({ t, len, name: t.replace(/\s*\([^)]*\)\s*$/, "").trim().slice(0, 60) })).filter((a) => nkey(a.name).length >= 2);
   // Short forms: each word of a name, and the part after "X: " in technique names, if no other answer shares it.
   const parts = (n) => {
     const out = new Set();
     const after = n.includes(":") ? n.split(":").pop().trim() : "";
     if (after) { out.add(after); out.add(after.replace(/\s+(technique|jutsu)$/i, "")); }
-    n.split(/[\s:]+/).map((w) => w.replace(/[.,]$/, "")).filter((w) => nkey(w).length >= 3 && !SMALL.has(norm(w))).forEach((w) => out.add(w));
+    if (people) n.split(/[\s:]+/).map((w) => w.replace(/[.,]$/, "")).filter((w) => nkey(w).length >= 3 && !SMALL.has(norm(w))).forEach((w) => out.add(w));
+    else { const t = n.replace(/\s+(arc|saga|clan|village|pirates|island|kingdom|technique|jutsu)$/i, "").replace(/^(the|land of( the)?)\s+/i, ""); if (nkey(t).length >= 3) out.add(t); }
     return [...out].filter((x) => nkey(x) && nkey(x) !== nkey(n));
   };
   const count = new Map();
@@ -309,34 +344,38 @@ function fandomAnswers(titles) {
 async function buildFandom(env, c) {
   const f = c.fandom || {}, wiki = String(f.wiki || "").toLowerCase();
   const all = [].concat(f.cat || []), any = [].concat(f.any || []), not = [].concat(f.not || []);
-  if (!all.length && !any.length) throw new Error("fandom question needs cat or any");
+  if (!all.length && !any.length && !f.ask) throw new Error("fandom question needs cat, any or ask");
+  const deep = Math.min(3, Math.max(0, +f.deep || 0));
   const used = [], notes = [];
   const get = async (name, fuzzy) => {
     const r = await resolveCat(wiki, name, fuzzy);
     if (r) { used.push(r.title); if (!r.exact) notes.push(`"${name}" → ${r.title}`); }
     return r;
   };
-  let set = null;
+  let set = f.ask ? await smwAsk(wiki, String(f.ask)) : null;
+  if (f.ask) used.push("ask: " + f.ask);
   for (const n of all) {
-    const r = await get(n, true);
+    const r = await get(n, false);
     if (!r) throw new Error(`no category like "${n}" on ${wiki}.fandom.com`);
-    const m = await catMembers(wiki, r.title);
+    const m = await catMembers(wiki, r.title, deep);
     set = set ? new Map([...set].filter(([t]) => m.has(t))) : new Map(m);
   }
   if (any.length) {
     const u = new Map();
-    for (const n of any) { const r = await get(n, true); if (r) for (const [t, l] of await catMembers(wiki, r.title)) u.set(t, l); else notes.push(`"${n}" not found`); }
+    for (const n of any) { const r = await get(n, false); if (r) for (const [t, l] of await catMembers(wiki, r.title, deep)) u.set(t, l); else notes.push(`"${n}" not found`); }
     set = set ? new Map([...set].filter(([t]) => u.has(t))) : u;
   }
   for (const n of not) {
     const r = await get(n, false);
     if (!r) { notes.push(`exclude "${n}" not found`); continue; }
-    const m = await catMembers(wiki, r.title);
+    const m = await catMembers(wiki, r.title, deep);
     for (const t of m.keys()) set.delete(t);
   }
   const max = Math.min(400, Math.max(20, +f.max || 250));
-  const titles = [...set].filter(([t, len]) => !JUNK_TITLE.test(t) && len >= (+f.minBytes || 0)).sort((a, b) => b[1] - a[1]).slice(0, max);
-  const answers = applyOverrides(fandomAnswers(titles), c);
+  // Overview pages filed in their own category ("Kidō" in Category:Kidō, "Miscellaneous Quincy") aren't answers.
+  const own = new Set(used.map((c) => nkey(c.replace(/^Category:/, "")).replace(/s$/, "")));
+  const titles = [...set].filter(([t, len]) => !JUNK_TITLE.test(t) && !/^miscellaneous\b/i.test(t) && !own.has(nkey(t).replace(/s$/, "")) && len >= (+f.minBytes || 0)).sort((a, b) => b[1] - a[1]).slice(0, max);
+  const answers = applyOverrides(fandomAnswers(titles, f.people !== false), c);
   const report = { at: today(), total: answers.length, wiki, cats: used, notes };
   if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})${notes.length ? "; " + notes.join("; ") : ""}`);
   return { answers, report, source: { type: "fandom", wiki, cats: used } };

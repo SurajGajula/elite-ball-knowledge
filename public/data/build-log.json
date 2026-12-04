@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T05:42:22.932Z",
+ "built": "2026-12-04T05:58:59.036Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -1500,7 +1500,7 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
+   "topic": "Basketball",
    "id": "topic:nba",
    "status": "hidden",
    "msg": "0 questions (needs 20)",
@@ -1775,6 +1775,20 @@
   {
    "topic": "Words & Language",
    "id": "topic:language",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Hunter x Hunter",
+   "id": "topic:hunter-x-hunter",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "MMA",
+   "id": "topic:mma",
    "status": "hidden",
    "msg": "0 questions (needs 20)",
    "at": "2026-12-04"

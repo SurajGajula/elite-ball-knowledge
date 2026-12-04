@@ -125,7 +125,7 @@ for (const t of buildOrder) {
     if (t.people && q.people === undefined && q.wikidata) q = { ...q, people: true };
     considered.add(q.id);
     // RANK_V: bump when the way answers are ranked changes, so those questions rebuild.
-    const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links2" : ""))), old = prevQ.get(q.id);
+    const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links2" : "") + (q.yc ? "|yc:famous1" : ""))), old = prevQ.get(q.id);
     if (skipTopic || (FAST && !q.answers && !q.fandom && !q.yc)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;

@@ -486,6 +486,8 @@ async function ycCompanies() {
   }
   throw new Error(last || "couldn't load the YC company list");
 }
+// Household-name YC companies rank first (in this order); team size alone would put big but unknown firms ahead of Reddit.
+const YC_FAMOUS = ["Airbnb", "Stripe", "DoorDash", "Coinbase", "Reddit", "Dropbox", "Twitch", "Instacart", "GitLab", "Cruise", "Scale AI", "Brex", "Gusto", "Zapier", "Rippling", "Deel", "Faire", "Docker", "Heroku", "OpenSea", "Replit", "Supabase", "PagerDuty", "Webflow", "Retool", "Segment", "Mixpanel", "Weebly", "Codecademy", "Justin.tv", "Pebble", "Razorpay", "Meesho", "Groww", "Rappi", "Zepto", "Flexport", "Checkr", "Fivetran", "PostHog", "Algolia", "Mercury", "Whatnot", "Boom Supersonic", "Ginkgo Bioworks", "Helion Energy", "Oklo", "Amplitude", "Lattice", "Ironclad", "Disqus", "Scribd", "Flock Safety", "Podium", "Matterport", "Embark Trucks"].map((n) => nkey(n));
 const tierOfR = (r) => (r < 0.1 ? 1 : r < 0.3 ? 2 : r < 0.6 ? 3 : r < 0.85 ? 4 : 5);
 async function buildYC(env, c) {
   const f = c.yc || {}, low = (x) => [].concat(x || []).map((v) => String(v).toLowerCase());
@@ -496,7 +498,8 @@ async function buildYC(env, c) {
     (!tags.length || (x.tags || []).some((v) => tags.includes(String(v).toLowerCase()))) &&
     (!st.length || st.includes(String(x.status || "").toLowerCase())) &&
     (!f.top || x.top_company));
-  rows.sort((a, b) => (b.top_company ? 1 : 0) - (a.top_company ? 1 : 0) || (+b.team_size || 0) - (+a.team_size || 0));
+  const fam = (x) => { const i = YC_FAMOUS.indexOf(nkey(x.name)); return i < 0 ? 1e9 : i; };
+  rows.sort((a, b) => fam(a) - fam(b) || (b.top_company ? 1 : 0) - (a.top_company ? 1 : 0) || (+b.team_size || 0) - (+a.team_size || 0));
   const seen = new Set(), list = [];
   for (const x of rows) { const k = nkey(x.name); if (!k || seen.has(k)) continue; seen.add(k); list.push(x); if (list.length >= max) break; }
   const n = list.length;

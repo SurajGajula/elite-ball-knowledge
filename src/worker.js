@@ -1,4 +1,4 @@
-// Deep Cut on Cloudflare. Questions are static files under /data (built by GitHub Actions and served from the CDN),
+// Elite Ball Knowledge on Cloudflare. Questions are static files under /data (built by GitHub Actions and served from the CDN),
 // so this Worker's work doesn't grow with the size of the question library. It only handles what must be live:
 // game rooms, pick counts (which shift answer rarity over time) and the answer-suggestion queue.
 import { DurableObject } from "cloudflare:workers";

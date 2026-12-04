@@ -1,11 +1,12 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Deep Cut</title>
+<title>Elite Ball Knowledge</title>
+<meta name="description" content="A party game for people with elite ball knowledge: name the answers nobody else thinks of. The rarer the answer, the more it scores.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
 <style>
-/* Deep Cut. A quick, clean daily-puzzle feel (Wordle's tiles and pills, chess.com's tactile buttons).
+/* Elite Ball Knowledge. A quick, clean daily-puzzle feel (Wordle's tiles and pills, chess.com's tactile buttons).
    The one loud thing: the five rarity colours. Everything else is black, white and grey.
    Type: Archivo only; the wide heavy cut for the logo, questions and scores, normal width for reading. */
 :root{color-scheme:light dark;
@@ -20,7 +21,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Archivo",syst
 h1,h2,h3{font-family:var(--wide);font-stretch:125%;font-weight:800;line-height:1.1;margin:0;letter-spacing:-.01em}
 h3{font-size:20px;margin-bottom:10px}
 header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px;height:60px;padding:0 max(3vw,10px);border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-header h1{font-size:24px;font-stretch:125%;font-weight:900;letter-spacing:.01em;white-space:nowrap}
+header h1 .short{display:none}
+header h1{font-size:22px;font-stretch:125%;font-weight:900;letter-spacing:.01em;white-space:nowrap}
 .icon{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;background:transparent;color:var(--ink);border:2px solid var(--line);box-shadow:none;font-weight:800;font-size:18px}
 nav{justify-self:end;display:flex;background:var(--soft);border-radius:999px;padding:3px}
 nav button{min-height:34px;padding:4px 14px;border:0;border-radius:999px;background:transparent;color:var(--mute);box-shadow:none;font-weight:700;font-size:14px}
@@ -45,7 +47,9 @@ label{display:block;font-weight:700;font-size:14px;margin-bottom:12px}label inpu
 .note{color:var(--mute);font-size:14px;margin:8px 0 0}
 .center{text-align:center}
 /* logo tiles: rarer as they go */
-.tiles{display:flex;justify-content:center;gap:5px;margin:8px 0 18px;container-type:inline-size}
+.tiles{display:flex;flex-direction:column;align-items:center;gap:5px;margin:8px 0 18px;container-type:inline-size}
+.trow{display:flex;gap:4px;justify-content:center}
+.trow .tile{width:min(48px,calc((100cqi - 32px)/9));font-size:min(26px,calc((100cqi - 32px)/16));border-radius:5px}
 .tile{position:relative;width:clamp(30px,11.4cqi,54px);aspect-ratio:1;display:grid;place-items:center;border-radius:6px;font:900 clamp(18px,6.6cqi,32px)/1 var(--wide);font-stretch:125%;color:#fff;text-transform:uppercase}
 .tile sup{position:absolute;right:4px;bottom:3px;font:700 9px/1 "Archivo",sans-serif;opacity:.85}
 .tile.gap{width:clamp(4px,2cqi,10px);background:none}
@@ -153,10 +157,11 @@ dialog ul{padding-left:18px;margin:10px 0}dialog li{margin-bottom:6px}
 details summary{cursor:pointer;font-weight:800;min-height:32px}
 .hide{display:none!important}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:560px){header h1 .full{display:none}header h1 .short{display:inline}}
 @media(max-width:600px){header h1{font-size:19px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}}
 </style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 </head><body>
-<header><button class="icon" id="helpB" aria-label="How to play">?</button><h1>Deep Cut</h1>
+<header><button class="icon" id="helpB" aria-label="How to play">?</button><h1><span class="full">Elite Ball Knowledge</span><span class="short" aria-hidden="true">EBK</span></h1>
 <nav><button id="tabPlay" aria-pressed="true">Play</button><button id="tabLab" aria-pressed="false">Lab</button></nav></header>
 <dialog id="help"><h2>How to play</h2><p style="margin:0">You get a question with lots of right answers. Name as many as you can before time runs out. The more obscure the answer, the more it's worth.</p>
 <div class="tiers"><div class="r0">Common<b>10</b></div><div class="r1">Uncommon<b>25</b></div><div class="r2">Rare<b>50</b></div><div class="r3">Epic<b>100</b></div><div class="r4">Legendary<b>200</b></div></div>
@@ -196,7 +201,7 @@ const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&
 const norm=s=>String(s||'').normalize('NFKD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').replace(/(.)\1{2,}/g,'$1$1').trim().replace(/^(the|a|an) /,'');
 const key=s=>norm(s).replace(/ /g,'');
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff]/g,'');
-const TIER={1:35,2:65,3:100},TNAME={1:'common',2:'mid',3:'deep cut'};
+const TIER={1:35,2:65,3:100},TNAME={1:'common',2:'mid',3:'elite'};
 // Rarity tiers. Popularity percentile p (0 = most known) comes from the build (Wikipedia views + bot playtest),
 // and once a prompt has been played enough, from real pick rates.
 const RT=[{n:'Common',p:10,c:'r0'},{n:'Uncommon',p:25,c:'r1'},{n:'Rare',p:50,c:'r2'},{n:'Epic',p:100,c:'r3'},{n:'Legendary',p:200,c:'r4'}];
@@ -370,12 +375,13 @@ const clone=p=>JSON.parse(JSON.stringify(p));
 let sig='';
 function render(){const s=screen();if(s.sig!==sig){sig=s.sig;$('#stage').innerHTML=s.html;bindStage()}dyn()}
 const prefR=()=>[3,5,8,10,15].includes(+LS.get('dc-rounds'))?+LS.get('dc-rounds'):5,prefT=()=>TIMES.includes(+LS.get('dc-time'))?+LS.get('dc-time'):ANS_T;
-const LOGO=[['D',0],['E',1],['E',2],['P',3],0,['C',4],['U',4],['T',4]];
-const logo=()=>`<div class="tiles" aria-label="Deep Cut">${LOGO.map((t,k)=>t?`<span class="tile r${t[1]}" style="--i:${k}" aria-hidden="true">${t[0]}<sup>${RT[t[1]].p}</sup></span>`:'<span class="tile gap"></span>').join('')}</div>`;
+const LOGO=[['ELITE',4],['BALL',3],['KNOWLEDGE',2]];
+// Logo: each word in a rarity colour, ELITE in Legendary gold.
+const logo=()=>{let n=0;return `<div class="tiles" role="img" aria-label="Elite Ball Knowledge">${LOGO.map(([w,t])=>`<div class="trow">${[...w].map(c=>`<span class="tile r${t}" style="--i:${n++}" aria-hidden="true">${c}</span>`).join('')}</div>`).join('')}</div>`};
 const AVC=['#2b67d1','#23874a','#8240cc','#c2333a','#b9750a','#0e7c86','#5b5bd6','#a23d84'];
 const avc=id=>AVC[[...String(id)].reduce((h,c)=>h*31+c.charCodeAt(0)>>>0,7)%AVC.length];
 function screen(){
- if(!R)return{sig:'home',html:`<div class="hero home">${logo()}<p class="lede">Name the answers nobody else thinks of. The rarer the answer, the more it scores.</p>
+ if(!R)return{sig:'home',html:`<div class="hero home">${logo()}<p class="lede">Prove your ball knowledge. Name the answers nobody else thinks of: the rarer the answer, the more it scores.</p>
  <div class="stack2"><label style="margin:0;text-align:left">Your name<input id="nick" maxlength="16" value="${esc(nick)}" placeholder="What should we call you?" autocomplete="nickname"></label>
  <button data-act="create">Host a game</button>
  <div class="join"><input id="code" maxlength="4" placeholder="CODE" aria-label="Game code" autocomplete="off"><button class="ghost" data-act="join">Join</button></div>

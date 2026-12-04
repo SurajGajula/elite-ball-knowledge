@@ -1,4 +1,4 @@
-// Deep Cut question builder: turns content/topics.json into questions with ranked answers.
+// Elite Ball Knowledge question builder: turns content/topics.json into questions with ranked answers.
 // Used by scripts/build.mjs (GitHub Actions). Wikidata for answers, Wikipedia pageviews for popularity,
 // and an optional free AI (any OpenAI-compatible API via AI_API_KEY) for bot playtests.
 /* ---------------- Free AI (Workers AI, or any OpenAI-compatible free tier) ---------------- */
@@ -67,7 +67,7 @@ Return {"answers":["one per persona, in order"]${i === 0 ? ',"decoys":["..."]' :
 }
 
 /* ---------------- Building questions from content/topics.json ---------------- */
-const UA = "DeepCutGame/1.0 (party game; https://github.com/SurajGajula/elite-ball-knowledge)";
+const UA = "EliteBallKnowledge/1.0 (party game; https://github.com/SurajGajula/elite-ball-knowledge)";
 function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 const today = () => new Date().toISOString().slice(0, 10);
 const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/(.)\1{2,}/g, "$1$1").trim().replace(/^(the|a|an) /, "");

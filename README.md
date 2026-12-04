@@ -1,4 +1,4 @@
-# Deep Cut
+# Elite Ball Knowledge
 
 A multiplayer party game: everyone answers the same prompt, and the rarer your (valid) answer, the more points you get.
 Everything runs in one free Cloudflare Worker:

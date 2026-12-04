@@ -11,6 +11,7 @@ on:
       only: { description: "Only rebuild these topic ids (comma separated)", required: false }
 permissions:
   contents: write
+  actions: write
 concurrency: { group: build-questions, cancel-in-progress: false }
 jobs:
   build:
@@ -22,6 +23,7 @@ jobs:
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
       - name: Build
+        id: build
         env:
           FORCE: ${{ inputs.force && '1' || '' }}
           ONLY: ${{ inputs.only }}
@@ -38,3 +40,7 @@ jobs:
           git commit -m "Rebuild questions"
           git pull --rebase origin main
           git push
+      - name: Continue in a new run if this one ran out of time
+        if: steps.build.outputs.more
+        env: { GH_TOKEN: "${{ github.token }}" }
+        run: gh workflow run build-questions.yml --ref main -R "$GITHUB_REPOSITORY" -f only="${{ inputs.only }}"

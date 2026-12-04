@@ -34,6 +34,10 @@ const today = new Date().toISOString().slice(0, 10);
 const log = [];
 const note = (topic, id, status, msg) => { log.push({ topic, id, status, msg }); console.log(`[${status}] ${topic} / ${id}${msg ? " - " + msg : ""}`); };
 
+// Time budget: stop starting new work after BUDGET_MIN so results are saved before the job limit; the next run continues.
+const START = Date.now(), BUDGET = (+process.env.BUDGET_MIN || 80) * 6e4;
+let deferred = 0;
+const overBudget = () => Date.now() - START > BUDGET;
 async function pool(items, n, fn) {
   let i = 0;
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } }));
@@ -86,6 +90,7 @@ for (const t of content.topics || []) {
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
     jobs.push(async () => {
+      if (overBudget()) { reuse(old); deferred++; return; }
       try {
         let built;
         if (q.answers) {
@@ -109,7 +114,7 @@ for (const t of content.topics || []) {
     const { questions, ...def } = t;
     const ph = String(hash(JSON.stringify(def)));
     let plan = prevPlans[t.id];
-    if (!skipTopic && (!plan || plan.h !== ph || !fresh(plan.at))) {
+    if (!skipTopic && !overBudget() && (!plan || plan.h !== ph || !fresh(plan.at))) {
       try {
         const p = await planTopic(t);
         plan = { h: ph, at: today, anchor: p.anchor, specs: p.specs };
@@ -133,6 +138,7 @@ for (const t of content.topics || []) {
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;
         if (reuseSkip(t.name, id, h)) continue;
         jobs.push(async () => {
+          if (overBudget()) { reuse(old); deferred++; return; }
           try {
             const built = await buildTopicQuestion(env, spec);
             if (built.skipped) { skip(t.name, id, h, `"${sp.text}": ${built.skipped}`); return; }
@@ -206,4 +212,5 @@ if (wikis.size) {
   }
 }
 const playable = index.topics.filter((t) => t.playable).length;
+if (deferred) { console.log(`Out of time: ${deferred} questions left for the next run.`); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `more=${deferred}\n`); }
 console.log(`\nDone: ${index.questions.length} questions, ${playable}/${index.topics.length} topics playable.`);

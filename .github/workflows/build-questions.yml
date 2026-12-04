@@ -28,6 +28,7 @@ jobs:
       - name: Build hand-made and Fandom questions
         env:
           PHASE: fast
+          BUDGET_MIN: "30"   # save what's done before the 45-minute limit; the next build continues
           FORCE: ${{ inputs.force && '1' || '' }}
           ONLY: ${{ inputs.only }}
         run: node scripts/build.mjs

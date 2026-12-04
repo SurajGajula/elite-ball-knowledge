@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T07:49:24.376Z",
+ "built": "2026-12-04T08:15:42.255Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -1511,6 +1511,13 @@
    "id": "theology-p39-cardinal",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Jujutsu Kaisen",
+   "id": "jjk-zenin",
+   "status": "failed",
+   "msg": "only 15 answers for \"Name a member of the Zenin family\" (needs 20)",
    "at": "2026-12-04"
   },
   {

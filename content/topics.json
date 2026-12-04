@@ -13717,24 +13717,40 @@
      "note": "e.g. Ronda Rousey"
     },
     {
-     "id": "mma-kickboxers",
-     "text": "Name an MMA fighter who was also a kickboxer",
-     "wikidata": {
-      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q11296761 ."
-     },
-     "min": 3,
-     "max": 250,
-     "note": "e.g. Israel Adesanya, Alex Pereira"
-    },
-    {
      "id": "mma-muay-thai",
-     "text": "Name an MMA fighter who also fought Muay Thai",
+     "text": "Name an MMA fighter with a Muay Thai or kickboxing background",
      "wikidata": {
-      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q388513 ."
+      "pattern": "?item wdt:P106 wd:Q11607585 . VALUES ?strike { wd:Q388513 wd:Q11296761 } ?item wdt:P106 ?strike ."
      },
      "min": 3,
-     "max": 250,
-     "note": "e.g. Valentina Shevchenko"
+     "max": 500,
+     "note": "Strikers who also fought Muay Thai or kickboxing, e.g. Alex Pereira, Valentina Shevchenko",
+     "add": [
+      [
+       "Khalil Rountree Jr.|Khalil Rountree|Rountree",
+       4
+      ],
+      [
+       "Carlos Prates|Prates",
+       3
+      ],
+      [
+       "Rafael Fiziev|Fiziev",
+       3
+      ],
+      [
+       "Loma Lookboonmee|Lookboonmee",
+       4
+      ],
+      [
+       "Alex Pereira|Pereira|Poatan",
+       1
+      ],
+      [
+       "Israel Adesanya|Adesanya|Izzy",
+       1
+      ]
+     ]
     },
     {
      "id": "mma-karate",
@@ -13858,7 +13874,11 @@
      "Suga",
      "Suga Sean"
     ]
-   }
+   },
+   "skipGenerated": [
+    "p106-kickboxer",
+    "p106-thai-boxer"
+   ]
   },
   {
    "id": "taylor-swift",

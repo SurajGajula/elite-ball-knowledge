@@ -170,8 +170,15 @@ export class GameRoom extends DurableObject {
     const s = this.s, g = s.g;
     this.starting = true;
     try {
-      const ok = [];
-      for (const id of ids) if (await this.getQ(id)) ok.push(id);
+      const ok = [], missing = [];
+      for (const id of ids) (await this.getQ(id)) ? ok.push(id) : missing.push(id);
+      // If the room can't read some question files itself, ask the host's browser for its copies once.
+      if (missing.length && !this.askedHost) {
+        this.askedHost = true;
+        for (const w of this.ctx.getWebSockets()) if (this.idOf(w) === s.host) this.sendTo(w, { t: "need", ids: missing });
+        return;
+      }
+      this.askedHost = false;
       if (!ok.length) { this.broadcast({ t: "error", msg: "Couldn't load the questions. Try again." }); return; }
       s.order = ok; g.R = ok.length; g.r = 0;
       for (const p of Object.values(s.players)) p.score = 0;

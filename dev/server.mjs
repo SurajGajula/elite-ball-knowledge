@@ -100,7 +100,9 @@ const env = {
     return new OrigResponse(fs.readFileSync(f), { headers: { "content-type": type } });
   } },
 };
-env.ROOMS = namespace(mod.GameRoom, env, "ROOMS");
+// NO_ROOM_ASSETS=1: rooms can't read static files themselves (tests the fallbacks).
+const roomEnv = process.env.NO_ROOM_ASSETS ? new Proxy(env, { get: (t, k) => (k === "ASSETS" ? { fetch: async () => { throw new Error("no assets"); } } : t[k]) }) : env;
+env.ROOMS = namespace(mod.GameRoom, roomEnv, "ROOMS");
 env.STORE = namespace(mod.Store, env, "STORE");
 // The room's fetch returns a Response; the namespace stub above clones results, so rooms get a raw-call path.
 const roomFetch = async (code, req) => { const st = env.ROOMS; st.get(code); const obj = st._objs.get(code); await obj._ready(); return obj.fetch(req); };

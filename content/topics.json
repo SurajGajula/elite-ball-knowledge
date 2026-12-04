@@ -452,13 +452,181 @@
   },
   {
    "id": "nba",
-   "name": "Basketball Players",
+   "name": "Basketball",
    "wikidata": {
     "class": "basketball player",
     "rel": "occupation"
    },
    "noun": "basketball player",
-   "minLinks": 25
+   "minLinks": 25,
+   "people": true,
+   "questions": [
+    {
+     "id": "nba-teams",
+     "text": "Name an NBA team (current or former)",
+     "wikidata": {
+      "pattern": "?item wdt:P118 wd:Q155223 . ?item wdt:P31 wd:Q13393265 ."
+     },
+     "min": 1,
+     "people": false,
+     "note": "Full or short names, e.g. Lakers, Celtics",
+     "aliases": {}
+    },
+    {
+     "id": "nba-mvps",
+     "text": "Name an NBA MVP or Finals MVP",
+     "wikidata": {
+      "pattern": "{ ?item wdt:P166 wd:Q222047 } UNION { ?item wdt:P166 wd:Q739499 }"
+     },
+     "min": 1,
+     "note": "Regular-season or Finals MVPs, any year, e.g. Jordan, LeBron"
+    },
+    {
+     "id": "nba-roy",
+     "text": "Name an NBA Rookie of the Year",
+     "wikidata": {
+      "pattern": "?item wdt:P166 wd:Q644357 ."
+     },
+     "min": 1,
+     "note": "e.g. LeBron James, Luka Dončić"
+    },
+    {
+     "id": "nba-hof",
+     "text": "Name a Basketball Hall of Famer",
+     "wikidata": {
+      "pattern": "?item wdt:P166 wd:Q290922 ."
+     },
+     "min": 1,
+     "note": "Naismith Hall of Fame inductees, players or coaches"
+    },
+    {
+     "id": "nba-lakers",
+     "text": "Name someone who played for the Los Angeles Lakers",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P54 wd:Q121783 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Any era, e.g. Kobe, Shaq"
+    },
+    {
+     "id": "nba-celtics",
+     "text": "Name someone who played for the Boston Celtics",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P54 wd:Q131371 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Any era, e.g. Bird, Tatum"
+    },
+    {
+     "id": "nba-bulls",
+     "text": "Name someone who played for the Chicago Bulls",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P54 wd:Q128109 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Any era, e.g. Jordan, Pippen"
+    },
+    {
+     "id": "nba-warriors",
+     "text": "Name someone who played for the Golden State Warriors",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P54 wd:Q157376 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Any era, e.g. Curry, Klay Thompson"
+    },
+    {
+     "id": "nba-knicks",
+     "text": "Name someone who played for the New York Knicks",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P54 wd:Q131364 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Any era, e.g. Ewing, Brunson"
+    },
+    {
+     "id": "nba-heat",
+     "text": "Name someone who played for the Miami Heat",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P54 wd:Q169138 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Any era, e.g. Wade, Butler"
+    },
+    {
+     "id": "nba-spurs",
+     "text": "Name someone who played for the San Antonio Spurs",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P54 wd:Q159729 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Any era, e.g. Duncan, Wembanyama"
+    },
+    {
+     "id": "nba-wnba",
+     "text": "Name a WNBA player",
+     "wikidata": {
+      "pattern": "?item wdt:P54 ?t . ?t wdt:P118 wd:Q2593221 ."
+     },
+     "min": 2,
+     "max": 250,
+     "note": "e.g. Caitlin Clark, A'ja Wilson"
+    },
+    {
+     "id": "nba-euroleague",
+     "text": "Name a EuroLeague player",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P54 ?t . ?t wdt:P118 wd:Q185982 ."
+     },
+     "min": 8,
+     "max": 250,
+     "note": "Anyone who played for a EuroLeague club, e.g. Luka Dončić"
+    },
+    {
+     "id": "nba-arenas",
+     "text": "Name an NBA arena (current or former)",
+     "wikidata": {
+      "pattern": "?t wdt:P118 wd:Q155223 . ?t wdt:P115 ?item ."
+     },
+     "min": 1,
+     "people": false,
+     "note": "e.g. Madison Square Garden, United Center"
+    },
+    {
+     "id": "nba-duke",
+     "text": "Name a basketball player who went to Duke",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P69 wd:Q168751 ."
+     },
+     "min": 1,
+     "note": "e.g. Zion Williamson, Kyrie Irving"
+    },
+    {
+     "id": "nba-kentucky",
+     "text": "Name a basketball player who went to Kentucky",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P69 wd:Q1360303 ."
+     },
+     "min": 1,
+     "note": "e.g. Anthony Davis, Devin Booker"
+    },
+    {
+     "id": "nba-unc",
+     "text": "Name a basketball player who went to North Carolina",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q3665646 . ?item wdt:P69 wd:Q192334 ."
+     },
+     "min": 1,
+     "note": "e.g. Michael Jordan, Vince Carter"
+    }
+   ]
   },
   {
    "id": "musicals",
@@ -6694,6 +6862,833 @@
     ],
     "Rasengan": [
      "Rasengan"
+    ]
+   }
+  },
+  {
+   "id": "hunter-x-hunter",
+   "name": "Hunter x Hunter",
+   "noun": "character",
+   "questions": [
+    {
+     "id": "hxh-chimera-ants",
+     "text": "Name a Chimera Ant",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Chimera Ants",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Meruem, Neferpitou"
+    },
+    {
+     "id": "hxh-gi-cards",
+     "text": "Name a Greed Island card",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Greed Island Cards",
+      "people": false
+     },
+     "note": "Any card, items or spells, e.g. Ruler's Blessing, Accompany",
+     "remove": [
+      "Greed Island",
+      "Greed Island Card Lists",
+      "Black Whale",
+      "Currencies in Hunter × Hunter",
+      "Hunter × Hunter"
+     ]
+    },
+    {
+     "id": "hxh-spell-cards",
+     "text": "Name a Greed Island spell card",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Spell cards",
+      "people": false
+     },
+     "note": "e.g. Accompany, Magnetic Force",
+     "remove": [
+      "Greed Island",
+      "Greed Island Card Lists",
+      "Black Whale",
+      "Currencies in Hunter × Hunter",
+      "Hunter × Hunter"
+     ]
+    },
+    {
+     "id": "hxh-deceased",
+     "text": "Name a Hunter x Hunter character who died",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Deceased characters",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Netero, Uvogin"
+    },
+    {
+     "id": "hxh-female",
+     "text": "Name a female Hunter x Hunter character",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Female characters",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Biscuit, Machi"
+    },
+    {
+     "id": "hxh-locations",
+     "text": "Name a place from Hunter x Hunter",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Locations",
+      "people": false
+     },
+     "note": "e.g. Yorknew City, Heavens Arena"
+    },
+    {
+     "id": "hxh-antagonists",
+     "text": "Name a Hunter x Hunter villain",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Antagonists",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "Antagonists of any arc, e.g. Hisoka, Chrollo"
+    },
+    {
+     "id": "hxh-bodyguards",
+     "text": "Name a bodyguard of a Kakin prince",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Kakin Royal Bodyguard",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Kurapika, Bill"
+    },
+    {
+     "id": "hxh-gi-players",
+     "text": "Name a Greed Island player",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Greed Island Players",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Gon, Genthru"
+    },
+    {
+     "id": "hxh-items",
+     "text": "Name an item from Hunter x Hunter",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Items",
+      "people": false
+     },
+     "note": "Objects, e.g. Scarlet Eyes, Gungi",
+     "remove": [
+      "Greed Island",
+      "Greed Island Card Lists",
+      "Black Whale",
+      "Currencies in Hunter × Hunter",
+      "Hunter × Hunter"
+     ]
+    },
+    {
+     "id": "hxh-beasts",
+     "text": "Name an animal or magical beast from Hunter x Hunter",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "any": [
+       "Fauna",
+       "Magical beast"
+      ],
+      "people": false
+     },
+     "note": "e.g. Mike, Kiriko"
+    },
+    {
+     "id": "hxh-examinees",
+     "text": "Name a Hunter Exam examinee",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Examinee",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "Anyone who took the exam, e.g. Gon, Killua"
+    },
+    {
+     "id": "hxh-criminals",
+     "text": "Name a wanted criminal from Hunter x Hunter",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Wanted Criminals",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Chrollo, Hisoka"
+    },
+    {
+     "id": "hxh-kakin-royals",
+     "text": "Name a member of the Kakin royal family",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Kakin Royal Family",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Benjamin, Woble"
+    },
+    {
+     "id": "hxh-meteor-city",
+     "text": "Name someone from Meteor City",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Meteor City Inhabitants",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Chrollo, Feitan"
+    },
+    {
+     "id": "hxh-mafia",
+     "text": "Name a member of the mafia in Hunter x Hunter",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "any": [
+       "Heil-Ly Family",
+       "Groups"
+      ],
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "Heil-Ly family mafia and other groups"
+    },
+    {
+     "id": "hxh-kakin-army",
+     "text": "Name a soldier of the Kakin Royal Army",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "any": [
+       "Kakin Royal Army",
+       "First Prince Benjamin's Personal Soldiers"
+      ],
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Benjamin, Borksen"
+    },
+    {
+     "id": "hxh-enhancers",
+     "text": "Name an Enhancer or Transmuter",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "any": [
+       "Enhancers",
+       "Transmuters"
+      ],
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "Nen types, e.g. Gon, Killua"
+    },
+    {
+     "id": "hxh-emitters",
+     "text": "Name an Emitter or Manipulator",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "any": [
+       "Emitters",
+       "Manipulators"
+      ],
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "Nen types, e.g. Razor, Illumi"
+    },
+    {
+     "id": "hxh-conjurers",
+     "text": "Name a Conjurer or Specialist",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "any": [
+       "Conjurers",
+       "Specialists"
+      ],
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "Nen types, e.g. Kurapika, Chrollo"
+    },
+    {
+     "id": "hxh-hunters",
+     "text": "Name a Hunter (licensed) from Hunter x Hunter",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "any": [
+       "Unclassified Hunters",
+       "Other Hunter Types",
+       "Examiner",
+       "Squadron Leaders",
+       "Zodiac Twelve"
+      ],
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "Licensed Hunters, e.g. Ging, Netero"
+    },
+    {
+     "id": "hxh-black-whale",
+     "text": "Name a passenger on the Black Whale",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "Black Whale 1 Passengers",
+      "not": [
+       "Non-canon Male characters",
+       "Non-canon Antagonists",
+       "Non-canon Deceased characters",
+       "Game-only characters",
+       "Unnamed Characters"
+      ]
+     },
+     "note": "e.g. Kurapika, Hisoka"
+    },
+    {
+     "id": "hxh-s-cards",
+     "text": "Name an S-rank Greed Island card",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "S rank cards",
+      "people": false
+     },
+     "remove": [
+      "Greed Island",
+      "Greed Island Card Lists",
+      "Black Whale",
+      "Currencies in Hunter × Hunter",
+      "Hunter × Hunter"
+     ],
+     "note": "The rarest cards, e.g. Eye of God, Fortress"
+    },
+    {
+     "id": "hxh-a-cards",
+     "text": "Name an A-rank Greed Island card",
+     "fandom": {
+      "wiki": "hunterxhunter",
+      "cat": "A rank cards",
+      "people": false
+     },
+     "remove": [
+      "Greed Island",
+      "Greed Island Card Lists",
+      "Black Whale",
+      "Currencies in Hunter × Hunter",
+      "Hunter × Hunter"
+     ],
+     "note": "e.g. Mimic, Rainbow Diamond"
+    }
+   ],
+   "aliases": {
+    "Gon Freecss": [
+     "Gon"
+    ],
+    "Killua Zoldyck": [
+     "Killua"
+    ],
+    "Leorio Paradinight": [
+     "Leorio"
+    ],
+    "Hisoka Morow": [
+     "Hisoka"
+    ],
+    "Chrollo Lucilfer": [
+     "Chrollo",
+     "Kuroro"
+    ],
+    "Isaac Netero": [
+     "Netero",
+     "Chairman Netero"
+    ],
+    "Meruem": [
+     "The King",
+     "King Meruem"
+    ],
+    "Neferpitou": [
+     "Pitou"
+    ],
+    "Shaiapouf": [
+     "Pouf"
+    ],
+    "Menthuthuyoupi": [
+     "Youpi"
+    ],
+    "Illumi Zoldyck": [
+     "Illumi"
+    ],
+    "Ging Freecss": [
+     "Ging"
+    ],
+    "Biscuit Krueger": [
+     "Bisky",
+     "Biscuit"
+    ],
+    "Knuckle Bine": [
+     "Knuckle"
+    ],
+    "Kite": [
+     "Kaito"
+    ],
+    "Feitan Portor": [
+     "Feitan"
+    ],
+    "Phinks Magcub": [
+     "Phinks"
+    ],
+    "Machi Komacine": [
+     "Machi"
+    ],
+    "Nobunaga Hazama": [
+     "Nobunaga"
+    ],
+    "Alluka Zoldyck": [
+     "Alluka",
+     "Nanika"
+    ],
+    "Silva Zoldyck": [
+     "Silva"
+    ],
+    "Zeno Zoldyck": [
+     "Zeno"
+    ],
+    "Kalluto Zoldyck": [
+     "Kalluto"
+    ],
+    "Milluki Zoldyck": [
+     "Milluki"
+    ],
+    "Genthru": [
+     "Bomber"
+    ],
+    "Pariston Hill": [
+     "Pariston"
+    ],
+    "Shizuku Murasaki": [
+     "Shizuku"
+    ],
+    "Franklin Bordeau": [
+     "Franklin"
+    ],
+    "Bonolenov Ndongo": [
+     "Bonolenov"
+    ],
+    "Kortopi": [
+     "Kortopi"
+    ],
+    "Neon Nostrade": [
+     "Neon"
+    ],
+    "Morel Mackernasey": [
+     "Morel"
+    ],
+    "Shoot McMahon": [
+     "Shoot"
+    ],
+    "Palm Siberia": [
+     "Palm"
+    ],
+    "Ikalgo": [
+     "Ikalgo"
+    ],
+    "Colt": [
+     "Colt"
+    ],
+    "Benjamin Hui Guo Rou": [
+     "Benjamin"
+    ],
+    "Tserriednich Hui Guo Rou": [
+     "Tserriednich"
+    ],
+    "Woble Hui Guo Rou": [
+     "Woble"
+    ]
+   }
+  },
+  {
+   "id": "mma",
+   "name": "MMA",
+   "noun": "MMA fighter",
+   "people": true,
+   "wikidata": {
+    "class": "mixed martial arts fighter",
+    "rel": "occupation"
+   },
+   "minLinks": 8,
+   "questions": [
+    {
+     "id": "mma-ufc",
+     "text": "Name a UFC fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P9722 ?u ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "Anyone who fought in the UFC, e.g. McGregor, Khabib"
+    },
+    {
+     "id": "mma-ufc-women",
+     "text": "Name a female UFC fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P9722 ?u . ?item wdt:P21 wd:Q6581072 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Ronda Rousey, Amanda Nunes"
+    },
+    {
+     "id": "mma-ufc-usa",
+     "text": "Name an American UFC fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P9722 ?u . ?item wdt:P27 wd:Q30 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "e.g. Jon Jones, Daniel Cormier"
+    },
+    {
+     "id": "mma-brazil",
+     "text": "Name a Brazilian MMA fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P27 wd:Q155 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "e.g. Anderson Silva, José Aldo"
+    },
+    {
+     "id": "mma-russia",
+     "text": "Name a Russian MMA fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P27 wd:Q159 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Khabib, Fedor Emelianenko"
+    },
+    {
+     "id": "mma-japan",
+     "text": "Name a Japanese MMA fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P27 wd:Q17 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Kazushi Sakuraba"
+    },
+    {
+     "id": "mma-uk",
+     "text": "Name a British MMA fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P27 wd:Q145 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Michael Bisping, Tom Aspinall"
+    },
+    {
+     "id": "mma-canada",
+     "text": "Name a Canadian MMA fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P27 wd:Q16 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Georges St-Pierre"
+    },
+    {
+     "id": "mma-mexico",
+     "text": "Name a Mexican MMA fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P27 wd:Q96 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Brandon Moreno"
+    },
+    {
+     "id": "mma-poland",
+     "text": "Name a Polish MMA fighter",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P27 wd:Q36 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Jan Błachowicz"
+    },
+    {
+     "id": "mma-boxers",
+     "text": "Name an MMA fighter who also boxed",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q11338576 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "MMA fighters who are also listed as boxers"
+    },
+    {
+     "id": "mma-pro-wrestlers",
+     "text": "Name an MMA fighter who was also a pro wrestler",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q13474373 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Brock Lesnar, Ronda Rousey"
+    },
+    {
+     "id": "mma-wrestlers",
+     "text": "Name an MMA fighter with an amateur wrestling background",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q12369333 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "e.g. Daniel Cormier, Khabib"
+    },
+    {
+     "id": "mma-judoka",
+     "text": "Name an MMA fighter who also competed in judo",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q6665249 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "e.g. Ronda Rousey"
+    },
+    {
+     "id": "mma-kickboxers",
+     "text": "Name an MMA fighter who was also a kickboxer",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q11296761 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "e.g. Israel Adesanya, Alex Pereira"
+    },
+    {
+     "id": "mma-muay-thai",
+     "text": "Name an MMA fighter who also fought Muay Thai",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q388513 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "e.g. Valentina Shevchenko"
+    },
+    {
+     "id": "mma-karate",
+     "text": "Name an MMA fighter with a karate background",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q9017214 ."
+     },
+     "min": 3,
+     "max": 250,
+     "note": "e.g. Lyoto Machida"
+    },
+    {
+     "id": "mma-bjj",
+     "text": "Name an MMA fighter who is a Brazilian jiu-jitsu practitioner",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q20751891 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Royce Gracie, Demian Maia"
+    },
+    {
+     "id": "mma-sambo",
+     "text": "Name an MMA fighter who also competed in sambo",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P106 wd:Q23927336 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Fedor Emelianenko, Khabib"
+    },
+    {
+     "id": "mma-att",
+     "text": "Name a fighter from American Top Team",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P54 wd:Q4744397 ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Dustin Poirier, Amanda Nunes"
+    },
+    {
+     "id": "mma-jackson-wink",
+     "text": "Name a fighter from Jackson Wink MMA",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P54 ?g . ?g rdfs:label \"Jackson Wink MMA Academy\"@en ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Jon Jones, Holly Holm"
+    },
+    {
+     "id": "mma-aka",
+     "text": "Name a fighter from American Kickboxing Academy",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P54 ?g . ?g rdfs:label \"American Kickboxing Academy\"@en ."
+     },
+     "min": 1,
+     "max": 250,
+     "note": "e.g. Daniel Cormier, Khabib"
+    },
+    {
+     "id": "mma-born-90s",
+     "text": "Name an MMA fighter born in the 1990s",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P569 ?d . FILTER(YEAR(?d) >= 1990 && YEAR(?d) < 2000)"
+     },
+     "min": 3,
+     "max": 250,
+     "note": "e.g. Islam Makhachev, Sean O'Malley"
+    },
+    {
+     "id": "mma-born-70s",
+     "text": "Name an MMA fighter born in the 1970s",
+     "wikidata": {
+      "pattern": "?item wdt:P106 wd:Q11607585 . ?item wdt:P569 ?d . FILTER(YEAR(?d) >= 1970 && YEAR(?d) < 1980)"
+     },
+     "min": 3,
+     "max": 250,
+     "note": "e.g. Anderson Silva, Chuck Liddell"
+    }
+   ],
+   "aliases": {
+    "Khabib Nurmagomedov": [
+     "Khabib"
+    ],
+    "Conor McGregor": [
+     "Notorious",
+     "The Notorious"
+    ],
+    "Georges St-Pierre": [
+     "GSP",
+     "St-Pierre",
+     "St Pierre"
+    ],
+    "Fedor Emelianenko": [
+     "Fedor",
+     "Emelianenko"
+    ],
+    "Jon Jones": [
+     "Bones",
+     "Bones Jones"
+    ],
+    "Anderson Silva": [
+     "The Spider"
+    ],
+    "Israel Adesanya": [
+     "Izzy",
+     "Stylebender"
+    ],
+    "Alex Pereira": [
+     "Poatan"
+    ],
+    "Valentina Shevchenko": [
+     "Bullet"
+    ],
+    "Daniel Cormier": [
+     "DC"
+    ],
+    "Sean O'Malley": [
+     "Suga",
+     "Suga Sean"
     ]
    }
   }

@@ -163,6 +163,22 @@ async function patternRows(inner, min, max) {
 }
 
 // Turn rows into ranked answers: pageviews + (optional) bot playtest -> tiers.
+// People topics: a single name counts ("McGregor", "LeBron"). A name shared by up to 3 answers goes to the
+// best known of them ("Jordan" is Michael Jordan); one shared by more ("Johnson") counts for nobody.
+function addShortNames(A) {
+  const SMALL_W = new Set(["de", "da", "do", "dos", "van", "von", "der", "la", "le", "el", "al", "bin", "jr", "sr", "ii", "iii", "the", "of"]);
+  const order = [...A].sort((x, y) => (x.r ?? 0.5) - (y.r ?? 0.5));
+  const words = (n) => [...new Set(String(n).replace(/\([^)]*\)/g, " ").split(/[\s.,]+/).filter((w) => nkey(w).length >= 3 && !SMALL_W.has(norm(w))))];
+  const sharers = new Map();
+  for (const a of order) for (const w of words(a.name)) { const k = nkey(w); if (!sharers.has(k)) sharers.set(k, []); sharers.get(k).push(a); }
+  const all = new Set(A.flatMap((a) => [a.name, ...(a.aliases || [])].map(nkey)));
+  for (const [k, list] of sharers) {
+    if (all.has(k)) continue; // already someone's full name or alias
+    const owner = list.length <= 3 ? list[0] : null; // "Jordan" -> Michael Jordan; "Johnson" (many) -> nobody
+    if (owner) { const w = words(owner.name).find((x) => nkey(x) === k); owner.aliases = [...(owner.aliases || []), w].slice(0, 12); }
+  }
+  return A;
+}
 async function finishBuild(env, rows, text, playtestOn, report) {
   const seen = new Set(), A = [];
   for (const r of rows) {
@@ -237,7 +253,8 @@ async function buildWikidata(env, c) {
     }
     const rows = await patternRows(inner, min, max);
     const report = { cls: first?.id, clsLabel: first?.label, clsDesc: first?.desc, rel: "pattern" };
-    const answers = applyOverrides(await finishBuild(env, rows, c.text, c.playtest !== false, report), c);
+    const fb = await finishBuild(env, rows, c.text, c.playtest !== false, report);
+    const answers = applyOverrides(c.people ? addShortNames(fb) : fb, c);
     report.total = answers.length;
     if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})`);
     return { answers, report, source: { type: "wikidata", cls: first?.id || "Q5", label: first?.label || "", rel: "pattern", vpattern: inner } };
@@ -255,7 +272,7 @@ async function buildWikidata(env, c) {
   if (!used) throw new Error(`no answers found for "${w.class || w.cls}" (tried ${cands.map((x) => x.label + " " + x.id).join(", ")})`);
   const report = { cls: used.id, clsLabel: used.label, clsDesc: used.desc, rel };
   const A = await finishBuild(env, rows, c.text, c.playtest !== false, report);
-  const answers = applyOverrides(A, c);
+  const answers = applyOverrides(c.people ? addShortNames(A) : A, c);
   report.total = answers.length;
   if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})`);
   return { answers, report, source: { type: "wikidata", cls: used.id, label: used.label, rel, sub: rel === "instance+sub", extra, vpattern: inner } };
@@ -341,10 +358,32 @@ async function catPages(wiki, title) {
   memCache.set(k, out);
   return out;
 }
+// Popularity on a wiki: how many articles link to the page (main characters are linked from thousands,
+// minor ones from a handful). Counted up to 4000; page length breaks ties. Cached per wiki for the whole build.
+const linkCache = new Map();
+async function linkCount(wiki, title) {
+  const k = wiki + "|" + title;
+  if (!linkCache.has(k)) linkCache.set(k, (async () => {
+    let n = 0, cont = {};
+    for (let i = 0; i < 8; i++) {
+      const d = await fapi(wiki, { action: "query", list: "backlinks", bltitle: title, blnamespace: "0", bllimit: "500", blfilterredir: "nonredirects", ...cont });
+      n += (d.query?.backlinks || []).length;
+      if (!d.continue) break;
+      cont = d.continue;
+    }
+    return n;
+  })().catch(() => 0));
+  return linkCache.get(k);
+}
+async function poolMap(items, n, fn) {
+  const out = new Array(items.length); let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
+  return out;
+}
 const JUNK_TITLE = /\/|^(list|lists|timeline|gallery|history) of\b|\b(episode|chapter|volume) \d/i;
 const SMALL = new Set(["d", "no", "of", "the", "von", "de", "el", "la", "jr", "sr", "san", "sama", "kun", "chan"]);
 function fandomAnswers(titles, people = true) {
-  const base = titles.map(([t, len]) => ({ t, len, name: t.replace(/\s*\([^)]*\)\s*$/, "").trim().slice(0, 60) })).filter((a) => nkey(a.name).length >= 1);
+  const base = titles.map(([t, len, links]) => ({ t, len, links, name: t.replace(/\s*\([^)]*\)\s*$/, "").trim().slice(0, 60) })).filter((a) => nkey(a.name).length >= 1);
   // Short forms: each word of a name, and the part after "X: " in technique names, if no other answer shares it.
   const parts = (n) => {
     const out = new Set();
@@ -373,11 +412,10 @@ function fandomAnswers(titles, people = true) {
     seen.add(k);
     const ali = parts(a.name).filter((p) => owner.get(nkey(p)) === a && !seen.has(nkey(p)));
     if (a.t !== a.name) ali.push(a.t);
-    A.push({ name: a.name, aliases: [...new Set(ali)].slice(0, 8), tier: 2, len: a.len });
+    A.push({ name: a.name, aliases: [...new Set(ali)].slice(0, 8), tier: 2 });
   }
-  // Popularity proxy: how much the wiki has written about it (main characters have long pages).
-  A.sort((x, y) => y.len - x.len);
-  A.forEach((a, i) => { a.r = A.length > 1 ? +(i / (A.length - 1)).toFixed(3) : 0; a.tier = i < A.length * 0.15 ? 1 : i < A.length * 0.5 ? 2 : 3; delete a.len; });
+  // Already in popularity order (links, then page length).
+  A.forEach((a, i) => { a.r = A.length > 1 ? +(i / (A.length - 1)).toFixed(3) : 0; a.tier = i < A.length * 0.15 ? 1 : i < A.length * 0.5 ? 2 : 3; });
   return A;
 }
 async function buildFandom(env, c) {
@@ -413,7 +451,9 @@ async function buildFandom(env, c) {
   const max = Math.min(400, Math.max(20, +f.max || 250));
   // Overview pages filed in their own category ("Kidō" in Category:Kidō, "Miscellaneous Quincy") aren't answers.
   const own = new Set(used.map((c) => nkey(c.replace(/^Category:/, "")).replace(/s$/, "")));
-  const titles = [...set].filter(([t, len]) => !JUNK_TITLE.test(t) && !/^miscellaneous\b/i.test(t) && !own.has(nkey(t).replace(/s$/, "")) && len >= (+f.minBytes || 0)).sort((a, b) => b[1] - a[1]).slice(0, max);
+  const cand = [...set].filter(([t, len]) => !JUNK_TITLE.test(t) && !/^miscellaneous\b/i.test(t) && !own.has(nkey(t).replace(/s$/, "")) && len >= (+f.minBytes || 0));
+  const links = await poolMap(cand, 8, ([t]) => linkCount(wiki, t));
+  const titles = cand.map(([t, len], i) => [t, len, links[i]]).sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, max);
   const answers = applyOverrides(fandomAnswers(titles, f.people !== false), c);
   const report = { at: today(), total: answers.length, wiki, cats: used, notes };
   if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})${notes.length ? "; " + notes.join("; ") : ""}`);
@@ -615,7 +655,8 @@ async function planTopic(t) {
 async function buildTopicQuestion(env, spec) {
   const rows = await patternRows(spec.inner, 1, Math.min(300, spec.max || 250));
   const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName };
-  const answers = await finishBuild(env, rows, spec.text, !!spec.playtest, report);
+  const fb = await finishBuild(env, rows, spec.text, !!spec.playtest, report);
+  const answers = spec.people ? addShortNames(fb) : fb;
   if (answers.length < spec.need) return { skipped: `only ${answers.length} answers (needs ${spec.need})` };
   return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
 }

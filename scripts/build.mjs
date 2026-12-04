@@ -110,9 +110,11 @@ for (const t of content.topics || []) {
   considered.add("topic:" + t.id);
   for (const q0 of t.questions || []) {
     // Topic-wide nicknames ("Whitebeard" for Edward Newgate) apply to every question in the topic.
-    const q = t.aliases ? { ...q0, aliases: { ...t.aliases, ...(q0.aliases || {}) } } : q0;
+    let q = t.aliases ? { ...q0, aliases: { ...t.aliases, ...(q0.aliases || {}) } } : q0;
+    if (t.people && q.people === undefined && q.wikidata) q = { ...q, people: true };
     considered.add(q.id);
-    const h = String(hash(JSON.stringify(q))), old = prevQ.get(q.id);
+    // RANK_V: bump when the way answers are ranked changes, so those questions rebuild.
+    const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links1" : ""))), old = prevQ.get(q.id);
     if (skipTopic || (FAST && !q.answers && !q.fandom)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
@@ -160,7 +162,7 @@ for (const t of content.topics || []) {
         if (seen.has(id)) continue;
         seen.add(id);
         considered.add(id);
-        const spec = { ...sp, topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
+        const spec = { ...sp, ...(t.people ? { people: true } : {}), topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
         const h = String(hash(JSON.stringify(spec))), old = prevQ.get(id);
         if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;

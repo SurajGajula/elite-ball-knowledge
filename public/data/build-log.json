@@ -1,0 +1,1727 @@
+{
+ "built": "2026-12-04T02:49:34.257Z",
+ "entries": [
+  {
+   "topic": "Visual Novels",
+   "id": "vn-from-other-works",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-anime-adaptations",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Games",
+   "id": "video-game-consoles",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Games",
+   "id": "board-games",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Movies",
+   "id": "ghibli-movies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Movies",
+   "id": "pixar-movies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Music",
+   "id": "instruments",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Music",
+   "id": "beatles-songs",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Music",
+   "id": "taylor-swift-albums",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Music",
+   "id": "music-genres",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "fast-food-chains",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "pasta",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "cheeses",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "desserts",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "sauces",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "breads",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "soups",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "islands",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "rivers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "us-states",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "deserts",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "mountains",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "lakes",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "volcanoes",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "national-parks",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "sports",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "nfl-teams",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "nba-teams",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "mlb-teams",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "nhl-teams",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "f1-drivers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Cars",
+   "id": "car-brands",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "us-presidents",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "uk-prime-ministers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "supreme-court",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "us-vice-presidents",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "french-presidents",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "us-secretaries-of-state",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Religion & Belief",
+   "id": "bible-books",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Religion & Belief",
+   "id": "religious-texts",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Religion & Belief",
+   "id": "popes",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Religion & Belief",
+   "id": "christian-denominations",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "norse-gods",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "hindu-gods",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "greek-gods",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "egyptian-gods",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "legendary-creatures",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Science",
+   "id": "minerals",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Science",
+   "id": "chemical-elements",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Science",
+   "id": "diseases",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Monarchs",
+   "id": "french-kings",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Monarchs",
+   "id": "english-monarchs",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Animals",
+   "id": "horse-breeds",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Animals",
+   "id": "sharks",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Animals",
+   "id": "snakes",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Animals",
+   "id": "dinosaurs",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Animals",
+   "id": "cat-breeds",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "heresies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "angels",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "prophets",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "ecumenical-councils",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "religious-orders",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "church-fathers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "ww1-battles",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "battles",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "ww2-battles",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "civil-war-battles",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "tanks",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "military-commanders",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "fighter-jets",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "empires",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Government",
+   "id": "ideologies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Government",
+   "id": "us-agencies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Government",
+   "id": "forms-of-government",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Government",
+   "id": "intl-orgs",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Government",
+   "id": "constitutional-amendments",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Government",
+   "id": "parliaments",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Law",
+   "id": "areas-of-law",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Law",
+   "id": "crimes",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Law",
+   "id": "trials",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Law",
+   "id": "law-schools",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Law",
+   "id": "lawyers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "antibiotics",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "painkillers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "vaccines",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "antidepressants",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "medical-specialties",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "mental-disorders",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "cancers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "infectious-diseases",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "viruses",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "surgeries",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "physicians",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "epidemics",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "capitals",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Drinks",
+   "id": "soft-drinks",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Drinks",
+   "id": "beer-styles",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Drinks",
+   "id": "coffee-drinks",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Drinks",
+   "id": "liquors",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Drinks",
+   "id": "grape-varieties",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Drinks",
+   "id": "teas",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "stars",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "planets-moons",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "constellations",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "galaxies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "comets",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "spacecraft",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "space-telescopes",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "space-agencies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Computer Science",
+   "id": "data-structures",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Computer Science",
+   "id": "algorithms",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Computer Science",
+   "id": "computer-scientists",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Computer Science",
+   "id": "file-formats",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "operating-systems",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "smartphones",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "social-media",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "web-browsers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "cryptocurrencies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "apps",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "tech-companies",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "bones",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "muscles",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "organs",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "hormones",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "arteries",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "nerves",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "enzymes",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "cell-types",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "glands",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "joints",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "fruits",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "flowers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "vegetables",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "trees",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "herbs",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "spices",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "gemstones",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "rocks",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "mushrooms",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Horror & Halloween",
+   "id": "horror-games",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Horror & Halloween",
+   "id": "monsters",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Horror & Halloween",
+   "id": "horror-novels",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Horror & Halloween",
+   "id": "horror-villains",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "K-pop",
+   "id": "kpop-groups",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Ancient World",
+   "id": "roman-emperors",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Ancient World",
+   "id": "greek-philosophers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Ancient World",
+   "id": "pharaohs",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Ancient World",
+   "id": "roman-gods",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Ancient World",
+   "id": "ancient-cities",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Ancient World",
+   "id": "wonders",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "arch-styles",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "skyscrapers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "architects",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "cathedrals",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "sculptures",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "art-museums",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "art-movements",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Brands & Business",
+   "id": "entrepreneurs",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Brands & Business",
+   "id": "clothing-brands",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Brands & Business",
+   "id": "retailers",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Brands & Business",
+   "id": "banks",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "fashion-houses",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "shoes",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "garments",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "fabrics",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "hairstyles",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "models",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "jewelry",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "History",
+   "id": "treaties",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "History",
+   "id": "revolutions",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "History",
+   "id": "speeches",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "History",
+   "id": "historical-periods",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "History",
+   "id": "assassinations",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Math & Numbers",
+   "id": "shapes",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Math & Numbers",
+   "id": "theorems",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Math & Numbers",
+   "id": "math-constants",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Math & Numbers",
+   "id": "math-branches",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Math & Numbers",
+   "id": "units",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Middle Ages",
+   "id": "crusades",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Middle Ages",
+   "id": "medieval-kings",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Middle Ages",
+   "id": "knights",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Middle Ages",
+   "id": "medieval-weapons",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Travel & Transport",
+   "id": "airports",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Travel & Transport",
+   "id": "metro-systems",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Travel & Transport",
+   "id": "aircraft",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Travel & Transport",
+   "id": "ocean-liners",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Travel & Transport",
+   "id": "trains",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Travel & Transport",
+   "id": "attractions",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Words & Language",
+   "id": "figures-of-speech",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Words & Language",
+   "id": "writing-systems",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Words & Language",
+   "id": "romance-languages",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Words & Language",
+   "id": "punctuation",
+   "status": "failed",
+   "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "topic:vn",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Anime",
+   "id": "topic:anime",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Games",
+   "id": "topic:games",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Movies",
+   "id": "topic:films",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "TV Shows",
+   "id": "topic:tv",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Books & Literature",
+   "id": "topic:books",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Music",
+   "id": "topic:bands",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Singers",
+   "id": "topic:singers",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Food",
+   "id": "topic:food",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Geography",
+   "id": "topic:cities",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Sports",
+   "id": "topic:soccer",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "topic:gamechars",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Cars",
+   "id": "topic:cars",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "topic:heroes",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball Players",
+   "id": "topic:nba",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Musicals",
+   "id": "topic:musicals",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "topic:politicians",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Saints",
+   "id": "topic:saints",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Religion & Belief",
+   "id": "topic:religions",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "topic:gods",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Philosophers",
+   "id": "topic:philosophers",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Painters",
+   "id": "topic:painters",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Science",
+   "id": "topic:scientists",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Writers",
+   "id": "topic:novelists",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Actors",
+   "id": "topic:actors",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Rappers",
+   "id": "topic:rappers",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Monarchs",
+   "id": "topic:monarchs",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Explorers",
+   "id": "topic:explorers",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Soccer Players",
+   "id": "topic:footballers",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Animals",
+   "id": "topic:animals",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Theology",
+   "id": "topic:theology",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "topic:wars",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Government",
+   "id": "topic:government",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Law",
+   "id": "topic:law",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Health & Medicine",
+   "id": "topic:medicine",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "topic:countries",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Drinks",
+   "id": "topic:drinks",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "topic:space",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Computer Science",
+   "id": "topic:compsci",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "topic:tech",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "topic:body",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Nature",
+   "id": "topic:nature",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Horror & Halloween",
+   "id": "topic:horror",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "K-pop",
+   "id": "topic:kpop",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Ancient World",
+   "id": "topic:ancient",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Art & Architecture",
+   "id": "topic:art",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Brands & Business",
+   "id": "topic:business",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "topic:fashion",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Famous People",
+   "id": "topic:famous",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "History",
+   "id": "topic:history",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Math & Numbers",
+   "id": "topic:math",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Middle Ages",
+   "id": "topic:middleages",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Travel & Transport",
+   "id": "topic:travel",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Words & Language",
+   "id": "topic:language",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  }
+ ]
+}

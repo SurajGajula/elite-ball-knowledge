@@ -68,13 +68,14 @@ How generated questions are filtered and ranked:
 
 - **Wikidata questions:** a `class` with an optional `rel` and `filters`.
 - **Pattern questions:** a raw SPARQL `pattern` that binds `?item`, with `{{name}}` placeholders that are looked up on Wikidata. For example: `"pattern": "?item wdt:P144 ?v . ?v wdt:P136 {{visual novel}} ."`
-- **Hand-made lists:** answers by tier, from `"1"` (Common) to `"5"` (Legendary).
+- **Hand-made lists:** either an ordered list (best known first) such as `"answers": ["Charizard", "Pikachu|pika", …]`, or answers by tier, from `"1"` (Common) to `"5"` (Legendary).
 
 ### Topic options
 
 - `noun`: how generated questions refer to the subject.
 - `minLinks`: keeps huge subjects to well-known items.
-- `maxQuestions`: the most generated questions to keep (default 60).
+- `maxQuestions`: the most generated questions to keep (default 40). Big subjects are better split into several topics, since a game can combine topics.
+- `wikidata.filters`: narrows a topic, for example Horror is films with `[["P136", "horror film"]]`.
 - `wikidata.rel`:
   - `instance`, `subclass` or `instance+sub`
   - `occupation` / `occupation+sub`: people by job

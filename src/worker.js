@@ -445,6 +445,10 @@ const allQuestions = () => (CONTENT.topics || []).flatMap((t) => (t.questions ||
 const parseEntry = (s, tier) => { const [name, ...aliases] = String(s).split("|").map((x) => x.trim()).filter(Boolean); return { name: name.slice(0, 60), aliases: aliases.slice(0, 12), tier, r: R_OF_TIER[tier] }; };
 function manualAnswers(c) {
   const out = [];
+  if (Array.isArray(c.answers)) { // ordered list, best known first: rank sets the tier
+    const n = c.answers.length;
+    return c.answers.map((s, i) => ({ ...parseEntry(s, 3), r: n > 1 ? +(i / (n - 1)).toFixed(3) : 0 }));
+  }
   for (const t of [1, 2, 3, 4, 5]) for (const s of (c.answers && c.answers[String(t)]) || []) out.push(parseEntry(s, t));
   return out;
 }
@@ -594,6 +598,7 @@ const ROLES = {
   P179: (c) => `Name ${an(c)} series`, P4969: (c) => `Name an adaptation of ${an(c)}`, P175: (c) => `Name ${an(c)} performer`,
   P161: (c) => `Name an actor from ${an(c)}`, P272: (c) => `Name ${an(c)} production company`, P176: (c) => `Name ${an(c)} manufacturer`,
   P287: (c) => `Name ${an(c)} designer`,
+  P112: (c) => `Name someone who founded ${an(c)}`, P169: (c) => `Name a CEO of ${an(c)}`,
   P2176: (c) => `Name a drug used to treat ${an(c)}`, P780: (c) => `Name a symptom of ${an(c)}`, P1995: (c) => `Name a medical specialty that treats ${an(c)}`,
 };
 // Slices of a topic's main list: property -> [question text, family].
@@ -623,6 +628,13 @@ const SLICES = {
   // wars, government, medicine
   P710: [(c, l, tl) => `Name ${an(c)} involving ${tl}`, "participant"], P1142: [(c, l) => `Name ${an(c)} associated with ${l}`, "ideology"],
   P780: [(c, l) => `Name ${an(c)} that causes ${l.toLowerCase()}`, "symptom"], P1995: [(c, l) => `Name ${an(c)} treated in ${l.toLowerCase()}`, "specialty"],
+  // art, business, countries, tech, travel
+  P276: [(c, l) => `Name ${an(c)} in ${l}`, "location"], P195: [(c, l) => `Name ${an(c)} in the collection of ${l}`, "location"],
+  P452: [(c, l) => `Name ${an(c)} in ${l.toLowerCase()}`, "industry"], P159: [(c, l) => `Name ${an(c)} headquartered in ${l}`, "location"],
+  P37: [(c, l) => `Name ${an(c)} where ${l} is an official language`, "language"], P38: [(c, l) => `Name ${an(c)} that uses the ${l}`, "currency"],
+  P463: [(c, l, tl) => `Name ${an(c)} that's a member of ${tl}`, "membership"], P122: [(c, l) => `Name ${an(c)} that's ${an(l.toLowerCase())}`, "government"],
+  P3966: [(c, l) => `Name ${an(c)} that supports ${l.toLowerCase()}`, "paradigm"], P114: [(c, l) => `Name ${an(c)} in ${l}`, "alliance"],
+  P170: [(c, l) => `Name ${an(c)} by ${l}`, "maker"],
   // food
   P2012: [(c, l) => `Name ${an(c)} from ${l}`, "cuisine"], P527: [(c, l) => `Name ${an(c)} made with ${l.toLowerCase()}`, "ingredient"],
   P186: [(c, l) => `Name ${an(c)} made with ${l.toLowerCase()}`, "ingredient"],
@@ -639,17 +651,27 @@ async function planTopic(t) {
   if (!cands.length) throw new Error("could not find a Wikidata class for " + (w.class || t.name));
   let best = null;
   const minL = Math.max(1, +t.minLinks || 1); // big topics: only items with this many Wikipedia language editions
+  // Topic filters narrow the subject, e.g. Horror = films whose genre is horror film: [["P136", "horror film"]].
+  let tf = "";
+  for (const f of Array.isArray(w.filters) ? w.filters : []) {
+    const [prop, val] = f;
+    if (!/^P\d+$/.test(prop || "")) throw new Error("bad topic filter property " + prop);
+    const hit = /^Q\d+$/.test(val) ? { id: val } : (await wdSearch(String(val)))[0];
+    if (!hit) throw new Error("could not find topic filter value " + val);
+    tf += ` ?VAR wdt:${prop} wd:${hit.id} .`;
+  }
+  const tfv = (v) => tf.replace(/\?VAR/g, "?" + v);
   const rels = w.rel ? [w.rel] : ["instance", "genre", "subclass"];
   for (const cand of cands) for (const r of rels) {
     try {
-      const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ?item ${PATHS[r]} wd:${cand.id} . ?item wikibase:sitelinks ?l . FILTER(?l >= ${minL}) }`))[0]?.n?.value || 0);
+      const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ?item ${PATHS[r]} wd:${cand.id} .${tfv("item")} ?item wikibase:sitelinks ?l . FILTER(?l >= ${minL}) }`))[0]?.n?.value || 0);
       if (!best || n > best.n) best = { cand, r, n };
     } catch { /* try the next */ }
   }
   if (!best || best.n < MIN_ANSWERS) throw new Error(`not enough Wikidata items for "${w.class || t.name}" (best: ${best ? best.cand.label + " " + best.cand.id + " " + best.r + " = " + best.n : "none"})`);
-  const cls = best.cand.id, c = String(t.noun || best.cand.label).toLowerCase(), path = PATHS[best.r];
+  const cls = best.cand.id, c = t.noun ? String(t.noun) : String(best.cand.label).toLowerCase(), path = PATHS[best.r];
   const people = /^(occupation|position|canonized|religion)/.test(best.r) || t.people === true;
-  const anchor = (v) => `?${v} ${path} wd:${cls} .` + (minL > 1 ? ` ?${v} wikibase:sitelinks ?sl_${v} . FILTER(?sl_${v} >= ${minL})` : "");
+  const anchor = (v) => `?${v} ${path} wd:${cls} .` + tfv(v) + (minL > 1 ? ` ?${v} wikibase:sitelinks ?sl_${v} . FILTER(?sl_${v} >= ${minL})` : "");
   // Keep adult content out (common in some topics, e.g. visual novels).
   let bad = [];
   if (t.safe !== false) {
@@ -740,7 +762,7 @@ async function planTopic(t) {
   const mixed = [];
   for (let k = 0; mixed.length < specs.length; k++) for (const list of byFam.values()) if (list[k]) mixed.push(list[k]);
   const seenText = new Set();
-  const out = mixed.filter((s) => !seenText.has(s.text) && seenText.add(s.text)).slice(0, +t.maxQuestions || 60);
+  const out = mixed.filter((s) => !seenText.has(s.text) && seenText.add(s.text)).slice(0, +t.maxQuestions || 40);
   return { anchor: { id: cls, label: best.cand.label, desc: best.cand.desc, rel: best.r, n: best.n }, specs: out };
 }
 

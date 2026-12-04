@@ -45,13 +45,6 @@
    "minLinks": 15,
    "questions": [
     {
-     "id": "pokemon",
-     "text": "Name a Pokémon",
-     "wikidata": {
-      "class": "Pokémon species"
-     }
-    },
-    {
      "id": "board-games",
      "text": "Name a board game",
      "wikidata": {
@@ -118,7 +111,7 @@
   },
   {
    "id": "books",
-   "name": "Books",
+   "name": "Books & Literature",
    "wikidata": {
     "class": "novel"
    },
@@ -178,20 +171,6 @@
       "rel": "instance+sub"
      },
      "min": 10
-    },
-    {
-     "id": "kpop-groups",
-     "text": "Name a K-pop group",
-     "wikidata": {
-      "class": "musical group",
-      "filters": [
-       [
-        "P136",
-        "K-pop"
-       ]
-      ]
-     },
-     "min": 3
     }
    ]
   },
@@ -226,13 +205,6 @@
      "text": "Name a cheese",
      "wikidata": {
       "class": "cheese"
-     }
-    },
-    {
-     "id": "cocktails",
-     "text": "Name a cocktail",
-     "wikidata": {
-      "class": "cocktail"
      }
     },
     {
@@ -292,27 +264,11 @@
    "minLinks": 30,
    "questions": [
     {
-     "id": "countries",
-     "text": "Name a country",
-     "wikidata": {
-      "class": "sovereign state"
-     }
-    },
-    {
      "id": "us-states",
      "text": "Name a US state",
      "wikidata": {
       "class": "state of the United States"
      }
-    },
-    {
-     "id": "languages",
-     "text": "Name a language",
-     "wikidata": {
-      "class": "language",
-      "rel": "instance+sub"
-     },
-     "min": 10
     },
     {
      "id": "rivers",
@@ -335,14 +291,6 @@
      "text": "Name a mountain",
      "wikidata": {
       "class": "mountain"
-     },
-     "min": 10
-    },
-    {
-     "id": "capitals",
-     "text": "Name a capital city",
-     "wikidata": {
-      "class": "capital city"
      },
      "min": 10
     },
@@ -495,7 +443,7 @@
   },
   {
    "id": "heroes",
-   "name": "Superheroes",
+   "name": "Comics & Superheroes",
    "wikidata": {
     "class": "superhero"
    },
@@ -599,7 +547,7 @@
   },
   {
    "id": "religions",
-   "name": "Religions",
+   "name": "Religion & Belief",
    "wikidata": {
     "class": "religion",
     "rel": "instance+sub"
@@ -647,7 +595,7 @@
   },
   {
    "id": "gods",
-   "name": "Gods & Mythology",
+   "name": "Mythology & Legend",
    "wikidata": {
     "class": "deity",
     "rel": "instance+sub"
@@ -686,6 +634,15 @@
       "class": "Egyptian deity"
      },
      "min": 1
+    },
+    {
+     "id": "legendary-creatures",
+     "text": "Name a mythical creature",
+     "wikidata": {
+      "class": "legendary creature",
+      "rel": "instance+sub"
+     },
+     "min": 15
     }
    ]
   },
@@ -725,29 +682,6 @@
      "wikidata": {
       "class": "chemical element"
      }
-    },
-    {
-     "id": "programming-languages",
-     "text": "Name a programming language",
-     "wikidata": {
-      "class": "programming language"
-     }
-    },
-    {
-     "id": "planets-moons",
-     "text": "Name a moon in our solar system",
-     "wikidata": {
-      "class": "natural satellite"
-     },
-     "min": 3
-    },
-    {
-     "id": "constellations",
-     "text": "Name a constellation",
-     "wikidata": {
-      "class": "constellation"
-     },
-     "min": 3
     },
     {
      "id": "diseases",
@@ -808,24 +742,6 @@
    "noun": "monarch",
    "minLinks": 25,
    "questions": [
-    {
-     "id": "roman-emperors",
-     "text": "Name a Roman emperor",
-     "wikidata": {
-      "class": "Roman emperor",
-      "rel": "position"
-     },
-     "min": 3
-    },
-    {
-     "id": "pharaohs",
-     "text": "Name an Egyptian pharaoh",
-     "wikidata": {
-      "class": "pharaoh",
-      "rel": "position"
-     },
-     "min": 3
-    },
     {
      "id": "english-monarchs",
      "text": "Name a king or queen of England",
@@ -1966,7 +1882,7 @@
   },
   {
    "id": "wars",
-   "name": "Wars",
+   "name": "War & Military",
    "wikidata": {
     "class": "war",
     "rel": "instance+sub"
@@ -2167,15 +2083,6 @@
      "min": 5
     },
     {
-     "id": "treaties",
-     "text": "Name a famous treaty",
-     "wikidata": {
-      "class": "treaty",
-      "rel": "instance+sub"
-     },
-     "min": 20
-    },
-    {
      "id": "law-schools",
      "text": "Name a law school",
      "wikidata": {
@@ -2196,7 +2103,7 @@
   },
   {
    "id": "medicine",
-   "name": "Medicine",
+   "name": "Health & Medicine",
    "wikidata": {
     "class": "disease",
     "rel": "any"
@@ -2204,38 +2111,6 @@
    "noun": "disease",
    "minLinks": 30,
    "questions": [
-    {
-     "id": "bones",
-     "text": "Name a bone in the human body",
-     "wikidata": {
-      "pattern": "?item (wdt:P31|wdt:P279)+ {{bone}} ."
-     },
-     "min": 10
-    },
-    {
-     "id": "muscles",
-     "text": "Name a muscle",
-     "wikidata": {
-      "pattern": "?item (wdt:P31|wdt:P279)+ {{skeletal muscle}} ."
-     },
-     "min": 10
-    },
-    {
-     "id": "organs",
-     "text": "Name an organ of the human body",
-     "wikidata": {
-      "pattern": "?item (wdt:P31|wdt:P279)+ {{organ}} ."
-     },
-     "min": 25
-    },
-    {
-     "id": "hormones",
-     "text": "Name a hormone",
-     "wikidata": {
-      "pattern": "{ ?item wdt:P2868 {{hormone}} } UNION { ?item (wdt:P31|wdt:P279)+ {{hormone}} }"
-     },
-     "min": 10
-    },
     {
      "id": "vaccines",
      "text": "Name a vaccine",
@@ -2335,6 +2210,2968 @@
       "rel": "instance+sub"
      },
      "min": 10
+    }
+   ]
+  },
+  {
+   "id": "countries",
+   "name": "Countries of the World",
+   "wikidata": {
+    "class": "sovereign state"
+   },
+   "noun": "country",
+   "minLinks": 1,
+   "questions": [
+    {
+     "id": "capitals",
+     "text": "Name a capital city",
+     "wikidata": {
+      "class": "capital city"
+     },
+     "min": 10
+    }
+   ]
+  },
+  {
+   "id": "drinks",
+   "name": "Drinks",
+   "wikidata": {
+    "class": "cocktail"
+   },
+   "noun": "cocktail",
+   "minLinks": 3,
+   "questions": [
+    {
+     "id": "beer-styles",
+     "text": "Name a style of beer",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{beer style}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "coffee-drinks",
+     "text": "Name a coffee drink",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{coffee drink}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "soft-drinks",
+     "text": "Name a soft drink",
+     "wikidata": {
+      "class": "soft drink",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "liquors",
+     "text": "Name a type of liquor",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{distilled beverage}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "grape-varieties",
+     "text": "Name a wine grape",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{grape variety}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "teas",
+     "text": "Name a type of tea",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{tea}} ."
+     },
+     "min": 8
+    }
+   ]
+  },
+  {
+   "id": "space",
+   "name": "Space & Astronomy",
+   "wikidata": {
+    "class": "astronaut",
+    "rel": "occupation"
+   },
+   "noun": "astronaut",
+   "minLinks": 15,
+   "questions": [
+    {
+     "id": "constellations",
+     "text": "Name a constellation",
+     "wikidata": {
+      "class": "constellation"
+     },
+     "min": 3
+    },
+    {
+     "id": "planets-moons",
+     "text": "Name a moon in our solar system",
+     "wikidata": {
+      "class": "natural satellite"
+     },
+     "min": 3
+    },
+    {
+     "id": "stars",
+     "text": "Name a star",
+     "wikidata": {
+      "class": "star",
+      "rel": "instance+sub"
+     },
+     "min": 40
+    },
+    {
+     "id": "galaxies",
+     "text": "Name a galaxy",
+     "wikidata": {
+      "class": "galaxy",
+      "rel": "instance+sub"
+     },
+     "min": 15
+    },
+    {
+     "id": "spacecraft",
+     "text": "Name a spacecraft or space mission",
+     "wikidata": {
+      "class": "space probe",
+      "rel": "instance+sub"
+     },
+     "min": 15
+    },
+    {
+     "id": "comets",
+     "text": "Name a comet",
+     "wikidata": {
+      "class": "comet",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "space-telescopes",
+     "text": "Name a space telescope",
+     "wikidata": {
+      "class": "space telescope"
+     },
+     "min": 5
+    },
+    {
+     "id": "space-agencies",
+     "text": "Name a space agency",
+     "wikidata": {
+      "class": "space agency",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    }
+   ]
+  },
+  {
+   "id": "compsci",
+   "name": "Computer Science",
+   "wikidata": {
+    "class": "programming language",
+    "rel": "instance+sub"
+   },
+   "noun": "programming language",
+   "minLinks": 10,
+   "questions": [
+    {
+     "id": "algorithms",
+     "text": "Name an algorithm",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{algorithm}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "data-structures",
+     "text": "Name a data structure",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{data structure}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "computer-scientists",
+     "text": "Name a computer scientist",
+     "wikidata": {
+      "class": "computer scientist",
+      "rel": "occupation"
+     },
+     "min": 25
+    },
+    {
+     "id": "file-formats",
+     "text": "Name a file format",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{file format}} ."
+     },
+     "min": 25
+    }
+   ]
+  },
+  {
+   "id": "tech",
+   "name": "Tech & Internet",
+   "wikidata": {
+    "class": "website",
+    "rel": "instance+sub"
+   },
+   "noun": "website",
+   "minLinks": 40,
+   "questions": [
+    {
+     "id": "social-media",
+     "text": "Name a social media platform",
+     "wikidata": {
+      "class": "social networking service",
+      "rel": "instance+sub"
+     },
+     "min": 15
+    },
+    {
+     "id": "smartphones",
+     "text": "Name a smartphone",
+     "wikidata": {
+      "class": "smartphone model",
+      "rel": "instance+sub"
+     },
+     "min": 15
+    },
+    {
+     "id": "operating-systems",
+     "text": "Name an operating system",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{operating system}} ."
+     },
+     "min": 15
+    },
+    {
+     "id": "web-browsers",
+     "text": "Name a web browser",
+     "wikidata": {
+      "class": "web browser",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "cryptocurrencies",
+     "text": "Name a cryptocurrency",
+     "wikidata": {
+      "class": "cryptocurrency",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "apps",
+     "text": "Name a mobile app",
+     "wikidata": {
+      "class": "mobile app",
+      "rel": "instance+sub"
+     },
+     "min": 30
+    },
+    {
+     "id": "tech-companies",
+     "text": "Name a tech company",
+     "wikidata": {
+      "pattern": "?item wdt:P452 {{information technology}} ."
+     },
+     "min": 40
+    }
+   ]
+  },
+  {
+   "id": "body",
+   "name": "The Human Body",
+   "wikidata": {
+    "class": "organ",
+    "rel": "any"
+   },
+   "noun": "organ",
+   "minLinks": 20,
+   "questions": [
+    {
+     "id": "bones",
+     "text": "Name a bone in the human body",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{bone}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "muscles",
+     "text": "Name a muscle",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{skeletal muscle}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "organs",
+     "text": "Name an organ of the human body",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{organ}} ."
+     },
+     "min": 25
+    },
+    {
+     "id": "hormones",
+     "text": "Name a hormone",
+     "wikidata": {
+      "pattern": "{ ?item wdt:P2868 {{hormone}} } UNION { ?item (wdt:P31|wdt:P279)+ {{hormone}} }"
+     },
+     "min": 10
+    },
+    {
+     "id": "arteries",
+     "text": "Name an artery",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{artery}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "nerves",
+     "text": "Name a nerve",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{nerve}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "glands",
+     "text": "Name a gland",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{gland}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "cell-types",
+     "text": "Name a type of cell",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{cell type}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "enzymes",
+     "text": "Name an enzyme",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{enzyme}} ."
+     },
+     "min": 15
+    },
+    {
+     "id": "joints",
+     "text": "Name a joint in the body",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{joint}} ."
+     },
+     "min": 5
+    }
+   ]
+  },
+  {
+   "id": "nature",
+   "name": "Nature",
+   "wikidata": {
+    "class": "Plantae",
+    "rel": "taxon"
+   },
+   "noun": "plant",
+   "minLinks": 40,
+   "questions": [
+    {
+     "id": "fruits",
+     "text": "Name a fruit",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{fruit}} ."
+     },
+     "min": 30
+    },
+    {
+     "id": "vegetables",
+     "text": "Name a vegetable",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{vegetable}} ."
+     },
+     "min": 20
+    },
+    {
+     "id": "flowers",
+     "text": "Name a flower",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{flower}} ."
+     },
+     "min": 20
+    },
+    {
+     "id": "trees",
+     "text": "Name a tree",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{tree}} ."
+     },
+     "min": 25
+    },
+    {
+     "id": "spices",
+     "text": "Name a spice",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{spice}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "herbs",
+     "text": "Name an herb",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{herb}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "gemstones",
+     "text": "Name a gemstone",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{gemstone}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "rocks",
+     "text": "Name a type of rock",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{rock}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "mushrooms",
+     "text": "Name a mushroom",
+     "wikidata": {
+      "class": "Agaricomycetes",
+      "rel": "taxon"
+     },
+     "min": 15
+    }
+   ]
+  },
+  {
+   "id": "horror",
+   "name": "Horror & Halloween",
+   "wikidata": {
+    "class": "film",
+    "rel": "instance+sub",
+    "filters": [
+     [
+      "P136",
+      "horror film"
+     ]
+    ]
+   },
+   "noun": "horror movie",
+   "minLinks": 10,
+   "questions": [
+    {
+     "id": "monsters",
+     "text": "Name a legendary creature or monster",
+     "wikidata": {
+      "class": "legendary creature",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "horror-novels",
+     "text": "Name a horror novel",
+     "wikidata": {
+      "pattern": "?item wdt:P31/wdt:P279* {{literary work}} . ?item wdt:P136 {{horror fiction}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "horror-games",
+     "text": "Name a horror video game",
+     "wikidata": {
+      "pattern": "?item wdt:P31 {{video game}} . ?item wdt:P136 {{survival horror}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "horror-villains",
+     "text": "Name a horror movie villain",
+     "wikidata": {
+      "pattern": "?item wdt:P1441 ?f . ?f wdt:P136 {{horror film}} . ?item wdt:P31/wdt:P279* {{fictional human}} ."
+     },
+     "min": 5
+    }
+   ]
+  },
+  {
+   "id": "kpop",
+   "name": "K-pop",
+   "wikidata": {
+    "class": "musical group",
+    "filters": [
+     [
+      "P136",
+      "K-pop"
+     ]
+    ]
+   },
+   "noun": "K-pop group",
+   "minLinks": 3,
+   "questions": [
+    {
+     "id": "kpop-groups",
+     "text": "Name a K-pop group",
+     "wikidata": {
+      "class": "musical group",
+      "filters": [
+       [
+        "P136",
+        "K-pop"
+       ]
+      ]
+     },
+     "min": 3
+    }
+   ]
+  },
+  {
+   "id": "ancient",
+   "name": "Ancient World",
+   "wikidata": {
+    "class": "ancient civilization",
+    "rel": "instance+sub"
+   },
+   "noun": "ancient civilization",
+   "minLinks": 5,
+   "questions": [
+    {
+     "id": "roman-emperors",
+     "text": "Name a Roman emperor",
+     "wikidata": {
+      "class": "Roman emperor",
+      "rel": "position"
+     },
+     "min": 3
+    },
+    {
+     "id": "pharaohs",
+     "text": "Name an Egyptian pharaoh",
+     "wikidata": {
+      "class": "pharaoh",
+      "rel": "position"
+     },
+     "min": 3
+    },
+    {
+     "id": "greek-philosophers",
+     "text": "Name an ancient Greek philosopher",
+     "wikidata": {
+      "pattern": "?item wdt:P106 {{philosopher}} . ?item wdt:P27 {{Ancient Greece}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "roman-gods",
+     "text": "Name a Roman god or goddess",
+     "wikidata": {
+      "class": "Roman deity"
+     },
+     "min": 3
+    },
+    {
+     "id": "ancient-cities",
+     "text": "Name an ancient city",
+     "wikidata": {
+      "class": "ancient city",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "wonders",
+     "text": "Name an ancient wonder or monument",
+     "wikidata": {
+      "class": "archaeological site",
+      "rel": "instance+sub"
+     },
+     "min": 40
+    }
+   ]
+  },
+  {
+   "id": "art",
+   "name": "Art & Architecture",
+   "wikidata": {
+    "class": "painting"
+   },
+   "noun": "painting",
+   "minLinks": 20,
+   "questions": [
+    {
+     "id": "architects",
+     "text": "Name an architect",
+     "wikidata": {
+      "class": "architect",
+      "rel": "occupation"
+     },
+     "min": 25
+    },
+    {
+     "id": "arch-styles",
+     "text": "Name an architectural style",
+     "wikidata": {
+      "class": "architectural style",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "skyscrapers",
+     "text": "Name a skyscraper",
+     "wikidata": {
+      "class": "skyscraper"
+     },
+     "min": 15
+    },
+    {
+     "id": "cathedrals",
+     "text": "Name a cathedral",
+     "wikidata": {
+      "class": "cathedral",
+      "rel": "instance+sub"
+     },
+     "min": 20
+    },
+    {
+     "id": "art-museums",
+     "text": "Name an art museum",
+     "wikidata": {
+      "class": "art museum",
+      "rel": "instance+sub"
+     },
+     "min": 20
+    },
+    {
+     "id": "sculptures",
+     "text": "Name a famous sculpture",
+     "wikidata": {
+      "class": "sculpture",
+      "rel": "instance+sub"
+     },
+     "min": 15
+    },
+    {
+     "id": "art-movements",
+     "text": "Name an art movement",
+     "wikidata": {
+      "class": "art movement",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    }
+   ]
+  },
+  {
+   "id": "business",
+   "name": "Brands & Business",
+   "wikidata": {
+    "class": "public company"
+   },
+   "noun": "company",
+   "minLinks": 40,
+   "questions": [
+    {
+     "id": "entrepreneurs",
+     "text": "Name an entrepreneur",
+     "wikidata": {
+      "class": "entrepreneur",
+      "rel": "occupation"
+     },
+     "min": 40
+    },
+    {
+     "id": "retailers",
+     "text": "Name a retail chain",
+     "wikidata": {
+      "class": "retail chain",
+      "rel": "instance+sub"
+     },
+     "min": 15
+    },
+    {
+     "id": "clothing-brands",
+     "text": "Name a clothing brand",
+     "wikidata": {
+      "class": "clothing brand",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "banks",
+     "text": "Name a bank",
+     "wikidata": {
+      "class": "bank",
+      "rel": "instance+sub"
+     },
+     "min": 25
+    }
+   ]
+  },
+  {
+   "id": "fashion",
+   "name": "Fashion & Style",
+   "wikidata": {
+    "class": "fashion designer",
+    "rel": "occupation"
+   },
+   "noun": "fashion designer",
+   "minLinks": 15,
+   "questions": [
+    {
+     "id": "fashion-houses",
+     "text": "Name a fashion house",
+     "wikidata": {
+      "class": "fashion house",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "garments",
+     "text": "Name an item of clothing",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{clothing}} ."
+     },
+     "min": 20
+    },
+    {
+     "id": "shoes",
+     "text": "Name a type of shoe",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{shoe}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "hairstyles",
+     "text": "Name a hairstyle",
+     "wikidata": {
+      "class": "hairstyle",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "fabrics",
+     "text": "Name a fabric",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{textile}} ."
+     },
+     "min": 15
+    },
+    {
+     "id": "models",
+     "text": "Name a fashion model",
+     "wikidata": {
+      "class": "model",
+      "rel": "occupation"
+     },
+     "min": 40
+    },
+    {
+     "id": "jewelry",
+     "text": "Name a type of jewelry",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{jewellery}} ."
+     },
+     "min": 8
+    }
+   ]
+  },
+  {
+   "id": "famous",
+   "name": "Famous People",
+   "wikidata": {
+    "class": "human"
+   },
+   "noun": "famous person",
+   "minLinks": 150,
+   "questions": [],
+   "people": true
+  },
+  {
+   "id": "history",
+   "name": "History",
+   "wikidata": {
+    "class": "dynasty",
+    "rel": "instance+sub"
+   },
+   "noun": "dynasty",
+   "minLinks": 15,
+   "questions": [
+    {
+     "id": "treaties",
+     "text": "Name a famous treaty",
+     "wikidata": {
+      "class": "treaty",
+      "rel": "instance+sub"
+     },
+     "min": 20
+    },
+    {
+     "id": "revolutions",
+     "text": "Name a revolution",
+     "wikidata": {
+      "class": "revolution",
+      "rel": "instance+sub"
+     },
+     "min": 15
+    },
+    {
+     "id": "speeches",
+     "text": "Name a famous speech",
+     "wikidata": {
+      "class": "speech",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "historical-periods",
+     "text": "Name a historical period",
+     "wikidata": {
+      "class": "historical period",
+      "rel": "instance+sub"
+     },
+     "min": 20
+    },
+    {
+     "id": "assassinations",
+     "text": "Name a political leader who was assassinated",
+     "wikidata": {
+      "pattern": "?item wdt:P106 {{politician}} . ?item wdt:P1196 {{homicide}} ."
+     },
+     "min": 40
+    }
+   ]
+  },
+  {
+   "id": "math",
+   "name": "Math & Numbers",
+   "wikidata": {
+    "class": "mathematician",
+    "rel": "occupation"
+   },
+   "noun": "mathematician",
+   "minLinks": 20,
+   "questions": [
+    {
+     "id": "theorems",
+     "text": "Name a theorem",
+     "wikidata": {
+      "class": "theorem",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "shapes",
+     "text": "Name a geometric shape",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{polygon}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "math-constants",
+     "text": "Name a mathematical constant",
+     "wikidata": {
+      "class": "mathematical constant",
+      "rel": "instance+sub"
+     },
+     "min": 5
+    },
+    {
+     "id": "math-branches",
+     "text": "Name a branch of mathematics",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{area of mathematics}} ."
+     },
+     "min": 10
+    },
+    {
+     "id": "units",
+     "text": "Name a unit of measurement",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{unit of measurement}} ."
+     },
+     "min": 20
+    }
+   ]
+  },
+  {
+   "id": "middleages",
+   "name": "Middle Ages",
+   "wikidata": {
+    "class": "castle",
+    "rel": "instance+sub"
+   },
+   "noun": "castle",
+   "minLinks": 20,
+   "questions": [
+    {
+     "id": "knights",
+     "text": "Name a famous knight",
+     "wikidata": {
+      "class": "knight",
+      "rel": "occupation"
+     },
+     "min": 10
+    },
+    {
+     "id": "crusades",
+     "text": "Name a crusade",
+     "wikidata": {
+      "class": "crusade",
+      "rel": "instance+sub"
+     },
+     "min": 3
+    },
+    {
+     "id": "medieval-kings",
+     "text": "Name a medieval king of England",
+     "wikidata": {
+      "pattern": "?item wdt:P39 {{monarch of England}} . ?item wdt:P569 ?b . FILTER(YEAR(?b) < 1500)"
+     },
+     "min": 1
+    },
+    {
+     "id": "medieval-weapons",
+     "text": "Name a medieval weapon",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{melee weapon}} ."
+     },
+     "min": 10
+    }
+   ]
+  },
+  {
+   "id": "travel",
+   "name": "Travel & Transport",
+   "wikidata": {
+    "class": "airline"
+   },
+   "noun": "airline",
+   "minLinks": 15,
+   "questions": [
+    {
+     "id": "airports",
+     "text": "Name an international airport",
+     "wikidata": {
+      "class": "international airport"
+     },
+     "min": 25
+    },
+    {
+     "id": "aircraft",
+     "text": "Name an aircraft model",
+     "wikidata": {
+      "class": "aircraft model",
+      "rel": "instance+sub"
+     },
+     "min": 20
+    },
+    {
+     "id": "metro-systems",
+     "text": "Name a metro or subway system",
+     "wikidata": {
+      "class": "rapid transit system",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "ocean-liners",
+     "text": "Name a famous ship",
+     "wikidata": {
+      "class": "ocean liner",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "attractions",
+     "text": "Name a tourist attraction",
+     "wikidata": {
+      "class": "tourist attraction",
+      "rel": "instance+sub"
+     },
+     "min": 40
+    },
+    {
+     "id": "trains",
+     "text": "Name a famous train",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{high-speed train}} ."
+     },
+     "min": 10
+    }
+   ]
+  },
+  {
+   "id": "language",
+   "name": "Words & Language",
+   "wikidata": {
+    "class": "language",
+    "rel": "instance+sub"
+   },
+   "noun": "language",
+   "minLinks": 20,
+   "questions": [
+    {
+     "id": "romance-languages",
+     "text": "Name a Romance language",
+     "wikidata": {
+      "pattern": "?item wdt:P279+ {{Romance languages}} ."
+     },
+     "min": 3
+    },
+    {
+     "id": "writing-systems",
+     "text": "Name a writing system or alphabet",
+     "wikidata": {
+      "class": "writing system",
+      "rel": "instance+sub"
+     },
+     "min": 10
+    },
+    {
+     "id": "figures-of-speech",
+     "text": "Name a figure of speech",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{figure of speech}} ."
+     },
+     "min": 5
+    },
+    {
+     "id": "punctuation",
+     "text": "Name a punctuation mark",
+     "wikidata": {
+      "pattern": "?item (wdt:P31|wdt:P279)+ {{punctuation}} ."
+     },
+     "min": 5
+    }
+   ]
+  },
+  {
+   "id": "pokemon",
+   "name": "Pokémon",
+   "questions": [
+    {
+     "id": "pkmn-fire",
+     "text": "Name a Fire-type Pokémon",
+     "answers": [
+      "Charizard",
+      "Charmander",
+      "Charmeleon",
+      "Vulpix",
+      "Ninetales",
+      "Growlithe",
+      "Arcanine",
+      "Ponyta",
+      "Flareon",
+      "Moltres",
+      "Cyndaquil",
+      "Typhlosion",
+      "Torchic",
+      "Blaziken",
+      "Chimchar",
+      "Infernape",
+      "Magmar",
+      "Rapidash",
+      "Houndoom",
+      "Ho-Oh",
+      "Entei",
+      "Tepig",
+      "Emboar",
+      "Fennekin",
+      "Delphox",
+      "Litten",
+      "Incineroar",
+      "Scorbunny",
+      "Cinderace",
+      "Fuecoco",
+      "Litwick",
+      "Chandelure",
+      "Victini",
+      "Torkoal",
+      "Heatran"
+     ]
+    },
+    {
+     "id": "pkmn-water",
+     "text": "Name a Water-type Pokémon",
+     "answers": [
+      "Squirtle",
+      "Blastoise",
+      "Wartortle",
+      "Psyduck",
+      "Magikarp",
+      "Gyarados",
+      "Lapras",
+      "Vaporeon",
+      "Totodile",
+      "Mudkip",
+      "Swampert",
+      "Piplup",
+      "Empoleon",
+      "Greninja|Froakie",
+      "Oshawott",
+      "Kyogre",
+      "Starmie",
+      "Staryu",
+      "Poliwag",
+      "Marill",
+      "Wooper",
+      "Milotic",
+      "Wailord",
+      "Popplio",
+      "Sobble",
+      "Quaxly",
+      "Horsea",
+      "Seel",
+      "Feebas",
+      "Corphish",
+      "Buizel",
+      "Wishiwashi"
+     ]
+    },
+    {
+     "id": "pkmn-grass",
+     "text": "Name a Grass-type Pokémon",
+     "answers": [
+      "Bulbasaur",
+      "Venusaur",
+      "Ivysaur",
+      "Oddish",
+      "Bellsprout",
+      "Chikorita",
+      "Treecko",
+      "Sceptile",
+      "Turtwig",
+      "Torterra",
+      "Rowlet",
+      "Decidueye",
+      "Snivy",
+      "Leafeon",
+      "Celebi",
+      "Exeggcute",
+      "Tangela",
+      "Roserade",
+      "Chespin",
+      "Grookey",
+      "Rillaboom",
+      "Sprigatito",
+      "Meowscarada",
+      "Shaymin",
+      "Cacnea",
+      "Lotad",
+      "Ludicolo",
+      "Sunkern",
+      "Hoppip",
+      "Bounsweet",
+      "Sewaddle"
+     ]
+    },
+    {
+     "id": "pkmn-electric",
+     "text": "Name an Electric-type Pokémon",
+     "answers": [
+      "Pikachu",
+      "Raichu",
+      "Pichu",
+      "Jolteon",
+      "Zapdos",
+      "Magnemite",
+      "Magneton",
+      "Voltorb",
+      "Electrode",
+      "Electabuzz",
+      "Ampharos|Mareep",
+      "Raikou",
+      "Luxray|Shinx",
+      "Plusle",
+      "Minun",
+      "Pachirisu",
+      "Rotom",
+      "Zekrom",
+      "Emolga",
+      "Electivire",
+      "Joltik",
+      "Dedenne",
+      "Togedemaru",
+      "Zeraora",
+      "Yamper",
+      "Pawmi",
+      "Morpeko",
+      "Tynamo",
+      "Toxtricity"
+     ]
+    },
+    {
+     "id": "pkmn-psychic",
+     "text": "Name a Psychic-type Pokémon",
+     "answers": [
+      "Mewtwo",
+      "Mew",
+      "Abra",
+      "Kadabra",
+      "Alakazam",
+      "Slowpoke",
+      "Espeon",
+      "Mr. Mime|mr mime",
+      "Lugia",
+      "Gardevoir",
+      "Ralts",
+      "Kirlia",
+      "Drowzee",
+      "Hypno",
+      "Jynx",
+      "Natu",
+      "Xatu",
+      "Wobbuffet",
+      "Jirachi",
+      "Deoxys",
+      "Cresselia",
+      "Uxie",
+      "Mesprit",
+      "Azelf",
+      "Bronzor",
+      "Munna",
+      "Musharna",
+      "Solosis",
+      "Gothita",
+      "Espurr",
+      "Meowstic",
+      "Hatenna",
+      "Indeedee",
+      "Solgaleo",
+      "Lunala",
+      "Cosmog"
+     ]
+    },
+    {
+     "id": "pkmn-ghost",
+     "text": "Name a Ghost-type Pokémon",
+     "answers": [
+      "Gengar",
+      "Gastly",
+      "Haunter",
+      "Mimikyu",
+      "Misdreavus",
+      "Mismagius",
+      "Giratina",
+      "Chandelure",
+      "Litwick",
+      "Banette",
+      "Shuppet",
+      "Duskull",
+      "Dusclops",
+      "Sableye",
+      "Drifloon",
+      "Drifblim",
+      "Spiritomb",
+      "Froslass",
+      "Rotom",
+      "Aegislash|Honedge",
+      "Phantump",
+      "Trevenant",
+      "Pumpkaboo",
+      "Gourgeist",
+      "Yamask",
+      "Dhelmise",
+      "Sinistea",
+      "Polteageist",
+      "Dragapult|Dreepy",
+      "Marshadow",
+      "Greavard",
+      "Houndstone"
+     ]
+    },
+    {
+     "id": "pkmn-dragon",
+     "text": "Name a Dragon-type Pokémon",
+     "answers": [
+      "Dragonite",
+      "Dratini",
+      "Dragonair",
+      "Rayquaza",
+      "Garchomp",
+      "Gible",
+      "Salamence",
+      "Bagon",
+      "Altaria",
+      "Flygon",
+      "Kingdra",
+      "Latios",
+      "Latias",
+      "Dialga",
+      "Palkia",
+      "Giratina",
+      "Reshiram",
+      "Zekrom",
+      "Kyurem",
+      "Haxorus",
+      "Axew",
+      "Hydreigon",
+      "Deino",
+      "Goodra",
+      "Goomy",
+      "Noivern",
+      "Kommo-o",
+      "Dragapult",
+      "Eternatus",
+      "Tyrantrum",
+      "Druddigon",
+      "Applin",
+      "Cyclizar",
+      "Baxcalibur"
+     ]
+    },
+    {
+     "id": "pkmn-fighting",
+     "text": "Name a Fighting-type Pokémon",
+     "answers": [
+      "Machamp",
+      "Machop",
+      "Machoke",
+      "Lucario",
+      "Riolu",
+      "Hitmonlee",
+      "Hitmonchan",
+      "Hitmontop",
+      "Mankey",
+      "Primeape",
+      "Blaziken",
+      "Infernape",
+      "Poliwrath",
+      "Heracross",
+      "Gallade",
+      "Makuhita",
+      "Hariyama",
+      "Meditite",
+      "Medicham",
+      "Tyrogue",
+      "Timburr",
+      "Conkeldurr",
+      "Toxicroak",
+      "Croagunk",
+      "Throh",
+      "Sawk",
+      "Mienfoo",
+      "Hawlucha",
+      "Pancham",
+      "Crabrawler",
+      "Passimian",
+      "Kubfu",
+      "Urshifu",
+      "Annihilape",
+      "Keldeo",
+      "Cobalion"
+     ]
+    },
+    {
+     "id": "pkmn-rock",
+     "text": "Name a Rock-type Pokémon",
+     "answers": [
+      "Onix",
+      "Geodude",
+      "Graveler",
+      "Golem",
+      "Rhyhorn",
+      "Rhydon",
+      "Aerodactyl",
+      "Tyranitar",
+      "Larvitar",
+      "Pupitar",
+      "Omanyte",
+      "Omastar",
+      "Kabuto",
+      "Kabutops",
+      "Sudowoodo",
+      "Regirock",
+      "Lunatone",
+      "Solrock",
+      "Nosepass",
+      "Cranidos",
+      "Rampardos",
+      "Shieldon",
+      "Lycanroc|Rockruff",
+      "Roggenrola",
+      "Gigalith",
+      "Tyrunt",
+      "Amaura",
+      "Tirtouga",
+      "Archen",
+      "Carbink",
+      "Stonjourner",
+      "Nacli",
+      "Garganacl",
+      "Lileep",
+      "Anorith"
+     ]
+    },
+    {
+     "id": "pkmn-ground",
+     "text": "Name a Ground-type Pokémon",
+     "answers": [
+      "Diglett",
+      "Dugtrio",
+      "Sandshrew",
+      "Sandslash",
+      "Cubone",
+      "Marowak",
+      "Groudon",
+      "Garchomp",
+      "Gible",
+      "Phanpy",
+      "Donphan",
+      "Swampert",
+      "Wooper",
+      "Quagsire",
+      "Nidoking",
+      "Nidoqueen",
+      "Rhyhorn",
+      "Gligar",
+      "Gliscor",
+      "Hippopotas",
+      "Hippowdon",
+      "Trapinch",
+      "Flygon",
+      "Excadrill|Drilbur",
+      "Sandile",
+      "Krookodile",
+      "Golett",
+      "Golurk",
+      "Landorus",
+      "Mudbray",
+      "Mudsdale",
+      "Sandygast",
+      "Silicobra",
+      "Torterra"
+     ]
+    },
+    {
+     "id": "pkmn-ice",
+     "text": "Name an Ice-type Pokémon",
+     "answers": [
+      "Articuno",
+      "Lapras",
+      "Glaceon",
+      "Jynx",
+      "Dewgong",
+      "Cloyster",
+      "Sneasel",
+      "Weavile",
+      "Swinub",
+      "Piloswine",
+      "Mamoswine",
+      "Delibird",
+      "Snorunt",
+      "Glalie",
+      "Froslass",
+      "Spheal",
+      "Walrein",
+      "Regice",
+      "Snover",
+      "Abomasnow",
+      "Vanillite",
+      "Vanilluxe",
+      "Cubchoo",
+      "Beartic",
+      "Cryogonal",
+      "Kyurem",
+      "Bergmite",
+      "Avalugg",
+      "Amaura",
+      "Eiscue",
+      "Frosmoth",
+      "Snom",
+      "Cetitan",
+      "Baxcalibur"
+     ]
+    },
+    {
+     "id": "pkmn-bug",
+     "text": "Name a Bug-type Pokémon",
+     "answers": [
+      "Caterpie",
+      "Metapod",
+      "Butterfree",
+      "Weedle",
+      "Kakuna",
+      "Beedrill",
+      "Scyther",
+      "Scizor",
+      "Pinsir",
+      "Heracross",
+      "Paras",
+      "Venonat",
+      "Venomoth",
+      "Ledyba",
+      "Spinarak",
+      "Shuckle",
+      "Wurmple",
+      "Beautifly",
+      "Ninjask",
+      "Shedinja",
+      "Volbeat",
+      "Kricketot",
+      "Combee",
+      "Vespiquen",
+      "Volcarona",
+      "Larvesta",
+      "Joltik",
+      "Genesect",
+      "Vivillon|Scatterbug",
+      "Vikavolt|Grubbin",
+      "Cutiefly",
+      "Ribombee",
+      "Blipbug",
+      "Nymble"
+     ]
+    },
+    {
+     "id": "pkmn-poison",
+     "text": "Name a Poison-type Pokémon",
+     "answers": [
+      "Ekans",
+      "Arbok",
+      "Koffing",
+      "Weezing",
+      "Grimer",
+      "Muk",
+      "Nidoran",
+      "Nidoking",
+      "Nidoqueen",
+      "Zubat",
+      "Golbat",
+      "Crobat",
+      "Tentacool",
+      "Tentacruel",
+      "Gengar",
+      "Bulbasaur",
+      "Oddish",
+      "Venomoth",
+      "Seviper",
+      "Gulpin",
+      "Swalot",
+      "Roselia",
+      "Stunky",
+      "Skuntank",
+      "Croagunk",
+      "Drapion|Skorupi",
+      "Trubbish",
+      "Garbodor",
+      "Foongus",
+      "Salandit",
+      "Salazzle",
+      "Toxapex|Mareanie",
+      "Toxel",
+      "Toxtricity",
+      "Glimmora"
+     ]
+    },
+    {
+     "id": "pkmn-flying",
+     "text": "Name a Flying-type Pokémon",
+     "answers": [
+      "Pidgey",
+      "Pidgeotto",
+      "Pidgeot",
+      "Charizard",
+      "Spearow",
+      "Fearow",
+      "Zubat",
+      "Butterfree",
+      "Dodrio|Doduo",
+      "Farfetch'd|farfetchd",
+      "Aerodactyl",
+      "Articuno",
+      "Zapdos",
+      "Moltres",
+      "Dragonite",
+      "Lugia",
+      "Ho-Oh",
+      "Rayquaza",
+      "Hoothoot",
+      "Noctowl",
+      "Togekiss",
+      "Murkrow",
+      "Skarmory",
+      "Swellow|Taillow",
+      "Wingull",
+      "Pelipper",
+      "Swablu",
+      "Altaria",
+      "Staraptor|Starly",
+      "Chatot",
+      "Pidove",
+      "Braviary|Rufflet",
+      "Talonflame|Fletchling",
+      "Toucannon|Pikipek",
+      "Corviknight|Rookidee",
+      "Wattrel",
+      "Bombirdier"
+     ]
+    },
+    {
+     "id": "pkmn-steel",
+     "text": "Name a Steel-type Pokémon",
+     "answers": [
+      "Steelix",
+      "Magnemite",
+      "Magneton",
+      "Scizor",
+      "Lucario",
+      "Metagross",
+      "Beldum",
+      "Metang",
+      "Aggron",
+      "Aron",
+      "Lairon",
+      "Skarmory",
+      "Mawile",
+      "Registeel",
+      "Jirachi",
+      "Dialga",
+      "Empoleon",
+      "Bronzong|Bronzor",
+      "Forretress",
+      "Probopass",
+      "Excadrill",
+      "Ferrothorn|Ferroseed",
+      "Bisharp|Pawniard",
+      "Kingambit",
+      "Durant",
+      "Klinklang|Klink",
+      "Aegislash|Honedge",
+      "Klefki",
+      "Corviknight",
+      "Copperajah|Cufant",
+      "Zacian",
+      "Tinkaton|Tinkatink",
+      "Gholdengo",
+      "Solgaleo",
+      "Magearna"
+     ]
+    },
+    {
+     "id": "pkmn-dark",
+     "text": "Name a Dark-type Pokémon",
+     "answers": [
+      "Umbreon",
+      "Houndoom",
+      "Houndour",
+      "Tyranitar",
+      "Absol",
+      "Murkrow",
+      "Honchkrow",
+      "Sneasel",
+      "Weavile",
+      "Darkrai",
+      "Greninja",
+      "Incineroar",
+      "Zoroark|Zorua",
+      "Mightyena|Poochyena",
+      "Sableye",
+      "Sharpedo|Carvanha",
+      "Cacturne",
+      "Liepard|Purrloin",
+      "Krookodile",
+      "Scrafty|Scraggy",
+      "Bisharp",
+      "Hydreigon",
+      "Mandibuzz|Vullaby",
+      "Malamar|Inkay",
+      "Yveltal",
+      "Grimmsnarl|Impidimp",
+      "Thievul|Nickit",
+      "Obstagoon",
+      "Kingambit",
+      "Mabosstiff|Maschiff"
+     ]
+    },
+    {
+     "id": "pkmn-fairy",
+     "text": "Name a Fairy-type Pokémon",
+     "answers": [
+      "Clefairy",
+      "Clefable",
+      "Jigglypuff",
+      "Wigglytuff",
+      "Togepi",
+      "Togekiss",
+      "Sylveon",
+      "Gardevoir",
+      "Mr. Mime|mr mime",
+      "Mimikyu",
+      "Marill",
+      "Azumarill",
+      "Snubbull",
+      "Granbull",
+      "Mawile",
+      "Xerneas",
+      "Florges|Flabebe|Flabébé",
+      "Floette",
+      "Aromatisse|Spritzee",
+      "Slurpuff|Swirlix",
+      "Dedenne",
+      "Carbink",
+      "Klefki",
+      "Comfey",
+      "Primarina",
+      "Tapu Koko",
+      "Tapu Lele",
+      "Ribombee",
+      "Hatterene",
+      "Alcremie|Milcery",
+      "Zacian",
+      "Tinkaton",
+      "Fidough",
+      "Enamorus"
+     ]
+    },
+    {
+     "id": "pkmn-normal",
+     "text": "Name a Normal-type Pokémon",
+     "answers": [
+      "Snorlax",
+      "Eevee",
+      "Meowth",
+      "Persian",
+      "Rattata",
+      "Raticate",
+      "Chansey",
+      "Blissey",
+      "Ditto",
+      "Porygon",
+      "Tauros",
+      "Kangaskhan",
+      "Lickitung",
+      "Jigglypuff",
+      "Pidgey",
+      "Sentret",
+      "Furret",
+      "Teddiursa",
+      "Ursaring",
+      "Miltank",
+      "Smeargle",
+      "Aipom",
+      "Dunsparce",
+      "Zigzagoon",
+      "Linoone",
+      "Slakoth",
+      "Slaking",
+      "Whismur",
+      "Exploud",
+      "Skitty",
+      "Spinda",
+      "Bidoof",
+      "Bibarel",
+      "Buneary",
+      "Lopunny",
+      "Arceus",
+      "Regigigas",
+      "Lillipup",
+      "Minccino",
+      "Bouffalant",
+      "Bunnelby",
+      "Yungoos",
+      "Komala",
+      "Skwovet",
+      "Wooloo",
+      "Lechonk",
+      "Tandemaus"
+     ]
+    },
+    {
+     "id": "pkmn-legendary",
+     "text": "Name a Legendary Pokémon",
+     "answers": [
+      "Mewtwo",
+      "Mew",
+      "Lugia",
+      "Ho-Oh",
+      "Rayquaza",
+      "Groudon",
+      "Kyogre",
+      "Articuno",
+      "Zapdos",
+      "Moltres",
+      "Dialga",
+      "Palkia",
+      "Giratina",
+      "Arceus",
+      "Celebi",
+      "Raikou",
+      "Entei",
+      "Suicune",
+      "Latios",
+      "Latias",
+      "Jirachi",
+      "Deoxys",
+      "Regirock",
+      "Regice",
+      "Registeel",
+      "Darkrai",
+      "Reshiram",
+      "Zekrom",
+      "Kyurem",
+      "Xerneas",
+      "Yveltal",
+      "Zygarde",
+      "Solgaleo",
+      "Lunala",
+      "Necrozma",
+      "Zacian",
+      "Zamazenta",
+      "Eternatus",
+      "Koraidon",
+      "Miraidon",
+      "Cresselia",
+      "Heatran",
+      "Regigigas",
+      "Uxie",
+      "Mesprit",
+      "Azelf",
+      "Cobalion",
+      "Terrakion",
+      "Virizion",
+      "Landorus",
+      "Terapagos"
+     ]
+    },
+    {
+     "id": "pkmn-starters",
+     "text": "Name a starter Pokémon",
+     "answers": [
+      "Charmander",
+      "Bulbasaur",
+      "Squirtle",
+      "Pikachu",
+      "Eevee",
+      "Cyndaquil",
+      "Totodile",
+      "Chikorita",
+      "Torchic",
+      "Mudkip",
+      "Treecko",
+      "Piplup",
+      "Chimchar",
+      "Turtwig",
+      "Froakie",
+      "Oshawott",
+      "Tepig",
+      "Snivy",
+      "Rowlet",
+      "Litten",
+      "Popplio",
+      "Fennekin",
+      "Chespin",
+      "Scorbunny",
+      "Grookey",
+      "Sobble",
+      "Sprigatito",
+      "Fuecoco",
+      "Quaxly"
+     ]
+    },
+    {
+     "id": "pkmn-games",
+     "text": "Name a Pokémon game",
+     "answers": [
+      "Pokémon Red and Blue|red|blue|pokemon red|pokemon blue",
+      "Pokémon Go|pokemon go",
+      "Pokémon Yellow|yellow",
+      "Pokémon Gold and Silver|gold|silver",
+      "Pokémon Sword and Shield|sword|shield",
+      "Pokémon Scarlet and Violet|scarlet|violet",
+      "Pokémon X and Y|x and y",
+      "Pokémon Sun and Moon|sun and moon",
+      "Pokémon Diamond and Pearl|diamond|pearl",
+      "Pokémon Emerald|emerald",
+      "Pokémon Ruby and Sapphire|ruby|sapphire",
+      "Pokémon Black and White|black and white",
+      "Pokémon Platinum|platinum",
+      "Pokémon FireRed and LeafGreen|firered|leafgreen|fire red",
+      "Pokémon HeartGold and SoulSilver|heartgold|soulsilver",
+      "Pokémon Crystal|crystal",
+      "Pokémon Legends: Arceus|legends arceus",
+      "Pokémon Let's Go Pikachu and Eevee|lets go pikachu|lets go eevee",
+      "Pokémon Snap|snap",
+      "Pokémon Stadium|stadium",
+      "Pokémon Mystery Dungeon|mystery dungeon",
+      "Pokémon Unite|unite",
+      "Pokémon Colosseum|colosseum",
+      "Pokémon Black 2 and White 2|black 2|white 2",
+      "Pokémon Omega Ruby and Alpha Sapphire|omega ruby|alpha sapphire",
+      "Pokémon Ultra Sun and Ultra Moon|ultra sun|ultra moon",
+      "Pokémon Brilliant Diamond and Shining Pearl|brilliant diamond|shining pearl",
+      "Pokémon Legends: Z-A|legends za",
+      "Detective Pikachu",
+      "Pokkén Tournament|pokken",
+      "Pokémon Ranger|ranger",
+      "Pokémon Pinball|pinball",
+      "Pokémon TCG Pocket|tcg pocket",
+      "Pokémon Sleep"
+     ]
+    },
+    {
+     "id": "pkmn-gym-leaders",
+     "text": "Name a Pokémon Gym Leader",
+     "answers": [
+      "Brock",
+      "Misty",
+      "Lt. Surge|lt surge|surge",
+      "Erika",
+      "Sabrina",
+      "Koga",
+      "Blaine",
+      "Giovanni",
+      "Whitney",
+      "Morty",
+      "Clair",
+      "Falkner",
+      "Bugsy",
+      "Chuck",
+      "Jasmine",
+      "Pryce",
+      "Roxanne",
+      "Brawly",
+      "Wattson",
+      "Flannery",
+      "Norman",
+      "Winona",
+      "Tate",
+      "Liza",
+      "Wallace",
+      "Juan",
+      "Roark",
+      "Gardenia",
+      "Maylene",
+      "Crasher Wake",
+      "Fantina",
+      "Byron",
+      "Candice",
+      "Volkner",
+      "Cilan",
+      "Lenora",
+      "Burgh",
+      "Elesa",
+      "Clay",
+      "Skyla",
+      "Brycen",
+      "Drayden",
+      "Viola",
+      "Grant",
+      "Korrina",
+      "Ramos",
+      "Clemont",
+      "Valerie",
+      "Olympia",
+      "Wulfric",
+      "Milo",
+      "Nessa",
+      "Kabu",
+      "Bea",
+      "Allister",
+      "Opal",
+      "Gordie",
+      "Melony",
+      "Piers",
+      "Raihan",
+      "Katy",
+      "Brassius",
+      "Iono",
+      "Kofu",
+      "Larry",
+      "Ryme",
+      "Tulip",
+      "Grusha"
+     ]
+    },
+    {
+     "id": "pkmn-characters",
+     "text": "Name a character from the Pokémon anime",
+     "answers": [
+      "Ash|ash ketchum",
+      "Misty",
+      "Brock",
+      "Jessie",
+      "James",
+      "Professor Oak|oak",
+      "Gary|gary oak",
+      "Nurse Joy",
+      "Officer Jenny",
+      "Team Rocket",
+      "May",
+      "Dawn",
+      "Serena",
+      "Iris",
+      "Cilan",
+      "Clemont",
+      "Bonnie",
+      "Max",
+      "Tracey",
+      "Paul",
+      "Cynthia",
+      "Lance",
+      "Goh",
+      "Chloe",
+      "Lillie",
+      "Kiawe",
+      "Lana",
+      "Mallow",
+      "Sophocles",
+      "Professor Kukui|kukui",
+      "Alain",
+      "Leon",
+      "Liko",
+      "Roy",
+      "Delia|delia ketchum",
+      "Professor Rowan",
+      "N",
+      "Red"
+     ]
+    },
+    {
+     "id": "pkmn-moves",
+     "text": "Name a Pokémon move",
+     "answers": [
+      "Thunderbolt",
+      "Flamethrower",
+      "Tackle",
+      "Quick Attack",
+      "Hydro Pump",
+      "Surf",
+      "Thunder",
+      "Solar Beam|solarbeam",
+      "Hyper Beam",
+      "Earthquake",
+      "Psychic",
+      "Ice Beam",
+      "Blizzard",
+      "Fire Blast",
+      "Vine Whip",
+      "Water Gun",
+      "Ember",
+      "Razor Leaf",
+      "Thunder Shock|thundershock",
+      "Iron Tail",
+      "Splash",
+      "Metronome",
+      "Dragon Claw",
+      "Shadow Ball",
+      "Aura Sphere",
+      "Volt Tackle",
+      "Close Combat",
+      "Swords Dance",
+      "Protect",
+      "Rest",
+      "Recover",
+      "Bite",
+      "Scratch",
+      "Growl",
+      "Leer",
+      "Draco Meteor",
+      "Stealth Rock",
+      "Toxic",
+      "Dragon Dance",
+      "Extreme Speed",
+      "U-turn",
+      "Spore",
+      "Sucker Punch",
+      "Fake Out"
+     ]
+    },
+    {
+     "id": "pkmn-items",
+     "text": "Name an item from the Pokémon games",
+     "answers": [
+      "Poké Ball|pokeball|poke ball",
+      "Master Ball",
+      "Ultra Ball",
+      "Great Ball",
+      "Potion",
+      "Rare Candy",
+      "Super Potion",
+      "Hyper Potion",
+      "Max Potion",
+      "Revive",
+      "Full Restore",
+      "Max Revive",
+      "Thunder Stone",
+      "Fire Stone",
+      "Water Stone",
+      "Leaf Stone",
+      "Moon Stone",
+      "Escape Rope",
+      "Repel",
+      "Antidote",
+      "Exp. Share|exp share",
+      "Leftovers",
+      "Everstone",
+      "Lucky Egg",
+      "Oran Berry",
+      "Sitrus Berry",
+      "Choice Scarf",
+      "Choice Band",
+      "Focus Sash",
+      "Life Orb",
+      "Premier Ball",
+      "Quick Ball",
+      "Dusk Ball",
+      "Timer Ball",
+      "Ether",
+      "Elixir",
+      "Bicycle|bike",
+      "Old Rod",
+      "Silph Scope"
+     ]
+    }
+   ]
+  },
+  {
+   "id": "minecraft",
+   "name": "Minecraft",
+   "questions": [
+    {
+     "id": "mc-mobs",
+     "text": "Name a Minecraft mob",
+     "answers": [
+      "Creeper",
+      "Zombie",
+      "Skeleton",
+      "Enderman",
+      "Spider",
+      "Pig",
+      "Cow",
+      "Sheep",
+      "Chicken",
+      "Villager",
+      "Ender Dragon",
+      "Wither",
+      "Slime",
+      "Blaze",
+      "Ghast",
+      "Wolf",
+      "Cat",
+      "Horse",
+      "Iron Golem",
+      "Witch",
+      "Axolotl",
+      "Bee",
+      "Fox",
+      "Panda",
+      "Llama",
+      "Warden",
+      "Allay",
+      "Piglin",
+      "Hoglin",
+      "Strider",
+      "Phantom",
+      "Drowned",
+      "Guardian",
+      "Shulker",
+      "Evoker",
+      "Pillager",
+      "Ravager",
+      "Vex",
+      "Frog",
+      "Goat",
+      "Sniffer",
+      "Camel",
+      "Armadillo",
+      "Breeze",
+      "Glow Squid",
+      "Dolphin",
+      "Creaking",
+      "Happy Ghast"
+     ]
+    },
+    {
+     "id": "mc-hostile",
+     "text": "Name a hostile Minecraft mob",
+     "answers": [
+      "Creeper",
+      "Zombie",
+      "Skeleton",
+      "Spider",
+      "Witch",
+      "Slime",
+      "Blaze",
+      "Ghast",
+      "Phantom",
+      "Drowned",
+      "Wither Skeleton",
+      "Cave Spider",
+      "Husk",
+      "Stray",
+      "Magma Cube",
+      "Guardian",
+      "Elder Guardian",
+      "Shulker",
+      "Silverfish",
+      "Endermite",
+      "Evoker",
+      "Vindicator",
+      "Pillager",
+      "Ravager",
+      "Vex",
+      "Hoglin",
+      "Piglin Brute",
+      "Zoglin",
+      "Warden",
+      "Breeze",
+      "Bogged",
+      "Creaking",
+      "Wither",
+      "Ender Dragon"
+     ]
+    },
+    {
+     "id": "mc-passive",
+     "text": "Name a passive Minecraft animal",
+     "answers": [
+      "Pig",
+      "Cow",
+      "Sheep",
+      "Chicken",
+      "Horse",
+      "Rabbit",
+      "Cat",
+      "Wolf",
+      "Parrot",
+      "Fox",
+      "Panda",
+      "Axolotl",
+      "Bee",
+      "Turtle",
+      "Dolphin",
+      "Llama",
+      "Donkey",
+      "Mule",
+      "Mooshroom",
+      "Polar Bear",
+      "Ocelot",
+      "Frog",
+      "Goat",
+      "Camel",
+      "Sniffer",
+      "Armadillo",
+      "Squid",
+      "Glow Squid",
+      "Cod",
+      "Salmon",
+      "Pufferfish",
+      "Tropical Fish",
+      "Bat",
+      "Strider",
+      "Allay",
+      "Tadpole",
+      "Happy Ghast"
+     ]
+    },
+    {
+     "id": "mc-blocks",
+     "text": "Name a Minecraft block",
+     "answers": [
+      "Dirt",
+      "Grass Block",
+      "Stone",
+      "Cobblestone",
+      "Oak Planks|planks|wood planks",
+      "Sand",
+      "Gravel",
+      "Glass",
+      "Obsidian",
+      "Bedrock",
+      "TNT",
+      "Diamond Block",
+      "Netherrack",
+      "End Stone",
+      "Glowstone",
+      "Wool",
+      "Bricks",
+      "Sandstone",
+      "Ice",
+      "Clay",
+      "Terracotta",
+      "Concrete",
+      "Deepslate",
+      "Snow Block|snow",
+      "Tuff",
+      "Calcite",
+      "Amethyst Block",
+      "Basalt",
+      "Blackstone",
+      "Soul Sand",
+      "Mycelium",
+      "Prismarine",
+      "Sea Lantern",
+      "Quartz Block",
+      "Copper Block",
+      "Moss Block",
+      "Mud",
+      "Honey Block",
+      "Slime Block",
+      "Sculk"
+     ]
+    },
+    {
+     "id": "mc-items",
+     "text": "Name a Minecraft item",
+     "answers": [
+      "Diamond",
+      "Stick",
+      "Iron Ingot",
+      "Gold Ingot",
+      "Ender Pearl",
+      "Bow",
+      "Arrow",
+      "Bucket",
+      "Elytra",
+      "Totem of Undying",
+      "Trident",
+      "Shield",
+      "Compass",
+      "Clock",
+      "Map",
+      "Flint and Steel",
+      "Fishing Rod",
+      "Shears",
+      "Saddle",
+      "Name Tag",
+      "Lead",
+      "Emerald",
+      "Redstone Dust|redstone",
+      "Coal",
+      "Bone",
+      "String",
+      "Gunpowder",
+      "Blaze Rod",
+      "Eye of Ender",
+      "Nether Star",
+      "Netherite Ingot",
+      "Crossbow",
+      "Spyglass",
+      "Bundle",
+      "Mace",
+      "Book",
+      "Paper",
+      "Lapis Lazuli",
+      "Goat Horn",
+      "Brush"
+     ]
+    },
+    {
+     "id": "mc-biomes",
+     "text": "Name a Minecraft biome",
+     "answers": [
+      "Plains",
+      "Forest",
+      "Desert",
+      "Jungle",
+      "Taiga",
+      "Ocean",
+      "Swamp",
+      "Savanna",
+      "Badlands|mesa",
+      "Mushroom Fields|mushroom island",
+      "Snowy Plains|tundra",
+      "Birch Forest",
+      "Dark Forest|roofed forest",
+      "Beach",
+      "River",
+      "Ice Spikes",
+      "Flower Forest",
+      "Cherry Grove",
+      "Mangrove Swamp",
+      "Deep Dark",
+      "Lush Caves",
+      "Dripstone Caves",
+      "Windswept Hills|mountains|extreme hills",
+      "Bamboo Jungle",
+      "Warm Ocean",
+      "Frozen Ocean",
+      "Meadow",
+      "Grove",
+      "Snowy Slopes",
+      "Jagged Peaks",
+      "Stony Peaks",
+      "Nether Wastes",
+      "Crimson Forest",
+      "Warped Forest",
+      "Soul Sand Valley",
+      "Basalt Deltas",
+      "The End",
+      "Sunflower Plains",
+      "Old Growth Taiga",
+      "Pale Garden"
+     ]
+    },
+    {
+     "id": "mc-enchantments",
+     "text": "Name a Minecraft enchantment",
+     "answers": [
+      "Sharpness",
+      "Protection",
+      "Efficiency",
+      "Unbreaking",
+      "Fortune",
+      "Silk Touch",
+      "Mending",
+      "Looting",
+      "Fire Aspect",
+      "Feather Falling",
+      "Power",
+      "Infinity",
+      "Flame",
+      "Punch",
+      "Knockback",
+      "Smite",
+      "Bane of Arthropods",
+      "Thorns",
+      "Respiration",
+      "Aqua Affinity",
+      "Depth Strider",
+      "Frost Walker",
+      "Fire Protection",
+      "Blast Protection",
+      "Projectile Protection",
+      "Luck of the Sea",
+      "Lure",
+      "Loyalty",
+      "Riptide",
+      "Channeling",
+      "Impaling",
+      "Multishot",
+      "Piercing",
+      "Quick Charge",
+      "Soul Speed",
+      "Swift Sneak",
+      "Sweeping Edge",
+      "Curse of Binding",
+      "Curse of Vanishing",
+      "Density",
+      "Breach",
+      "Wind Burst"
+     ]
+    },
+    {
+     "id": "mc-effects",
+     "text": "Name a Minecraft status effect",
+     "answers": [
+      "Speed",
+      "Strength",
+      "Regeneration",
+      "Poison",
+      "Night Vision",
+      "Invisibility",
+      "Fire Resistance",
+      "Water Breathing",
+      "Jump Boost",
+      "Slowness",
+      "Weakness",
+      "Haste",
+      "Mining Fatigue",
+      "Resistance",
+      "Absorption",
+      "Hunger",
+      "Nausea",
+      "Blindness",
+      "Wither",
+      "Levitation",
+      "Glowing",
+      "Slow Falling",
+      "Saturation",
+      "Instant Health",
+      "Instant Damage",
+      "Luck",
+      "Bad Luck",
+      "Conduit Power",
+      "Dolphin's Grace",
+      "Bad Omen",
+      "Hero of the Village",
+      "Darkness",
+      "Health Boost",
+      "Trial Omen",
+      "Raid Omen",
+      "Oozing",
+      "Weaving",
+      "Wind Charged",
+      "Infested"
+     ]
+    },
+    {
+     "id": "mc-structures",
+     "text": "Name a Minecraft structure",
+     "answers": [
+      "Village",
+      "Stronghold",
+      "Nether Fortress",
+      "End City",
+      "Desert Temple|desert pyramid",
+      "Jungle Temple",
+      "Ocean Monument",
+      "Woodland Mansion",
+      "Pillager Outpost",
+      "Shipwreck",
+      "Mineshaft",
+      "Dungeon|monster room",
+      "Igloo",
+      "Bastion Remnant|bastion",
+      "Ruined Portal",
+      "Ancient City",
+      "Buried Treasure",
+      "Ocean Ruins",
+      "Witch Hut|swamp hut",
+      "Trail Ruins",
+      "Trial Chambers",
+      "Desert Well",
+      "Fossil",
+      "Amethyst Geode|geode",
+      "End Ship"
+     ]
+    },
+    {
+     "id": "mc-food",
+     "text": "Name a food in Minecraft",
+     "answers": [
+      "Bread",
+      "Apple",
+      "Golden Apple",
+      "Steak",
+      "Cooked Porkchop|porkchop",
+      "Cooked Chicken",
+      "Carrot",
+      "Potato",
+      "Baked Potato",
+      "Cookie",
+      "Cake",
+      "Pumpkin Pie",
+      "Melon Slice|melon",
+      "Mushroom Stew",
+      "Golden Carrot",
+      "Rotten Flesh",
+      "Enchanted Golden Apple|notch apple|god apple",
+      "Beetroot",
+      "Beetroot Soup",
+      "Rabbit Stew",
+      "Cooked Cod",
+      "Cooked Salmon",
+      "Spider Eye",
+      "Sweet Berries",
+      "Glow Berries",
+      "Honey Bottle",
+      "Dried Kelp",
+      "Chorus Fruit",
+      "Suspicious Stew",
+      "Poisonous Potato",
+      "Pufferfish",
+      "Tropical Fish",
+      "Cooked Mutton"
+     ]
+    },
+    {
+     "id": "mc-discs",
+     "text": "Name a Minecraft music disc",
+     "answers": [
+      "Cat",
+      "13",
+      "Pigstep",
+      "Otherside",
+      "Lava Chicken",
+      "Blocks",
+      "Chirp",
+      "Far",
+      "Mall",
+      "Mellohi",
+      "Stal",
+      "Strad",
+      "Ward",
+      "11",
+      "Wait",
+      "5",
+      "Relic",
+      "Creator",
+      "Creator (Music Box)|creator music box",
+      "Precipice",
+      "Tears"
+     ]
+    },
+    {
+     "id": "mc-redstone",
+     "text": "Name a Minecraft redstone component",
+     "answers": [
+      "Redstone Dust|redstone",
+      "Redstone Torch",
+      "Lever",
+      "Button",
+      "Pressure Plate",
+      "Repeater|redstone repeater",
+      "Comparator|redstone comparator",
+      "Piston",
+      "Sticky Piston",
+      "Observer",
+      "Hopper",
+      "Dispenser",
+      "Dropper",
+      "Daylight Detector",
+      "Note Block",
+      "Redstone Lamp",
+      "Tripwire Hook",
+      "Target Block",
+      "TNT",
+      "Rail",
+      "Powered Rail",
+      "Detector Rail",
+      "Activator Rail",
+      "Redstone Block",
+      "Trapped Chest",
+      "Lectern",
+      "Sculk Sensor",
+      "Calibrated Sculk Sensor",
+      "Crafter",
+      "Copper Bulb",
+      "Lightning Rod"
+     ]
+    },
+    {
+     "id": "mc-plants",
+     "text": "Name a flower or plant in Minecraft",
+     "answers": [
+      "Poppy",
+      "Dandelion",
+      "Rose Bush|rose",
+      "Sunflower",
+      "Tulip",
+      "Oxeye Daisy",
+      "Cornflower",
+      "Lily of the Valley",
+      "Blue Orchid",
+      "Allium",
+      "Azure Bluet",
+      "Lilac",
+      "Peony",
+      "Sugar Cane",
+      "Cactus",
+      "Bamboo",
+      "Kelp",
+      "Seagrass",
+      "Lily Pad",
+      "Vines|vine",
+      "Fern",
+      "Dead Bush",
+      "Wither Rose",
+      "Torchflower",
+      "Pitcher Plant",
+      "Pink Petals",
+      "Spore Blossom",
+      "Azalea",
+      "Big Dripleaf",
+      "Sweet Berry Bush",
+      "Chorus Plant",
+      "Eyeblossom",
+      "Wildflowers"
+     ]
+    },
+    {
+     "id": "mc-youtubers",
+     "text": "Name a Minecraft YouTuber",
+     "answers": [
+      "Dream",
+      "Technoblade",
+      "DanTDM",
+      "PewDiePie",
+      "CaptainSparklez",
+      "Stampy|stampylonghead",
+      "Philza|ph1lza",
+      "TommyInnit",
+      "Tubbo",
+      "GeorgeNotFound|george",
+      "Sapnap",
+      "Grian",
+      "Mumbo Jumbo|mumbo",
+      "Preston",
+      "PopularMMOs",
+      "SSundee",
+      "Skeppy",
+      "BadBoyHalo",
+      "Ranboo",
+      "Quackity",
+      "Wilbur Soot|wilbur",
+      "Aphmau",
+      "Jschlatt|schlatt",
+      "Karl Jacobs|karl",
+      "EthosLab|etho",
+      "Xisumavoid|xisuma",
+      "iBallisticSquid|squid",
+      "iskall85",
+      "AntVenom",
+      "SkyDoesMinecraft|sky",
+      "LDShadowLady",
+      "Smallishbeans|joel"
+     ]
+    },
+    {
+     "id": "mc-updates",
+     "text": "Name a Minecraft update",
+     "answers": [
+      "Nether Update",
+      "Caves & Cliffs|caves and cliffs",
+      "Village & Pillage|village and pillage",
+      "Update Aquatic|aquatic update",
+      "The Wild Update|wild update",
+      "Trails & Tales|trails and tales",
+      "Buzzy Bees",
+      "Combat Update",
+      "Adventure Update",
+      "Redstone Update",
+      "Horse Update",
+      "Tricky Trials",
+      "Pretty Scary Update",
+      "The Update That Changed the World",
+      "Bountiful Update",
+      "Exploration Update",
+      "Frostburn Update",
+      "World of Color",
+      "Bundles of Bravery",
+      "The Garden Awakens",
+      "Spring to Life",
+      "Chase the Skies"
+     ]
+    },
+    {
+     "id": "mc-nether",
+     "text": "Name something from the Nether in Minecraft",
+     "answers": [
+      "Netherrack",
+      "Ghast",
+      "Blaze",
+      "Piglin",
+      "Lava",
+      "Magma Cube",
+      "Wither Skeleton",
+      "Soul Sand",
+      "Glowstone",
+      "Nether Fortress",
+      "Nether Quartz|quartz",
+      "Nether Wart",
+      "Ancient Debris",
+      "Netherite",
+      "Zombified Piglin|zombie pigman",
+      "Hoglin",
+      "Strider",
+      "Crimson Fungus",
+      "Warped Fungus",
+      "Basalt",
+      "Blackstone",
+      "Bastion Remnant|bastion",
+      "Shroomlight",
+      "Weeping Vines",
+      "Twisting Vines",
+      "Crying Obsidian",
+      "Soul Soil",
+      "Magma Block",
+      "Soul Fire",
+      "Respawn Anchor"
+     ]
+    },
+    {
+     "id": "mc-utility",
+     "text": "Name a Minecraft utility block",
+     "answers": [
+      "Crafting Table",
+      "Furnace",
+      "Chest",
+      "Bed",
+      "Anvil",
+      "Enchanting Table",
+      "Brewing Stand",
+      "Beacon",
+      "Ender Chest",
+      "Smoker",
+      "Blast Furnace",
+      "Smithing Table",
+      "Grindstone",
+      "Stonecutter",
+      "Barrel",
+      "Loom",
+      "Cartography Table",
+      "Fletching Table",
+      "Composter",
+      "Cauldron",
+      "Jukebox",
+      "Bell",
+      "Campfire",
+      "Shulker Box",
+      "Lectern",
+      "Respawn Anchor",
+      "Lodestone",
+      "Conduit",
+      "Crafter",
+      "Decorated Pot",
+      "Vault",
+      "Trial Spawner"
+     ]
+    },
+    {
+     "id": "mc-iron",
+     "text": "Name something you can craft with iron in Minecraft",
+     "answers": [
+      "Iron Pickaxe",
+      "Iron Sword",
+      "Iron Axe",
+      "Iron Shovel",
+      "Iron Hoe",
+      "Iron Helmet",
+      "Iron Chestplate",
+      "Iron Leggings",
+      "Iron Boots",
+      "Bucket",
+      "Shears",
+      "Compass",
+      "Minecart",
+      "Rail",
+      "Anvil",
+      "Cauldron",
+      "Hopper",
+      "Iron Door",
+      "Iron Trapdoor",
+      "Iron Bars",
+      "Shield",
+      "Flint and Steel",
+      "Blast Furnace",
+      "Smithing Table",
+      "Piston",
+      "Tripwire Hook",
+      "Crossbow",
+      "Lantern",
+      "Chain",
+      "Stonecutter",
+      "Heavy Weighted Pressure Plate",
+      "Iron Block",
+      "Iron Nugget"
+     ]
+    },
+    {
+     "id": "mc-end",
+     "text": "Name something from the End in Minecraft",
+     "answers": [
+      "Ender Dragon",
+      "Enderman",
+      "End Stone",
+      "End City",
+      "Shulker",
+      "Elytra",
+      "Chorus Fruit",
+      "Chorus Plant",
+      "Dragon Egg",
+      "End Crystal",
+      "Purpur Block|purpur",
+      "End Rod",
+      "End Gateway",
+      "Shulker Box",
+      "Shulker Shell",
+      "Dragon's Breath|dragons breath",
+      "Obsidian",
+      "End Ship",
+      "Dragon Head",
+      "End Stone Bricks",
+      "Exit Portal|end portal"
+     ]
+    },
+    {
+     "id": "mc-tools",
+     "text": "Name a Minecraft tool or weapon",
+     "answers": [
+      "Sword",
+      "Pickaxe",
+      "Axe",
+      "Bow",
+      "Shovel",
+      "Hoe",
+      "Crossbow",
+      "Trident",
+      "Shield",
+      "Fishing Rod",
+      "Flint and Steel",
+      "Shears",
+      "Mace",
+      "Compass",
+      "Clock",
+      "Spyglass",
+      "Brush",
+      "Lead",
+      "Carrot on a Stick",
+      "Warped Fungus on a Stick",
+      "Wind Charge",
+      "Fire Charge",
+      "Snowball",
+      "Bucket"
+     ]
+    },
+    {
+     "id": "mc-deaths",
+     "text": "Name a way to die in Minecraft",
+     "answers": [
+      "Falling|fall damage",
+      "Lava",
+      "Creeper|creeper explosion",
+      "Drowning",
+      "Fire",
+      "Starvation|hunger",
+      "Falling into the void|void",
+      "Zombie",
+      "Skeleton|arrow",
+      "Suffocation",
+      "Cactus",
+      "TNT",
+      "Warden",
+      "Wither",
+      "Lightning",
+      "Anvil",
+      "Magma Block",
+      "Sweet Berry Bush",
+      "Freezing|powder snow",
+      "Fireworks",
+      "Flying into a wall|kinetic energy|elytra crash",
+      "Dripstone",
+      "Bed explosion|sleeping in the nether",
+      "Respawn Anchor explosion",
+      "Ender Dragon",
+      "Entity cramming|cramming",
+      "/kill|kill command"
+     ]
     }
    ]
   }

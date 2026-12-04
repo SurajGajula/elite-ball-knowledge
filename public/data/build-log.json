@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T10:35:49.120Z",
+ "built": "2026-12-04T11:05:10.223Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -219,13 +219,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Math & Numbers",
-   "id": "theorems",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Middle Ages",
    "id": "crusades",
    "status": "failed",
@@ -233,38 +226,17 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Middle Ages",
-   "id": "medieval-weapons",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Words & Language",
    "id": "figures-of-speech",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Words & Language",
-   "id": "writing-systems",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Words & Language",
-   "id": "romance-languages",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 14 answers for \"Name a figure of speech\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Words & Language",
    "id": "punctuation",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 5 answers for \"Name a punctuation mark\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1069,7 +1041,49 @@
    "topic": "Famous People",
    "id": "famous-p166-grand-cross-of-the-legion",
    "status": "skipped",
-   "msg": "\"Name a famous person who won the Grand Cross of the Legion of Honour\": only 19 answers (needs 20)",
+   "msg": "\"Name a famous person who won the Grand Cross of the Legion of Honour\": only 19 answers (needs 20) (cached)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Words & Language",
+   "id": "topic:language",
+   "status": "planned",
+   "msg": "40 questions from language (Q34770, instance+sub, 1489 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "MMA",
+   "id": "topic:mma",
+   "status": "planned",
+   "msg": "38 questions from mixed martial arts fighter (Q11607585, occupation, 818 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "NFL",
+   "id": "topic:nfl",
+   "status": "planned",
+   "msg": "40 questions from American football player (Q19204627, occupation, 800 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "MMA",
+   "id": "mma-att",
+   "status": "failed",
+   "msg": "only 0 answers for \"Name a fighter from American Top Team\" (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "NFL",
+   "id": "nfl-p175",
+   "status": "skipped",
+   "msg": "\"Name a football player performer\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "NFL",
+   "id": "nfl-p27-united-states",
+   "status": "skipped",
+   "msg": "\"Name a football player from the United States\": same answers as \"Name a football player\"",
    "at": "2026-12-04"
   },
   {
@@ -1125,21 +1139,7 @@
    "topic": "Middle Ages",
    "id": "topic:middleages",
    "status": "hidden",
-   "msg": "13 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Words & Language",
-   "id": "topic:language",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "MMA",
-   "id": "topic:mma",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "14 questions (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1147,13 +1147,6 @@
    "id": "topic:jujutsu-kaisen",
    "status": "hidden",
    "msg": "13 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "NFL",
-   "id": "topic:nfl",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
    "at": "2026-12-04"
   }
  ]

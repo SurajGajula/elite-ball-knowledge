@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T20:09:43.516Z",
+ "built": "2026-12-04T20:09:41.975Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -1111,21 +1111,14 @@
    "topic": "Formula 1",
    "id": "f1-p54-mclaren",
    "status": "skipped",
-   "msg": "\"Name a F1 driver who played for McLaren\": only 18 answers (needs 20)",
+   "msg": "\"Name a F1 driver who played for McLaren\": only 18 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Formula 1",
    "id": "f1-p106-athlete",
    "status": "skipped",
-   "msg": "\"Name a F1 driver who was also an athlete\": only 19 answers (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Formula 1",
-   "id": "f1-p27-united-kingdom",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "\"Name a F1 driver who was also an athlete\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {

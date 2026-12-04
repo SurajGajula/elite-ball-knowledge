@@ -322,24 +322,34 @@ async function catPages(wiki, title) {
 const JUNK_TITLE = /\/|^(list|lists|timeline|gallery|history) of\b|\b(episode|chapter|volume) \d/i;
 const SMALL = new Set(["d", "no", "of", "the", "von", "de", "el", "la", "jr", "sr", "san", "sama", "kun", "chan"]);
 function fandomAnswers(titles, people = true) {
-  const base = titles.map(([t, len]) => ({ t, len, name: t.replace(/\s*\([^)]*\)\s*$/, "").trim().slice(0, 60) })).filter((a) => nkey(a.name).length >= 2);
+  const base = titles.map(([t, len]) => ({ t, len, name: t.replace(/\s*\([^)]*\)\s*$/, "").trim().slice(0, 60) })).filter((a) => nkey(a.name).length >= 1);
   // Short forms: each word of a name, and the part after "X: " in technique names, if no other answer shares it.
   const parts = (n) => {
     const out = new Set();
     const after = n.includes(":") ? n.split(":").pop().trim() : "";
     if (after) { out.add(after); out.add(after.replace(/\s+(technique|jutsu)$/i, "")); }
     if (people) n.split(/[\s:]+/).map((w) => w.replace(/[.,]$/, "")).filter((w) => nkey(w).length >= 3 && !SMALL.has(norm(w))).forEach((w) => out.add(w));
-    else { const t = n.replace(/\s+(arc|saga|clan|village|pirates|island|kingdom|technique|jutsu)$/i, "").replace(/^(the|land of( the)?)\s+/i, ""); if (nkey(t).length >= 3) out.add(t); }
+    else { const t = n.replace(/\s+(arc|saga|clan|village|pirates|island|kingdom|technique|jutsu)$/i, "").replace(/^(the|land of( the)?)\s+/i, ""); if (nkey(t).length >= 3) { out.add(t); if (/(technique|jutsu)$/i.test(n)) out.add(t + " Jutsu"); } }
     return [...out].filter((x) => nkey(x) && nkey(x) !== nkey(n));
   };
-  const count = new Map();
-  for (const a of base) for (const p of new Set(parts(a.name).map(nkey))) count.set(p, (count.get(p) || 0) + 1);
+  // Who may use each short form. A word only one answer has is theirs. A shared word ("Kenpachi", "Rukia")
+  // goes to the best-known answer if it starts that answer's name and isn't a family name others start with too
+  // (so "Uchiha" or "Charlotte" stay unclaimed). base is already sorted best known first.
+  const sharers = new Map();
+  for (const a of base) for (const p of new Set(parts(a.name).map(nkey))) { if (!sharers.has(p)) sharers.set(p, []); sharers.get(p).push(a); }
+  const first = (a) => nkey(a.name.split(/[\s:]+/)[0]);
+  const owner = new Map();
+  for (const [p, list] of sharers) {
+    if (list.length === 1) { owner.set(p, list[0]); continue; }
+    const lead = list.filter((a) => first(a) === p);
+    if (lead.length === 1 || (lead.length === list.length && list.length <= 3)) owner.set(p, lead[0]);
+  }
   const seen = new Set(), A = [];
   for (const a of base) {
     const k = nkey(a.name);
     if (seen.has(k)) continue;
     seen.add(k);
-    const ali = parts(a.name).filter((p) => count.get(nkey(p)) === 1 && !seen.has(nkey(p)));
+    const ali = parts(a.name).filter((p) => owner.get(nkey(p)) === a && !seen.has(nkey(p)));
     if (a.t !== a.name) ali.push(a.t);
     A.push({ name: a.name, aliases: [...new Set(ali)].slice(0, 8), tier: 2, len: a.len });
   }
@@ -375,7 +385,7 @@ async function buildFandom(env, c) {
   for (const n of not) {
     const r = await get(n, false);
     if (!r) { notes.push(`exclude "${n}" not found`); continue; }
-    const m = await catMembers(wiki, r.title, deep);
+    const m = await catMembers(wiki, r.title); // exclusions never include subcategories
     for (const t of m.keys()) set.delete(t);
   }
   const max = Math.min(400, Math.max(20, +f.max || 250));

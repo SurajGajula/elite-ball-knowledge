@@ -83,7 +83,9 @@ for (const t of content.topics || []) {
   const jobs = [];
   // Extra questions: hand-made or single Wikidata lists.
   considered.add("topic:" + t.id);
-  for (const q of t.questions || []) {
+  for (const q0 of t.questions || []) {
+    // Topic-wide nicknames ("Whitebeard" for Edward Newgate) apply to every question in the topic.
+    const q = t.aliases ? { ...q0, aliases: { ...t.aliases, ...(q0.aliases || {}) } } : q0;
     considered.add(q.id);
     const h = String(hash(JSON.stringify(q))), old = prevQ.get(q.id);
     if (skipTopic) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
@@ -103,8 +105,9 @@ for (const t of content.topics || []) {
         }
         const n = built.answers.length;
         if (n < MIN_ANSWERS) { skip(t.name, q.id, h, `only ${n} answers (needs ${MIN_ANSWERS})`); return; }
-        save({ id: q.id, text: q.text, topic: t.name, topicId: t.id, n, h, at: today, origin: "extra" },
-          { id: q.id, text: q.text, topic: t.name, topicId: t.id, answers: slim(built.answers), source: built.source, report: built.report });
+        const nt = q.note ? { note: String(q.note).slice(0, 140) } : {};
+        save({ id: q.id, text: q.text, ...nt, topic: t.name, topicId: t.id, n, h, at: today, origin: "extra" },
+          { id: q.id, text: q.text, ...nt, topic: t.name, topicId: t.id, answers: slim(built.answers), source: built.source, report: built.report });
         note(t.name, q.id, "built", `${n} answers`);
       } catch (e) { note(t.name, q.id, "failed", String(e.message || e)); }
     });
@@ -143,8 +146,9 @@ for (const t of content.topics || []) {
             const built = await buildTopicQuestion(env, spec);
             if (built.skipped) { skip(t.name, id, h, `"${sp.text}": ${built.skipped}`); return; }
             const n = built.answers.length;
-            save({ id, text: sp.text, topic: t.name, topicId: t.id, fam: sp.fam || "other", n, h, at: today, origin: "generated" },
-              { id, text: sp.text, topic: t.name, topicId: t.id, fam: sp.fam || "other", answers: slim(built.answers), source: built.source, report: built.report });
+            const nt = (t.notes || {})[sp.text] || sp.note ? { note: String((t.notes || {})[sp.text] || sp.note).slice(0, 140) } : {};
+            save({ id, text: sp.text, ...nt, topic: t.name, topicId: t.id, fam: sp.fam || "other", n, h, at: today, origin: "generated" },
+              { id, text: sp.text, ...nt, topic: t.name, topicId: t.id, fam: sp.fam || "other", answers: slim(built.answers), source: built.source, report: built.report });
             note(t.name, id, "built", `${n} answers`);
           } catch (e) { note(t.name, id, "failed", String(e.message || e)); }
         });

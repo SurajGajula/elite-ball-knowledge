@@ -72,6 +72,13 @@ label{display:block;font-weight:700;font-size:14px;margin-bottom:12px}label inpu
 .mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
 .mine button{min-height:40px;padding:6px 12px;border-radius:8px;background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--ink) inset;font-weight:700;font-size:15px}
 .mine button:last-of-type{animation:pop .18s ease-out}
+.mine .mt{display:inline-flex;flex-direction:column;align-items:flex-start;line-height:1.15;min-height:46px;box-shadow:none;text-align:left}
+.mine .mt small{font-size:12px;font-weight:700;opacity:.9}
+.mine .mt:not([class*=" r"]){box-shadow:0 0 0 2px var(--line) inset;color:var(--mute)}
+.mine .r0{background:var(--t0);color:#fff}.mine .r1{background:var(--t1);color:#fff}.mine .r2{background:var(--t2);color:#fff}.mine .r3{background:var(--t3);color:#fff}.mine .r4{background:var(--t4);color:#1d1600}
+.qnote{margin:-6px auto 14px;max-width:46ch;color:var(--mute);font-size:15px;text-wrap:balance}
+.fb{min-height:22px;margin:8px 0 0;font-size:14px;font-weight:700}.fb.bad{color:var(--bad)}.fb.dup{color:var(--mute)}
+.shake{animation:shake .32s}@keyframes shake{25%{transform:translateX(-6px)}50%{transform:translateX(5px)}75%{transform:translateX(-3px)}}
 .mine button span{color:var(--mute);margin-left:6px;font-weight:500}
 .count{width:100%;font-size:13px;color:var(--mute);margin-top:4px}
 @keyframes pop{50%{transform:scale(1.08)}}
@@ -166,7 +173,7 @@ details summary{cursor:pointer;font-weight:800;min-height:32px}
 <dialog id="help"><h2>How to play</h2><p style="margin:0">You get a question with lots of right answers. Name as many as you can before time runs out. The more obscure the answer, the more it's worth.</p>
 <div class="tiers"><div class="r0">Common<b>10</b></div><div class="r1">Uncommon<b>25</b></div><div class="r2">Rare<b>50</b></div><div class="r3">Epic<b>100</b></div><div class="r4">Legendary<b>200</b></div></div>
 <ul><li>No limit on answers, and typos are fine. The host picks the round length.</li><li>If another player says the same answer, it's worth less for both of you. If everyone says it, it's worth nothing.</li>
-<li>Answers we don't know go to a lobby vote. If most say yes, it counts as Epic.</li></ul>
+<li>Each answer shows its rarity and points as soon as you add it. Answers that aren't on our list don't count.</li></ul>
 <form method="dialog"><button style="width:100%">Got it</button></form></dialog>
 <main>
 <section id="play"><div id="stage"></div></section>
@@ -316,19 +323,13 @@ async function loadQuestions(ids){const need=ids.filter(id=>!qcache.has(id));
  if(db&&ids.length)try{const st=await API.req('GET','/stats?ids='+ids.map(encodeURIComponent).join(','));Object.assign(stats,st)}catch(e){}}
 function nextRound(){const g=host.g;if(g.r>=host.order.length){g.ph='final';g.left=0;pushG();return}
  host.prompt=qcache.get(host.order[g.r]);host.stats=stats[host.prompt.id]||null;
- g.r++;g.p=host.prompt.text;g.ph='answer';g.res=[];g.un=[];g.top=[];g.miss=[];g.best=[];showAll=false;pushG();startTimer(g.T||ANS_T,closeAnswers)}
+ g.r++;g.p=host.prompt.text;g.q=host.prompt.id;g.note=host.prompt.note||'';g.ph='answer';g.res=[];g.un=[];g.top=[];g.miss=[];g.best=[];showAll=false;pushG();startTimer(g.T||ANS_T,closeAnswers)}
 async function closeAnswers(){if(host.g.ph!=='answer')return;clearInterval(host.timer);const g=host.g,P=host.prompt;
  host.subs=players().map(p=>{const a=p.presence.a,list=(a&&a.r===g.r&&Array.isArray(a.t))?a.t:[];host.nicks[p.peer]=String(p.presence.nick).slice(0,16);
   const seen=new Set(),items=[];for(const raw of list.slice(0,MAX_ANS)){const t=String(raw||'').trim().slice(0,40);if(!t)continue;const m=match(P,t),k=m?'m'+(key(m.name)||m.name):'u'+(key(t)||t);if(seen.has(k))continue;seen.add(k);items.push({t,m})}
   return{peer:p.peer,nick:host.nicks[p.peer],items}});
- host.newWd=[];const pend=host.subs.flatMap(s=>s.items.filter(x=>!x.m));
- if(pend.length&&WD.ok(P.source)){g.ph='check';pushG();const cache=host.wdCache||(host.wdCache={});
-  const keys=[...new Set(pend.map(x=>key(x.t)))].slice(0,24);
-  await pool(keys,6,async k=>{if(!(k in cache))cache[k]=await withTimeout(WD.verify(P.source,pend.find(x=>key(x.t)===k).t),6000).catch(()=>null)});
-  if(!host)return;
-  pend.forEach(x=>{const v=cache[key(x.t)];if(!v)return;const ex=match(P,v.name);x.m=ex||{name:v.name,aliases:[],tier:3,qid:v.qid,wd:1};if(!ex&&!host.newWd.some(y=>y.qid===v.qid))host.newWd.push(v)})}
- const unk=[...new Set(host.subs.flatMap(s=>s.items.filter(x=>!x.m).map(x=>norm(x.t))))].filter(Boolean).slice(0,20);
- if(unk.length&&host.subs.length>1){g.ph='vote';g.un=unk;pushG();startTimer(VOTE_T,closeVotes)}else closeVotes()}
+ host.newWd=[];
+ closeVotes()}
 function closeVotes(){if(!host||!['answer','vote','check'].includes(host.g.ph))return;clearInterval(host.timer);const g=host.g,P=host.prompt,tally={};
  if(g.ph==='vote')for(const p of players()){const v=p.presence.v;if(!v||v.r!==g.r)continue;
   for(const i of v.y||[])if(g.un[i]!=null)(tally[g.un[i]]??=[0,0])[0]++;
@@ -396,11 +397,11 @@ function screen(){
  <p class="label">Rounds</p><div class="seg">${[3,5,8,10,15].map(n=>`<button type="button" data-rounds="${n}" aria-pressed="${n===prefR()}">${n}</button>`).join('')}</div><input type="hidden" id="rounds" value="${prefR()}">
  <p class="label">Time per round</p><div class="seg">${TIMES.map(n=>`<button type="button" data-time="${n}" aria-pressed="${n===prefT()}">${n}s</button>`).join('')}</div><input type="hidden" id="roundT" value="${prefT()}">`:(G.tp&&G.tp.length?`<p class="label">Topics</p><div class="chips">${G.tp.map(t=>`<span class="chip on">${esc(t)}</span>`).join('')}</div>`:'<p class="label">Topics</p><p class="note" style="margin:0">Everything</p>')}</div>
  <div class="stack2">${amHost?'<button data-act="start">Start game</button>':'<p class="note center" style="margin:0 0 6px">Waiting for the host to start…</p>'}<button class="ghost" data-act="leave">Leave</button></div>`};
- if(G.ph==='answer')return{sig:'ans'+G.r,html:`<div class="prompt"><div class="meta"><span>Round ${G.r} of ${G.R}</span><span data-dyn="locks"></span><span class="timer" data-dyn="timer"></span></div><h2>${esc(G.p)}</h2><div class="bar" data-dyn="bar"><i style="width:100%"></i></div></div>
+ if(G.ph==='answer')return{sig:'ans'+G.r,html:`<div class="prompt"><div class="meta"><span>Round ${G.r} of ${G.R}</span><span data-dyn="locks"></span><span class="timer" data-dyn="timer"></span></div><h2>${esc(G.p)}</h2>${G.note?`<p class="qnote">${esc(G.note)}</p>`:''}<div class="bar" data-dyn="bar"><i style="width:100%"></i></div></div>
  <form id="ansF"><div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Type an answer" aria-label="Add an answer"><button id="addB">Add</button></div>
- <div class="mine" data-dyn="mine"></div>
+ <p class="fb" id="fb" role="status" aria-live="polite"></p><div class="mine" data-dyn="mine"></div>
  <div class="stack2" style="margin-top:22px"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div>
- <p class="note center">No limit, typos are fine. Tap an answer to remove it.</p></form>`};
+ <p class="note center">No limit, typos are fine. Points drop if someone else says the same answer. Tap an answer to remove it.</p></form>`};
  if(G.ph==='check')return{sig:'check'+G.r,html:`<div class="prompt"><div class="meta"><span>Round ${G.r} of ${G.R}</span><span>Checking answers</span></div><h2>${esc(G.p)}</h2><div class="bar"><i style="width:100%;opacity:.3"></i></div></div><p class="note center">Looking up answers we don't know yet…</p>`};
  if(G.ph==='vote'){const mineSet=new Set(myAns.map(norm));return{sig:'vote'+G.r,html:`<div class="prompt"><div class="meta"><span>Lobby vote</span><span class="timer" data-dyn="timer"></span></div><h2>${esc(G.p)}</h2><div class="bar" data-dyn="bar"><i style="width:100%"></i></div></div>
  <div class="card"><h3>Do these count?</h3><p class="note" style="margin-top:0">We don't know these answers yet. If most players say yes, it counts as Epic.</p>
@@ -413,7 +414,7 @@ function screen(){
   let k=0;const mine=G.res.filter(r=>r.peer===me),rest=G.res.filter(r=>r.peer!==me),best=G.best||[],myPts=mine[0]?.pts;
   const order=[1,0,2].filter(i=>best[i]);
   const podium=best.length?`<div class="podium" role="list" aria-label="Best picks this round">${order.map(i=>{const b=best[i],t=+b[3]||0;return `<div class="pod p${i+1}" role="listitem" style="--d:${[2,1,0][i]*0.8}s"><div class="pod-card r${t}"><span class="pod-name">${esc(b[0])}</span><span class="pod-pts">+${b[2]}</span><span class="pod-tier">${RT[t].n}</span></div><div class="pod-who">${esc(b[1].join(', '))}</div><div class="pod-step">${i+1}</div></div>`}).join('')}</div>`:'<p class="note center" style="margin:24px 0">Nobody scored this round.</p>';
-  return{sig:G.ph+G.r+G.res.length,html:`<div class="prompt" style="padding-bottom:6px"><div class="meta"><span>Round ${G.r} of ${G.R}</span><span>Best picks</span></div><h2>${esc(G.p)}</h2></div>
+  return{sig:G.ph+G.r+G.res.length,html:`<div class="prompt" style="padding-bottom:6px"><div class="meta"><span>Round ${G.r} of ${G.R}</span><span>Best picks</span></div><h2>${esc(G.p)}</h2>${G.note?`<p class="qnote">${esc(G.note)}</p>`:''}</div>
   ${podium}
   ${myPts!=null?`<p class="center you-got">You scored <b>+${myPts}</b> this round</p>`:''}
   <div class="stack2" style="margin:14px 0 18px"><button class="ghost" data-act="all" aria-expanded="${showAll}">${showAll?'Hide everyone\'s picks':'See everyone\'s picks'}</button></div>
@@ -438,17 +439,23 @@ function dyn(){if(!R){const ht=$('[data-dyn=hometopics]');if(ht){const tl=topicL
  const bar=$('[data-dyn=bar]');if(bar&&G){const tot=G.ph==='vote'?VOTE_T:(G.T||ANS_T),w=Math.max(0,Math.min(1,(G.left||0)/tot));bar.firstElementChild.style.width=(w*100)+'%';bar.classList.toggle('low',G.left>0&&G.left<=Math.min(10,Math.round(tot/3)))}
  const lk=$('[data-dyn=locks]');if(lk&&G)lk.textContent=ps.length>1?ps.filter(p=>p.presence.a&&p.presence.a.r===G.r&&p.presence.a.l).length+' of '+ps.length+' done':'';
  if(G&&G.ph==='answer'){const i=$('#ans'),b=$('#addB'),d=$('#doneB');if(i&&b&&d){i.disabled=myLock||myAns.length>=MAX_ANS;b.disabled=i.disabled;d.textContent=myLock?'Wait, add more':'I\'m done'}
-  const mn=$('[data-dyn=mine]');if(mn){const html=myAns.length?myAns.map((t,k)=>`<button type="button" data-rm="${k}" aria-label="Remove ${esc(t)}">${esc(t)}<span aria-hidden="true">✕</span></button>`).join('')+`<span class="count">${myAns.length} answer${myAns.length===1?'':'s'}</span>`:'';if(mn.innerHTML!==html)mn.innerHTML=html}}
+  const mn=$('[data-dyn=mine]');if(mn){const P=qcache.get(G.q),st=P&&stats[P.id];let tot=0;
+   const html=myAns.length?myAns.map((t,k)=>{const m=P&&match(P,t);if(!m)return `<button type="button" class="mt" data-rm="${k}" aria-label="Remove ${esc(t)}">${esc(t)}<small>checking…</small></button>`;
+    const ti=rarity(m,st,P);tot+=RT[ti].p;return `<button type="button" class="mt ${RT[ti].c}" data-rm="${k}" aria-label="Remove ${esc(m.name)}, ${RT[ti].n}, ${RT[ti].p} points">${esc(m.name)}<small>+${RT[ti].p} ${RT[ti].n}</small></button>`}).join('')+`<span class="count">${myAns.length} answer${myAns.length===1?'':'s'}${tot?`, up to <b>+${tot}</b>`:''}</span>`:'';if(mn.innerHTML!==html)mn.innerHTML=html}}
  document.querySelectorAll('[data-vote]').forEach(b=>b.setAttribute('aria-pressed',myVotes[b.dataset.vote].includes(+b.dataset.i)))}
 let draftT;
 const sendAns=()=>pres({a:{r:G.r,t:myAns.slice(),l:myLock?1:0}});
+function fb(msg,kind){const e=$('#fb');if(!e)return;e.textContent=msg;e.className='fb '+(kind||'');if(kind==='bad'){const i=$('#ans');i.classList.remove('shake');void i.offsetWidth;i.classList.add('shake')}}
 function bindStage(){
+ if(G&&G.q&&!qcache.has(G.q))loadQuestions([G.q]).then(()=>dyn()).catch(()=>{});
  if(G&&G.r!==lastR&&G.ph==='answer'){lastR=G.r;showAll=false;myLock=false;myVotes={y:[],n:[],d:0};myAns=[];pres({a:{r:G.r,t:[],l:0},v:null})}
  const f=$('#ansF');if(f){const i=$('#ans');if(!myLock)i.focus();
   f.onsubmit=e=>{e.preventDefault();const t=clean(i.value).trim().slice(0,40);if(!t||myLock)return;
-   if(myAns.some(x=>(norm(x)||x)===(norm(t)||t))){toast('Already added');i.select();return}
+   const P=qcache.get(G.q),m=P?match(P,t):null,same=x=>{const y=P&&match(P,x);return m&&y?y===m:(norm(x)||x)===(norm(t)||t)};
+   if(P&&!m){fb(`“${t}” isn't on the list`,'bad');i.select();return}
+   if(myAns.some(same)){fb(m?`You already have ${m.name}`:'Already added','dup');i.select();return}
    if(myAns.length>=MAX_ANS){toast('Wow. That\'s enough for one round!');return}
-   myAns=[...myAns,t];i.value='';sendAns();dyn();i.focus()}}
+   myAns=[...myAns,t];i.value='';fb('');sendAns();dyn();i.focus()}}
 }
 $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
  if(b.dataset.rounds){$('#rounds').value=b.dataset.rounds;LS.set('dc-rounds',b.dataset.rounds);document.querySelectorAll('[data-rounds]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}

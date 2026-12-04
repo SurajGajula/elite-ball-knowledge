@@ -884,7 +884,8 @@
        "tl;dr|tldr",
        "idek"
       ]
-     }
+     },
+     "note": "e.g. fr, ngl"
     },
     {
      "id": "bad-words",
@@ -925,7 +926,8 @@
        "fried",
        "bum"
       ]
-     }
+     },
+     "note": "e.g. mid, cooked"
     },
     {
      "id": "collectibles",
@@ -967,7 +969,8 @@
        "hatchimals",
        "shopkins"
       ]
-     }
+     },
+     "note": "e.g. Labubu, Pokémon cards"
     },
     {
      "id": "cool-words",
@@ -1011,7 +1014,8 @@
        "heat",
        "s tier|top tier"
       ]
-     }
+     },
+     "note": "e.g. fire, bussin"
     },
     {
      "id": "core",
@@ -1050,7 +1054,8 @@
        "traumacore|trauma",
        "lovecore|love"
       ]
-     }
+     },
+     "note": "Just the aesthetic, e.g. cottagecore, coquette"
     },
     {
      "id": "italian-brainrot",
@@ -1093,7 +1098,8 @@
        "los tralaleritos",
        "pot hotspot"
       ]
-     }
+     },
+     "note": "e.g. Tung Tung Tung Sahur"
     },
     {
      "id": "its-over",
@@ -1132,7 +1138,8 @@
        "unc status",
        "it's giving over"
       ]
-     }
+     },
+     "note": "Phrases, e.g. cooked, it's over"
     },
     {
      "id": "literally-me",
@@ -1173,7 +1180,8 @@
        "max rockatansky|mad max",
        "oppenheimer"
       ]
-     }
+     },
+     "note": "Characters (or actors) people call literally me, e.g. Patrick Bateman"
     },
     {
      "id": "looksmax-terms",
@@ -1213,7 +1221,8 @@
        "ramus",
        "ascend|ascension"
       ]
-     }
+     },
+     "note": "e.g. mewing, mogging"
     },
     {
      "id": "maxxing",
@@ -1251,7 +1260,8 @@
        "brain|brainmaxxing",
        "sigma|sigmamaxxing"
       ]
-     }
+     },
+     "note": "The part before -maxxing, e.g. looks, aura"
     },
     {
      "id": "meme-animal",
@@ -1292,7 +1302,8 @@
        "ugandan knuckles",
        "dat boi"
       ]
-     }
+     },
+     "note": "e.g. Doge, Grumpy Cat"
     },
     {
      "id": "meme-food",
@@ -1331,7 +1342,8 @@
        "boneless pizza",
        "fanum tax fries"
       ]
-     }
+     },
+     "note": "e.g. Grimace Shake, Dubai chocolate"
     },
     {
      "id": "nicknames",
@@ -1372,7 +1384,8 @@
        "sigma",
        "shawty"
       ]
-     }
+     },
+     "note": "What you'd call someone, e.g. bro, bestie"
     },
     {
      "id": "roblox",
@@ -1416,7 +1429,8 @@
        "a dusty trip",
        "regretevator"
       ]
-     }
+     },
+     "note": "e.g. Brookhaven, Adopt Me"
     },
     {
      "id": "skibidi-chars",
@@ -1454,7 +1468,8 @@
        "spider toilet",
        "detainer astro toilet"
       ]
-     }
+     },
+     "note": "e.g. Cameraman, Speakerman"
     },
     {
      "id": "slang-g",
@@ -1492,7 +1507,8 @@
        "golden retriever boyfriend",
        "gucci"
       ]
-     }
+     },
+     "note": "e.g. gyatt, goated"
     },
     {
      "id": "slang-s",
@@ -1531,7 +1547,8 @@
        "spill the tea|spill",
        "spittin|spitting facts"
       ]
-     }
+     },
+     "note": "e.g. sus, slay"
     },
     {
      "id": "streaks",
@@ -1569,7 +1586,8 @@
        "bible app",
        "spelling bee"
       ]
-     }
+     },
+     "note": "e.g. Snapchat, Duolingo"
     },
     {
      "id": "streamers",
@@ -1611,7 +1629,8 @@
        "druski",
        "stableronaldo"
       ]
-     }
+     },
+     "note": "e.g. Kai Cenat, IShowSpeed"
     },
     {
      "id": "tiktok-trend",
@@ -1652,7 +1671,8 @@
        "aura farming|boat kid|aura farming boat",
        "labubu"
       ]
-     }
+     },
+     "note": "e.g. Renegade, very demure"
     },
     {
      "id": "viral-person",
@@ -1691,7 +1711,8 @@
        "tiktok rizz party|rizz party",
        "apple dance girl"
       ]
-     }
+     },
+     "note": "e.g. Hawk Tuah girl, Khaby Lame"
     },
     {
      "id": "meme-songs",
@@ -1731,7 +1752,8 @@
        "nyan cat song|nyanyanya",
        "spongebob closing theme"
       ]
-     }
+     },
+     "note": "e.g. Never Gonna Give You Up"
     },
     {
      "id": "meme-formats",
@@ -1772,7 +1794,8 @@
        "bernie mittens",
        "sigma face"
       ]
-     }
+     },
+     "note": "e.g. Distracted Boyfriend, This Is Fine"
     },
     {
      "id": "ironic-emojis",
@@ -1811,7 +1834,8 @@
        "cat crying|😹",
        "rolling eyes|🙄"
       ]
-     }
+     },
+     "note": "Describe the emoji, e.g. skull, clown"
     }
    ]
   },
@@ -4067,7 +4091,8 @@
       "Virizion",
       "Landorus",
       "Terapagos"
-     ]
+     ],
+     "note": "Legendary or Mythical, e.g. Mewtwo, Lugia"
     },
     {
      "id": "pkmn-starters",
@@ -4102,7 +4127,8 @@
       "Sprigatito",
       "Fuecoco",
       "Quaxly"
-     ]
+     ],
+     "note": "Any game's starters, e.g. Charmander, Pikachu"
     },
     {
      "id": "pkmn-games",
@@ -4142,7 +4168,8 @@
       "Pokémon Pinball|pinball",
       "Pokémon TCG Pocket|tcg pocket",
       "Pokémon Sleep"
-     ]
+     ],
+     "note": "Main games and spin-offs, e.g. Pokémon Yellow, Pokémon Go"
     },
     {
      "id": "pkmn-gym-leaders",
@@ -4260,7 +4287,8 @@
       "Professor Rowan",
       "N",
       "Red"
-     ]
+     ],
+     "note": "e.g. Ash, Misty"
     },
     {
      "id": "pkmn-moves",
@@ -4310,7 +4338,8 @@
       "Spore",
       "Sucker Punch",
       "Fake Out"
-     ]
+     ],
+     "note": "e.g. Thunderbolt, Tackle"
     },
     {
      "id": "pkmn-items",
@@ -4355,7 +4384,8 @@
       "Bicycle|bike",
       "Old Rod",
       "Silph Scope"
-     ]
+     ],
+     "note": "e.g. Poké Ball, Master Ball"
     }
    ]
   },
@@ -4544,7 +4574,8 @@
       "Honey Block",
       "Slime Block",
       "Sculk"
-     ]
+     ],
+     "note": "Any placeable block, e.g. Dirt, Stone"
     },
     {
      "id": "mc-items",
@@ -4590,7 +4621,8 @@
       "Lapis Lazuli",
       "Goat Horn",
       "Brush"
-     ]
+     ],
+     "note": "e.g. Stick, Diamond"
     },
     {
      "id": "mc-biomes",
@@ -4729,7 +4761,8 @@
       "Weaving",
       "Wind Charged",
       "Infested"
-     ]
+     ],
+     "note": "Status effects, e.g. Speed, Poison"
     },
     {
      "id": "mc-structures",
@@ -4760,7 +4793,8 @@
       "Fossil",
       "Amethyst Geode|geode",
       "End Ship"
-     ]
+     ],
+     "note": "Generated structures, e.g. Village, Stronghold"
     },
     {
      "id": "mc-food",
@@ -4968,7 +5002,8 @@
       "The Garden Awakens",
       "Spring to Life",
       "Chase the Skies"
-     ]
+     ],
+     "note": "Update names, e.g. Nether Update, Caves & Cliffs"
     },
     {
      "id": "mc-nether",
@@ -5004,7 +5039,8 @@
       "Magma Block",
       "Soul Fire",
       "Respawn Anchor"
-     ]
+     ],
+     "note": "Blocks, mobs or structures, e.g. Netherrack, Ghast"
     },
     {
      "id": "mc-utility",
@@ -5042,7 +5078,8 @@
       "Decorated Pot",
       "Vault",
       "Trial Spawner"
-     ]
+     ],
+     "note": "Blocks you use, e.g. Crafting Table, Furnace"
     },
     {
      "id": "mc-iron",
@@ -5081,7 +5118,8 @@
       "Heavy Weighted Pressure Plate",
       "Iron Block",
       "Iron Nugget"
-     ]
+     ],
+     "note": "Anything crafted with iron, e.g. Iron Pickaxe, Iron Block"
     },
     {
      "id": "mc-end",
@@ -5108,7 +5146,8 @@
       "Dragon Head",
       "End Stone Bricks",
       "Exit Portal|end portal"
-     ]
+     ],
+     "note": "Blocks, mobs or structures, e.g. End Stone, Enderman"
     },
     {
      "id": "mc-tools",
@@ -5138,7 +5177,8 @@
       "Fire Charge",
       "Snowball",
       "Bucket"
-     ]
+     ],
+     "note": "e.g. Sword, Bow"
     },
     {
      "id": "mc-deaths",
@@ -5171,7 +5211,8 @@
       "Ender Dragon",
       "Entity cramming|cramming",
       "/kill|kill command"
-     ]
+     ],
+     "note": "Causes of death, e.g. Lava, Drowning"
     }
    ]
   },
@@ -5185,8 +5226,12 @@
      "text": "Name a Devil Fruit user from One Piece",
      "fandom": {
       "wiki": "onepiece",
-      "cat": "Devil Fruit Users",
-      "deep": 2,
+      "any": [
+       "Paramecia Devil Fruit Users",
+       "Zoan Devil Fruit Users",
+       "Logia Devil Fruit Users"
+      ],
+      "deep": 1,
       "not": [
        "Non-Canon Characters"
       ]
@@ -5198,6 +5243,7 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Paramecia Devil Fruit Users",
+      "deep": 1,
       "not": [
        "Non-Canon Characters"
       ]
@@ -5209,7 +5255,7 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Zoan Devil Fruit Users",
-      "deep": 1,
+      "deep": 2,
       "not": [
        "Non-Canon Characters"
       ]
@@ -5231,7 +5277,8 @@
        "Non-Canon Devil Fruits"
       ],
       "people": false
-     }
+     },
+     "note": "Fruit names, e.g. Gomu Gomu no Mi, Mera Mera no Mi"
     },
     {
      "id": "one-piece-marines",
@@ -5239,7 +5286,7 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Marines",
-      "deep": 2,
+      "deep": 4,
       "not": [
        "Non-Canon Characters"
       ]
@@ -5250,11 +5297,19 @@
      "text": "Name a pirate captain from One Piece",
      "fandom": {
       "wiki": "onepiece",
-      "cat": "Pirate Captains",
+      "any": [
+       "Pirate Captains",
+       "Four Emperors",
+       "Former Four Emperors",
+       "Seven Warlords of the Sea",
+       "Former Seven Warlords of the Sea",
+       "Former Pirate Captains"
+      ],
       "not": [
        "Non-Canon Characters"
       ]
-     }
+     },
+     "note": "Captains of any crew, e.g. Eustass Kid, Boa Hancock"
     },
     {
      "id": "one-piece-whitebeard",
@@ -5262,11 +5317,12 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Whitebeard Pirates",
-      "deep": 1,
+      "deep": 2,
       "not": [
        "Non-Canon Characters"
       ]
-     }
+     },
+     "note": "Crew members and allied crews, e.g. Marco, Ace"
     },
     {
      "id": "one-piece-bigmom",
@@ -5274,7 +5330,7 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Big Mom Pirates",
-      "deep": 1,
+      "deep": 2,
       "not": [
        "Non-Canon Characters"
       ]
@@ -5286,7 +5342,7 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Beasts Pirates",
-      "deep": 1,
+      "deep": 2,
       "not": [
        "Non-Canon Characters"
       ]
@@ -5298,7 +5354,7 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Donquixote Pirates",
-      "deep": 1,
+      "deep": 3,
       "not": [
        "Non-Canon Characters"
       ]
@@ -5367,15 +5423,18 @@
       "cat": "Swords",
       "deep": 1,
       "people": false
-     }
+     },
+     "note": "Named swords, e.g. Yoru, Enma"
     },
     {
      "id": "one-piece-conqueror",
      "text": "Name a One Piece character with Conqueror's Haki",
      "fandom": {
       "wiki": "onepiece",
-      "cat": "Supreme King Haki Users"
-     }
+      "cat": "Supreme King Haki Users",
+      "deep": 1
+     },
+     "note": "Characters shown with it, e.g. Shanks, Kaidou"
     },
     {
      "id": "one-piece-observation",
@@ -5386,7 +5445,8 @@
       "not": [
        "Non-Canon Characters"
       ]
-     }
+     },
+     "note": "Characters shown using it, e.g. Katakuri, Sabo"
     },
     {
      "id": "one-piece-wano-villains",
@@ -5394,7 +5454,8 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Wano Country Saga Antagonists"
-     }
+     },
+     "note": "Antagonists from the Reverie and Wano arcs, e.g. Kaidou, Queen"
     },
     {
      "id": "one-piece-wci-villains",
@@ -5402,7 +5463,8 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Whole Cake Island Saga Antagonists"
-     }
+     },
+     "note": "Antagonists from Zou and Whole Cake Island, e.g. Katakuri, Capone Bege"
     },
     {
      "id": "one-piece-w7-villains",
@@ -5410,7 +5472,8 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Water 7 Saga Antagonists"
-     }
+     },
+     "note": "Antagonists from Water 7 to Post-Enies Lobby, e.g. Rob Lucci, Kuzan"
     },
     {
      "id": "one-piece-alabasta-villains",
@@ -5418,18 +5481,24 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Arabasta Saga Antagonists"
-     }
+     },
+     "note": "Antagonists from Reverse Mountain to Alabasta, e.g. Crocodile, Wapol"
     },
     {
      "id": "one-piece-dressrosa",
-     "text": "Name a character from Dressrosa",
+     "text": "Name a character from the Dressrosa arc",
      "fandom": {
       "wiki": "onepiece",
-      "cat": "Dressrosa Residents",
+      "any": [
+       "Dressrosa Residents",
+       "Dressrosa Saga Antagonists",
+       "Riku Family"
+      ],
       "not": [
        "Non-Canon Characters"
       ]
-     }
+     },
+     "note": "Anyone from the Dressrosa arc, e.g. Rebecca, Viola"
     },
     {
      "id": "one-piece-villain-groups",
@@ -5438,7 +5507,8 @@
       "wiki": "onepiece",
       "cat": "Antagonist Groups",
       "people": false
-     }
+     },
+     "note": "Crews or organizations, e.g. Beasts Pirates, World Government"
     },
     {
      "id": "one-piece-arcs",
@@ -5447,7 +5517,8 @@
       "wiki": "onepiece",
       "cat": "Story Arcs",
       "people": false
-     }
+     },
+     "note": "e.g. Wano Country Arc, Egghead Arc"
     },
     {
      "id": "one-piece-female",
@@ -5469,20 +5540,27 @@
       "not": [
        "Non-Canon Characters"
       ]
-     }
+     },
+     "note": "Anyone who has been a king, e.g. Neptune, Wapol"
     },
     {
      "id": "one-piece-ships",
      "text": "Name a ship from One Piece",
      "fandom": {
       "wiki": "onepiece",
-      "cat": "Ships",
+      "any": [
+       "Ships",
+       "Pirate Ships",
+       "Straw Hat Pirates' Ships",
+       "Four Emperors' Ships"
+      ],
       "deep": 1,
+      "people": false,
       "not": [
        "Non-Canon Ships"
-      ],
-      "people": false
-     }
+      ]
+     },
+     "note": "Ships by name, e.g. Thousand Sunny, Going Merry"
     },
     {
      "id": "one-piece-doctors",
@@ -5515,18 +5593,25 @@
       "not": [
        "Non-Canon Characters"
       ]
-     }
+     },
+     "note": "e.g. Van Augur, Izou"
     },
     {
      "id": "one-piece-animals",
      "text": "Name an animal character from One Piece",
      "fandom": {
       "wiki": "onepiece",
-      "cat": "Animals",
+      "any": [
+       "Animals",
+       "Pets"
+      ],
       "not": [
-       "Non-Canon Characters"
+       "Non-Canon Characters",
+       "Non-Canon Animals",
+       "Non-Canon Pets"
       ]
-     }
+     },
+     "note": "Animal characters, e.g. Laboon, Karoo"
     },
     {
      "id": "one-piece-dwarves",
@@ -5534,9 +5619,188 @@
      "fandom": {
       "wiki": "onepiece",
       "cat": "Dwarves"
-     }
+     },
+     "note": "Tontatta dwarves, e.g. Mansherry, Leo"
     }
-   ]
+   ],
+   "aliases": {
+    "Edward Newgate": [
+     "Whitebeard"
+    ],
+    "Marshall D. Teach": [
+     "Blackbeard",
+     "Teach"
+    ],
+    "Charlotte Linlin": [
+     "Big Mom",
+     "Linlin"
+    ],
+    "Sakazuki": [
+     "Akainu"
+    ],
+    "Kuzan": [
+     "Aokiji"
+    ],
+    "Borsalino": [
+     "Kizaru"
+    ],
+    "Issho": [
+     "Fujitora"
+    ],
+    "Aramaki": [
+     "Ryokugyu",
+     "Green Bull"
+    ],
+    "Kaidou": [
+     "Kaido"
+    ],
+    "Gol D. Roger": [
+     "Roger",
+     "Gold Roger"
+    ],
+    "Portgas D. Ace": [
+     "Ace",
+     "Fire Fist Ace"
+    ],
+    "Trafalgar D. Water Law": [
+     "Law",
+     "Trafalgar Law"
+    ],
+    "Donquixote Doflamingo": [
+     "Doflamingo",
+     "Doffy"
+    ],
+    "Nico Robin": [
+     "Robin"
+    ],
+    "Silvers Rayleigh": [
+     "Rayleigh"
+    ],
+    "Dracule Mihawk": [
+     "Mihawk",
+     "Hawk Eyes"
+    ],
+    "Boa Hancock": [
+     "Hancock"
+    ],
+    "Daz Bonez": [
+     "Mr. 1"
+    ],
+    "Bentham": [
+     "Mr. 2",
+     "Bon Clay",
+     "Bon Kurei"
+    ],
+    "Galdino": [
+     "Mr. 3"
+    ],
+    "Kouzuki Oden": [
+     "Oden",
+     "Kozuki Oden"
+    ],
+    "Kouzuki Momonosuke": [
+     "Momonosuke",
+     "Momo"
+    ],
+    "Tony Tony Chopper": [
+     "Chopper"
+    ],
+    "Vinsmoke Sanji": [
+     "Sanji",
+     "Black Leg Sanji"
+    ],
+    "Roronoa Zoro": [
+     "Zoro",
+     "Roronoa Zoro"
+    ],
+    "Monkey D. Luffy": [
+     "Luffy",
+     "Straw Hat Luffy"
+    ],
+    "Monkey D. Garp": [
+     "Garp"
+    ],
+    "Monkey D. Dragon": [
+     "Dragon"
+    ],
+    "Gecko Moria": [
+     "Moria"
+    ],
+    "Enel": [
+     "Eneru"
+    ],
+    "Sandai Kitetsu": [
+     "Kitetsu"
+    ],
+    "Kurozumi Orochi": [
+     "Orochi"
+    ],
+    "Jinbe": [
+     "Jinbei",
+     "Jimbei"
+    ],
+    "Bartholomew Kuma": [
+     "Kuma"
+    ],
+    "Eustass Kid": [
+     "Kid",
+     "Eustass Kidd"
+    ],
+    "Usopp": [
+     "Sogeking",
+     "God Usopp"
+    ],
+    "Franky": [
+     "Cutty Flam"
+    ],
+    "Wano Country Arc": [
+     "Wano",
+     "Wano Arc"
+    ],
+    "Rob Lucci": [
+     "Lucci"
+    ],
+    "Charlotte Katakuri": [
+     "Katakuri"
+    ],
+    "Shirahoshi": [
+     "Princess Shirahoshi"
+    ],
+    "Nefertari Vivi": [
+     "Vivi"
+    ],
+    "Nefertari Cobra": [
+     "Cobra"
+    ],
+    "Riku Doldo III": [
+     "Riku Dold III",
+     "Riku"
+    ],
+    "Trebol": [
+     "Trébol"
+    ],
+    "Vergo": [
+     "Vergo"
+    ],
+    "Kung-Fu Dugongs": [
+     "Kung Fu Dugong"
+    ],
+    "Basil Hawkins": [
+     "Hawkins"
+    ],
+    "Capone Bege": [
+     "Bege"
+    ],
+    "Jewelry Bonney": [
+     "Bonney"
+    ],
+    "X Drake": [
+     "Drake"
+    ],
+    "Scratchmen Apoo": [
+     "Apoo"
+    ]
+   }
   },
   {
    "id": "bleach",
@@ -5552,7 +5816,8 @@
       "not": [
        "Anime Only"
       ]
-     }
+     },
+     "note": "Anyone who is or was a Soul Reaper, e.g. Ichigo, Rukia"
     },
     {
      "id": "bleach-captains",
@@ -5566,7 +5831,8 @@
       "not": [
        "Anime Only"
       ]
-     }
+     },
+     "note": "Anyone who was ever a captain, e.g. Byakuya, Urahara"
     },
     {
      "id": "bleach-lieutenants",
@@ -5580,7 +5846,8 @@
       "not": [
        "Anime Only"
       ]
-     }
+     },
+     "note": "Anyone who was ever a lieutenant, e.g. Renji, Gin"
     },
     {
      "id": "bleach-gotei",
@@ -5591,7 +5858,8 @@
       "not": [
        "Anime Only"
       ]
-     }
+     },
+     "note": "Anyone in the 13 Court Guard Squads, e.g. Renji, Hitsugaya"
     },
     {
      "id": "bleach-hollows",
@@ -5609,7 +5877,8 @@
      },
      "remove": [
       "Hollowfication"
-     ]
+     ],
+     "note": "Hollows and Arrancar, e.g. Grimmjow. Soul Reapers with Hollow powers don't count"
     },
     {
      "id": "bleach-arrancar",
@@ -5634,7 +5903,8 @@
       "not": [
        "Anime Only"
       ]
-     }
+     },
+     "note": "Numbered Arrancar, e.g. Ulquiorra, Grimmjow"
     },
     {
      "id": "bleach-fraccion",
@@ -5642,7 +5912,8 @@
      "fandom": {
       "wiki": "bleach",
       "cat": "Fraccions"
-     }
+     },
+     "note": "Subordinates of the Espada, e.g. Apacci, Charlotte Chuhlhourne"
     },
     {
      "id": "bleach-arrancar-tech",
@@ -5654,7 +5925,8 @@
        "Hollow Techniques"
       ],
       "people": false
-     }
+     },
+     "note": "e.g. Cero, Sonído"
     },
     {
      "id": "bleach-quincy",
@@ -5665,7 +5937,8 @@
       "not": [
        "Anime Only"
       ]
-     }
+     },
+     "note": "Including part-Quincy characters, e.g. Uryū, Yhwach"
     },
     {
      "id": "bleach-wandenreich",
@@ -5690,7 +5963,8 @@
       "wiki": "bleach",
       "cat": "Quincy Techniques",
       "people": false
-     }
+     },
+     "note": "Quincy abilities and Schrift, e.g. The Almighty, Blut"
     },
     {
      "id": "bleach-zanpakuto-spirits",
@@ -5699,7 +5973,8 @@
       "wiki": "bleach",
       "cat": "Zanpakutō Spirit",
       "people": false
-     }
+     },
+     "note": "The sword spirits by name, e.g. Zangetsu, Senbonzakura"
     },
     {
      "id": "bleach-zanpakuto-tech",
@@ -5708,7 +5983,8 @@
       "wiki": "bleach",
       "cat": "Zanpakutō techniques",
       "people": false
-     }
+     },
+     "note": "Named attacks, not the swords' names, e.g. Getsuga Tenshō"
     },
     {
      "id": "bleach-kido",
@@ -5717,7 +5993,8 @@
       "wiki": "bleach",
       "cat": "Kidō",
       "people": false
-     }
+     },
+     "note": "Spells and Kidō terms, e.g. Shakkahō, Kaidō"
     },
     {
      "id": "bleach-kido-experts",
@@ -5728,7 +6005,8 @@
        "Kidō Experts",
        "Kidō Masters"
       ]
-     }
+     },
+     "note": "Characters known for their Kidō skill, e.g. Aizen, Rukia"
     },
     {
      "id": "bleach-swordsmen",
@@ -5739,15 +6017,20 @@
        "Expert Swordsmen",
        "Master Swordsmen"
       ]
-     }
+     },
+     "note": "Expert or master swordsmen, e.g. Ichigo, Kenpachi"
     },
     {
      "id": "bleach-shunpo",
      "text": "Name a Bleach character known for Shunpo",
      "fandom": {
       "wiki": "bleach",
-      "cat": "Shunpo Experts"
-     }
+      "any": [
+       "Shunpo Experts",
+       "Shunpo Masters"
+      ]
+     },
+     "note": "Flash step specialists, e.g. Yoruichi, Byakuya"
     },
     {
      "id": "bleach-hand-to-hand",
@@ -5758,7 +6041,8 @@
        "Hand-to-Hand Combat Experts",
        "Hand-to-Hand Combat Masters"
       ]
-     }
+     },
+     "note": "Characters known for fighting unarmed, e.g. Yoruichi, Sado"
     },
     {
      "id": "bleach-humans",
@@ -5769,7 +6053,8 @@
       "not": [
        "Anime Only"
       ]
-     }
+     },
+     "note": "Humans, including ones with powers, e.g. Orihime, Sado"
     },
     {
      "id": "bleach-female",
@@ -5791,7 +6076,8 @@
       "not": [
        "Anime Only"
       ]
-     }
+     },
+     "note": "Characters who are dead by the end of the story, e.g. Ulquiorra, Yamamoto"
     },
     {
      "id": "bleach-locations",
@@ -5800,7 +6086,8 @@
       "wiki": "bleach",
       "cat": "Locations",
       "people": false
-     }
+     },
+     "note": "Places, e.g. Soul Society, Hueco Mundo"
     },
     {
      "id": "bleach-organizations",
@@ -5809,7 +6096,8 @@
       "wiki": "bleach",
       "cat": "Organizations",
       "people": false
-     }
+     },
+     "note": "Groups, not individual characters, e.g. Espada, Visored"
     },
     {
      "id": "bleach-items",
@@ -5818,7 +6106,8 @@
       "wiki": "bleach",
       "cat": "Items",
       "people": false
-     }
+     },
+     "note": "Objects, e.g. the Hōgyoku"
     },
     {
      "id": "bleach-exiled",
@@ -5826,7 +6115,8 @@
      "fandom": {
       "wiki": "bleach",
       "cat": "Exiled Shinigami"
-     }
+     },
+     "note": "e.g. Urahara, Yoruichi"
     },
     {
      "id": "bleach-fullbringers",
@@ -5837,9 +6127,108 @@
        "Fullbringer",
        "Visored"
       ]
-     }
+     },
+     "note": "Fullbringers like Ginjō or Visored like Shinji"
     }
-   ]
+   ],
+   "aliases": {
+    "Suì-Fēng": [
+     "Soi Fon",
+     "Soifon",
+     "Sui Feng",
+     "Soi Fong"
+    ],
+    "Yasutora Sado": [
+     "Chad"
+    ],
+    "Baraggan Louisenbairn": [
+     "Barragan",
+     "Baraggan"
+    ],
+    "Shunsui Kyōraku": [
+     "Kyoraku",
+     "Shunsui"
+    ],
+    "Jūshirō Ukitake": [
+     "Ukitake",
+     "Jushiro"
+    ],
+    "Genryūsai Shigekuni Yamamoto": [
+     "Yamamoto",
+     "Head Captain Yamamoto",
+     "Genryusai"
+    ],
+    "Franceska Mila Rose": [
+     "Mila Rose"
+    ],
+    "Uryū Ishida": [
+     "Uryu"
+    ],
+    "Coyote Starrk": [
+     "Starrk",
+     "Stark"
+    ],
+    "Tier Harribel": [
+     "Harribel",
+     "Halibel"
+    ],
+    "Nnoitra Gilga": [
+     "Nnoitra"
+    ],
+    "Szayelaporro Granz": [
+     "Szayel"
+    ],
+    "Nelliel Tu Odelschwanck": [
+     "Nel",
+     "Nelliel"
+    ],
+    "Retsu Unohana": [
+     "Unohana"
+    ],
+    "Sajin Komamura": [
+     "Komamura"
+    ],
+    "Kaname Tōsen": [
+     "Tosen"
+    ],
+    "Rangiku Matsumoto": [
+     "Rangiku"
+    ],
+    "Yachiru Kusajishi": [
+     "Yachiru"
+    ],
+    "Hachigen Ushōda": [
+     "Hachigen",
+     "Hachi"
+    ],
+    "Tessai Tsukabishi": [
+     "Tessai"
+    ],
+    "Kisuke Urahara": [
+     "Urahara",
+     "Kisuke"
+    ],
+    "Jugram Haschwalth": [
+     "Haschwalth"
+    ],
+    "Bazz-B": [
+     "Bazz B",
+     "Bazzard Black"
+    ],
+    "Kon": [
+     "Kon"
+    ],
+    "Sōsuke Aizen": [
+     "Aizen"
+    ],
+    "Sousuke Aizen": [
+     "Aizen"
+    ],
+    "Getsuga Tenshō": [
+     "Getsuga Tensho",
+     "Getsuga"
+    ]
+   }
   },
   {
    "id": "naruto",
@@ -5908,7 +6297,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Affiliation::Akatsuki]][[Category:Characters]]"
-     }
+     },
+     "note": "Including former members, e.g. Itachi, Orochimaru"
     },
     {
      "id": "naruto-root",
@@ -5924,7 +6314,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Affiliation::Mount Myōboku]][[Category:Characters]]"
-     }
+     },
+     "note": "Toads and toad sages, e.g. Jiraiya, Gamabunta"
     },
     {
      "id": "naruto-kara",
@@ -5940,7 +6331,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Clan::Uchiha Clan]][[Category:Characters]]"
-     }
+     },
+     "note": "By birth or marriage, e.g. Sasuke, Sarada"
     },
     {
      "id": "naruto-missing-nin",
@@ -5948,7 +6340,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Classification::Missing-nin]][[Category:Characters]]"
-     }
+     },
+     "note": "Ninja who left their village at some point, e.g. Itachi, Orochimaru"
     },
     {
      "id": "naruto-summons",
@@ -5957,7 +6350,8 @@
       "wiki": "naruto",
       "ask": "[[Classification::Summon]][[Category:Characters]]",
       "people": false
-     }
+     },
+     "note": "Summoned animals, e.g. Gamabunta, Katsuyu"
     },
     {
      "id": "naruto-sensors",
@@ -5965,7 +6359,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Classification::Sensor Type]][[Category:Characters]]"
-     }
+     },
+     "note": "Characters who can sense chakra, e.g. Karin"
     },
     {
      "id": "naruto-medical",
@@ -5973,7 +6368,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Classification::Medical-nin]][[Category:Characters]]"
-     }
+     },
+     "note": "e.g. Tsunade, Sakura"
     },
     {
      "id": "naruto-daimyo",
@@ -5981,7 +6377,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Classification::Daimyō]][[Category:Characters]]"
-     }
+     },
+     "note": "Feudal lords, e.g. Fire Daimyō"
     },
     {
      "id": "naruto-jinchuriki",
@@ -5997,7 +6394,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Ninja Rank::Kage]][[Category:Characters]]"
-     }
+     },
+     "note": "Anyone who served as a Kage, e.g. Gaara, Kakashi"
     },
     {
      "id": "naruto-anbu",
@@ -6013,7 +6411,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Ninja Rank::Jōnin]][[Category:Characters]]"
-     }
+     },
+     "note": "Anyone who held the rank at some point, e.g. Kakashi, Sakura"
     },
     {
      "id": "naruto-chunin",
@@ -6021,7 +6420,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Ninja Rank::Chūnin]][[Category:Characters]]"
-     }
+     },
+     "note": "Anyone who held the rank at some point, e.g. Shikamaru"
     },
     {
      "id": "naruto-genin",
@@ -6029,7 +6429,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Ninja Rank::Genin]][[Category:Characters]]"
-     }
+     },
+     "note": "Anyone who held the rank at some point, e.g. Naruto, Boruto"
     },
     {
      "id": "naruto-academy",
@@ -6037,7 +6438,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Ninja Rank::Academy Student]][[Category:Characters]]"
-     }
+     },
+     "note": "Characters shown as Academy students, e.g. Konohamaru"
     },
     {
      "id": "naruto-fire",
@@ -6045,7 +6447,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Chakra Nature::Fire Release]][[Category:Characters]]"
-     }
+     },
+     "note": "Anyone who uses it at all, not just specialists"
     },
     {
      "id": "naruto-water",
@@ -6053,7 +6456,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Chakra Nature::Water Release]][[Category:Characters]]"
-     }
+     },
+     "note": "Anyone who uses it at all, not just specialists"
     },
     {
      "id": "naruto-wind",
@@ -6061,7 +6465,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Chakra Nature::Wind Release]][[Category:Characters]]"
-     }
+     },
+     "note": "Anyone who uses it at all, not just specialists"
     },
     {
      "id": "naruto-lightning",
@@ -6069,7 +6474,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Chakra Nature::Lightning Release]][[Category:Characters]]"
-     }
+     },
+     "note": "Anyone who uses it at all, not just specialists"
     },
     {
      "id": "naruto-earth",
@@ -6077,7 +6483,8 @@
      "fandom": {
       "wiki": "naruto",
       "ask": "[[Chakra Nature::Earth Release]][[Category:Characters]]"
-     }
+     },
+     "note": "Anyone who uses it at all, not just specialists"
     },
     {
      "id": "naruto-female",
@@ -6094,7 +6501,8 @@
       "wiki": "naruto",
       "cat": "Kekkei Genkai",
       "people": false
-     }
+     },
+     "note": "Bloodline abilities, e.g. Sharingan, Byakugan"
     },
     {
      "id": "naruto-tools",
@@ -6103,7 +6511,8 @@
       "wiki": "naruto",
       "cat": "Tools",
       "people": false
-     }
+     },
+     "note": "Weapons and gear, e.g. Kunai, Samehada"
     },
     {
      "id": "naruto-jutsu",
@@ -6112,7 +6521,8 @@
       "wiki": "naruto",
       "cat": "Jutsu",
       "people": false
-     }
+     },
+     "note": "Any named technique, e.g. Rasengan, Chidori"
     },
     {
      "id": "naruto-villages",
@@ -6121,6 +6531,55 @@
       "wiki": "naruto",
       "cat": "Villages",
       "people": false
+     },
+     "note": "e.g. Hidden Leaf (Konohagakure), Hidden Sand",
+     "aliases": {
+      "Konohagakure": [
+       "Hidden Leaf",
+       "Leaf Village",
+       "Konoha"
+      ],
+      "Sunagakure": [
+       "Hidden Sand",
+       "Sand Village",
+       "Suna"
+      ],
+      "Kirigakure": [
+       "Hidden Mist",
+       "Mist Village",
+       "Kiri"
+      ],
+      "Kumogakure": [
+       "Hidden Cloud",
+       "Cloud Village",
+       "Kumo"
+      ],
+      "Iwagakure": [
+       "Hidden Stone",
+       "Stone Village",
+       "Iwa"
+      ],
+      "Amegakure": [
+       "Hidden Rain",
+       "Rain Village",
+       "Ame"
+      ],
+      "Otogakure": [
+       "Hidden Sound",
+       "Sound Village",
+       "Oto"
+      ],
+      "Takigakure": [
+       "Hidden Waterfall",
+       "Taki"
+      ],
+      "Kusagakure": [
+       "Hidden Grass",
+       "Kusa"
+      ],
+      "Yugakure": [
+       "Hidden Hot Water"
+      ]
      }
     },
     {
@@ -6130,7 +6589,8 @@
       "wiki": "naruto",
       "cat": "Countries",
       "people": false
-     }
+     },
+     "note": "e.g. Land of Fire, Land of Waves"
     },
     {
      "id": "naruto-clans",
@@ -6139,7 +6599,8 @@
       "wiki": "naruto",
       "cat": "Clans",
       "people": false
-     }
+     },
+     "note": "Clan names, e.g. Uchiha, Hyūga"
     },
     {
      "id": "naruto-teams",
@@ -6148,9 +6609,93 @@
       "wiki": "naruto",
       "cat": "Teams",
       "people": false
-     }
+     },
+     "note": "Teams and squads, e.g. Team 7, Akatsuki"
     }
-   ]
+   ],
+   "aliases": {
+    "Nagato": [
+     "Pain",
+     "Pein"
+    ],
+    "Obito Uchiha": [
+     "Tobi",
+     "Obito"
+    ],
+    "Black Zetsu": [
+     "Zetsu"
+    ],
+    "A": [
+     "Raikage",
+     "Fourth Raikage",
+     "Ay"
+    ],
+    "Might Guy": [
+     "Guy",
+     "Gai",
+     "Might Gai"
+    ],
+    "Rock Lee": [
+     "Lee"
+    ],
+    "Killer B": [
+     "Bee",
+     "Killer Bee"
+    ],
+    "Hiruzen Sarutobi": [
+     "Third Hokage",
+     "Hiruzen",
+     "Sarutobi"
+    ],
+    "Hashirama Senju": [
+     "First Hokage",
+     "Hashirama"
+    ],
+    "Tobirama Senju": [
+     "Second Hokage",
+     "Tobirama"
+    ],
+    "Minato Namikaze": [
+     "Fourth Hokage",
+     "Minato",
+     "Yellow Flash"
+    ],
+    "Ōnoki": [
+     "Onoki"
+    ],
+    "Kurama": [
+     "Nine-Tails",
+     "Kyuubi"
+    ],
+    "Shukaku": [
+     "One-Tail"
+    ],
+    "Gamabunta": [
+     "Bunta"
+    ],
+    "Danzō Shimura": [
+     "Danzo"
+    ],
+    "Kankurō": [
+     "Kankuro"
+    ],
+    "Hyūga Clan": [
+     "Hyuga",
+     "Hyuuga"
+    ],
+    "Team Taka": [
+     "Taka",
+     "Team Hebi",
+     "Hebi"
+    ],
+    "Shadow Clone Technique": [
+     "Shadow Clone Jutsu",
+     "Kage Bunshin"
+    ],
+    "Rasengan": [
+     "Rasengan"
+    ]
+   }
   }
  ]
 }

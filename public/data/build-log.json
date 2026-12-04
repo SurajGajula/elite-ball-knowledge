@@ -1,46 +1,25 @@
 {
- "built": "2026-12-04T04:38:06.991Z",
+ "built": "2026-12-04T04:38:21.596Z",
  "entries": [
-  {
-   "topic": "Visual Novels",
-   "id": "vn-from-other-works",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
   {
    "topic": "Visual Novels",
    "id": "vn-anime-adaptations",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
    "topic": "Video Games",
    "id": "video-game-consoles",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 4 answers for \"Name a video game console\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Video Games",
    "id": "board-games",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Movies",
-   "id": "ghibli-movies",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Movies",
-   "id": "pixar-movies",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1348,120 +1327,8 @@
   {
    "topic": "Visual Novels",
    "id": "vn-main",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-characters",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p123",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-based-on",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p31-video-game",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p495-japan",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p400-microsoft-windows",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p136-romance-adventure-game",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p123-sekai-project",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p840-japan",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-decade-p577-2010",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-has-p4969",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-letter-s",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p725",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-chars-series-digimon",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p31-video-game-series",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p400-macos",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "status": "skipped",
+   "msg": "\"Name a visual novel\": same answers as \"Name a video game\"",
    "at": "2026-12-04"
   },
   {
@@ -1475,21 +1342,14 @@
    "topic": "Visual Novels",
    "id": "vn-p136-adventure-video-game",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p123-mangagamer",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-decade-p577-2020",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "status": "skipped",
+   "msg": "\"Name a visual novel published by MangaGamer\": only 15 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1501,135 +1361,205 @@
   },
   {
    "topic": "Visual Novels",
-   "id": "vn-letter-t",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p178",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
    "id": "vn-chars-series-science-adventure",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "status": "skipped",
+   "msg": "\"Name a character from the Science Adventure series\": only 14 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-original-video-animation",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p400-linux",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "status": "skipped",
+   "msg": "\"Name an original video animation\": only 9 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p495-people-s-republic-of-chin",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p123-idea-factory",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p136-otome-game",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-decade-p577-2000",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-has-p156",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-letter-a",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "status": "skipped",
+   "msg": "\"Name a visual novel from the People's Republic of China\": only 18 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p4969",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-chars-digimon-survive",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "status": "skipped",
+   "msg": "\"Name an adaptation of a visual novel\": same answers as \"Name something adapted from a visual novel\"",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-fan-disc",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "topic:vn",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "status": "skipped",
+   "msg": "\"Name a fan disc\": only 10 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Anime",
    "id": "topic:anime",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "status": "planned",
+   "msg": "40 questions from anime television series (Q63952888, instance, 1103 items)",
    "at": "2026-12-04"
   },
   {
    "topic": "Video Games",
    "id": "topic:games",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "status": "planned",
+   "msg": "40 questions from video game (Q7889, instance, 2827 items)",
    "at": "2026-12-04"
   },
   {
    "topic": "Movies",
    "id": "topic:films",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "status": "planned",
+   "msg": "40 questions from film (Q11424, instance, 6043 items)",
    "at": "2026-12-04"
   },
   {
    "topic": "TV Shows",
    "id": "topic:tv",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "status": "planned",
+   "msg": "40 questions from television series (Q5398426, instance, 2153 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p123-entergram",
+   "status": "skipped",
+   "msg": "\"Name a visual novel published by Entergram\": only 16 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Anime",
+   "id": "anime-p495-japan",
+   "status": "skipped",
+   "msg": "\"Name an anime from Japan\": same answers as \"Name an anime\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Anime",
+   "id": "anime-based-on",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Anime",
+   "id": "anime-p725",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Anime",
+   "id": "anime-decade-p580-2000",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Anime",
+   "id": "anime-p57",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Anime",
+   "id": "anime-p449-tv-asahi",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Anime",
+   "id": "anime-letter-b",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Games",
+   "id": "games-p31-esports-discipline",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Games",
+   "id": "games-p123-nintendo",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Video Games",
+   "id": "games-p166-d-i-c-e-award-role-playin",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Movies",
+   "id": "films-has-p156",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Movies",
+   "id": "films-characters",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Movies",
+   "id": "films-based-on",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Movies",
+   "id": "films-p161-robert-de-niro",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Movies",
+   "id": "films-p136-comedy-film",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "TV Shows",
+   "id": "tv-chars-series-marvel-s-abc-tele",
+   "status": "skipped",
+   "msg": "\"Name a character from the Marvel's ABC television series series\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "TV Shows",
+   "id": "tv-p136-drama-television-series",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "TV Shows",
+   "id": "tv-based-on",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "TV Shows",
+   "id": "tv-decade-p577-2020",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {

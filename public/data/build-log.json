@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T09:33:37.262Z",
+ "built": "2026-12-04T09:12:53.939Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -87,13 +87,6 @@
   },
   {
    "topic": "Health & Medicine",
-   "id": "antibiotics",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
    "id": "vaccines",
    "status": "failed",
    "msg": "only 0 answers for \"Name a vaccine\" (needs 20)",
@@ -103,7 +96,7 @@
    "topic": "Health & Medicine",
    "id": "antidepressants",
    "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "msg": "only 0 answers for \"Name an antidepressant\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -122,13 +115,6 @@
   },
   {
    "topic": "Drinks",
-   "id": "coffee-drinks",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Drinks",
    "id": "teas",
    "status": "failed",
    "msg": "only 0 answers for \"Name a type of tea\" (needs 20)",
@@ -137,13 +123,6 @@
   {
    "topic": "Computer Science",
    "id": "data-structures",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Computer Science",
-   "id": "algorithms",
    "status": "failed",
    "msg": "fetch failed",
    "at": "2026-12-04"
@@ -164,44 +143,9 @@
   },
   {
    "topic": "Tech & Internet",
-   "id": "smartphones",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Tech & Internet",
-   "id": "social-media",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Tech & Internet",
-   "id": "web-browsers",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Tech & Internet",
-   "id": "cryptocurrencies",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Tech & Internet",
-   "id": "apps",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Tech & Internet",
    "id": "tech-companies",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 15 answers for \"Name a tech company\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -215,63 +159,35 @@
    "topic": "The Human Body",
    "id": "muscles",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name a muscle\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "The Human Body",
    "id": "organs",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "The Human Body",
-   "id": "hormones",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "The Human Body",
-   "id": "arteries",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "The Human Body",
-   "id": "nerves",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 5 answers for \"Name an organ of the human body\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "The Human Body",
    "id": "enzymes",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "The Human Body",
-   "id": "cell-types",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name an enzyme\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "The Human Body",
    "id": "glands",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name a gland\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "The Human Body",
    "id": "joints",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name a joint in the body\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1209,84 +1125,140 @@
    "topic": "Countries of the World",
    "id": "countries-based-on",
    "status": "skipped",
-   "msg": "\"Name something adapted from a country\": only 8 answers (needs 20)",
+   "msg": "\"Name something adapted from a country\": only 8 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-interpol",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of Interpol\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of Interpol\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-unesco",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of UNESCO\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of UNESCO\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-world-health-organization",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of World Health Organization\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of World Health Organization\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-universal-postal-union",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of Universal Postal Union\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of Universal Postal Union\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-international-telecommuni",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of International Telecommunication Union\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of International Telecommunication Union\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-international-bank-for-re",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of International Bank for Reconstruction and Development\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of International Bank for Reconstruction and Development\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-international-finance-cor",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of International Finance Corporation\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of International Finance Corporation\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-treaty-on-the-non-prolife",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of Treaty on the Non-Proliferation of Nuclear Weapons\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of Treaty on the Non-Proliferation of Nuclear Weapons\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-multilateral-investment-g",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of Multilateral Investment Guarantee Agency\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of Multilateral Investment Guarantee Agency\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-world-meteorological-orga",
    "status": "skipped",
-   "msg": "\"Name a country that's a member of World Meteorological Organization\": same answers as \"Name a country\"",
+   "msg": "\"Name a country that's a member of World Meteorological Organization\": same answers as \"Name a country\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Space & Astronomy",
    "id": "space-based-on",
    "status": "skipped",
-   "msg": "\"Name something adapted from an astronaut\": only 11 answers (needs 20)",
+   "msg": "\"Name something adapted from an astronaut\": only 11 answers (needs 20) (cached)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "topic:tech",
+   "status": "planned",
+   "msg": "30 questions from website (Q35127, instance+sub, 341 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-organisation-for-the-proh",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of Organisation for the Prohibition of Chemical Weapons\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-united-nations",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of United Nations\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Computer Science",
+   "id": "compsci-p3966-concurrent-computing",
+   "status": "skipped",
+   "msg": "\"Name a programming language that supports concurrent computing\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "tech-characters",
+   "status": "skipped",
+   "msg": "\"Name a website character\": only 11 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "tech-p400-android",
+   "status": "skipped",
+   "msg": "\"Name a website on Android\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "tech-chars-polandball",
+   "status": "skipped",
+   "msg": "\"Name a character from Polandball\": only 5 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Tech & Internet",
+   "id": "tech-decade-p571-2010",
+   "status": "skipped",
+   "msg": "\"Name a website founded in the 2010s\": only 19 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1314,28 +1286,14 @@
    "topic": "Drinks",
    "id": "topic:drinks",
    "status": "hidden",
-   "msg": "12 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Computer Science",
-   "id": "topic:compsci",
-   "status": "hidden",
-   "msg": "1 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Tech & Internet",
-   "id": "topic:tech",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "13 questions (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "The Human Body",
    "id": "topic:body",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "4 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

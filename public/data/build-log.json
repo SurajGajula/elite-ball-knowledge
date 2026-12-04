@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T06:39:25.732Z",
+ "built": "2026-12-04T06:28:57.282Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -24,13 +24,6 @@
   },
   {
    "topic": "Politicians",
-   "id": "us-presidents",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Politicians",
    "id": "us-vice-presidents",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
@@ -44,73 +37,38 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Politicians",
-   "id": "us-secretaries-of-state",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Religion & Belief",
    "id": "bible-books",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (502)",
    "at": "2026-12-04"
   },
   {
    "topic": "Religion & Belief",
    "id": "religious-texts",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Religion & Belief",
    "id": "popes",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Religion & Belief",
-   "id": "christian-denominations",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Mythology & Legend",
    "id": "norse-gods",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Mythology & Legend",
-   "id": "hindu-gods",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Mythology & Legend",
-   "id": "greek-gods",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (502)",
    "at": "2026-12-04"
   },
   {
    "topic": "Mythology & Legend",
    "id": "egyptian-gods",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Mythology & Legend",
-   "id": "legendary-creatures",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "could not find a Wikidata class for Egyptian deity",
    "at": "2026-12-04"
   },
   {
@@ -1311,13 +1269,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Video Game Characters",
-   "id": "gamechars-p31-film-character",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Cars",
    "id": "cars-p17-france",
    "status": "skipped",
@@ -1356,42 +1307,42 @@
    "topic": "Comics & Superheroes",
    "id": "heroes-p161-stan-lee",
    "status": "skipped",
-   "msg": "\"Name a superhero starring Stan Lee\": only 11 answers (needs 20)",
+   "msg": "\"Name a superhero starring Stan Lee\": only 11 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p179-the-infinity-saga",
    "status": "skipped",
-   "msg": "\"Name a superhero in the The Infinity Saga series\": only 4 answers (needs 20)",
+   "msg": "\"Name a superhero in the The Infinity Saga series\": only 4 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p179-batman-in-film",
    "status": "skipped",
-   "msg": "\"Name a superhero in the Batman in film series\": only 14 answers (needs 20)",
+   "msg": "\"Name a superhero in the Batman in film series\": only 14 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Basketball",
    "id": "nba-p106-television-actor",
    "status": "skipped",
-   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20)",
+   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Basketball",
    "id": "nba-p166-nba-most-valuable-player",
    "status": "skipped",
-   "msg": "\"Name a basketball player who won the NBA Most Valuable Player Award\": only 15 answers (needs 20)",
+   "msg": "\"Name a basketball player who won the NBA Most Valuable Player Award\": only 15 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Basketball",
    "id": "nba-decade-p569-1930",
    "status": "skipped",
-   "msg": "\"Name a basketball player born in the 1930s\": only 19 answers (needs 20)",
+   "msg": "\"Name a basketball player born in the 1930s\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1409,122 +1360,178 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball",
-   "id": "nba-bulls",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Basketball",
-   "id": "nba-celtics",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Basketball",
-   "id": "nba-knicks",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Basketball",
-   "id": "nba-p118-ncaa-division-i-men-s-bas",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Basketball",
-   "id": "nba-p27-serbia",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Musicals",
    "id": "musicals-chars-series-high-school-music",
    "status": "skipped",
-   "msg": "\"Name a character from the High School Musical series\": only 8 answers (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Musicals",
-   "id": "musicals-p495-united-states",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Musicals",
-   "id": "musicals-p86-alfred-newman",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Musicals",
-   "id": "musicals-p161-bing-crosby",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Musicals",
-   "id": "musicals-p179-walt-disney-animation-stu",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "msg": "\"Name a character from the High School Musical series\": only 8 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Politicians",
    "id": "politicians-based-on",
    "status": "skipped",
-   "msg": "\"Name something adapted from a politician\": only 14 answers (needs 20)",
+   "msg": "\"Name something adapted from a politician\": only 14 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Politicians",
-   "id": "politicians-p106-writer",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "topic": "Mythology & Legend",
+   "id": "topic:gods",
+   "status": "planned",
+   "msg": "40 questions from deity (Q178885, instance+sub, 2046 items)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Politicians",
-   "id": "politicians-p102-independent-politician",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "topic": "Philosophers",
+   "id": "topic:philosophers",
+   "status": "planned",
+   "msg": "40 questions from philosopher (Q4964182, occupation, 1951 items)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Politicians",
-   "id": "politicians-decade-p569-1930",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Saints",
-   "id": "saints-p106-catholic-priest",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "topic": "Painters",
+   "id": "topic:painters",
+   "status": "planned",
+   "msg": "40 questions from painter (Q1028181, occupation, 1217 items)",
    "at": "2026-12-04"
   },
   {
    "topic": "Saints",
-   "id": "saints-p39-bishop",
+   "id": "saints-p27-ottoman-empire",
    "status": "failed",
    "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
    "topic": "Saints",
-   "id": "saints-p106-catholic-bishop",
+   "id": "saints-p106-nun",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Saints",
+   "id": "saints-p39-abbess",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Saints",
+   "id": "saints-letter-t",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "gods-p179-tirthankara",
+   "status": "skipped",
+   "msg": "\"Name a god in the Tirthankara series\": same answers as \"Name a god that's part of a series\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "gods-p31-norse-deity",
+   "status": "skipped",
+   "msg": "\"Name a norse deity\": same answers as \"Name a god from the Norse mythology\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "gods-letter-a",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "gods-p1080-journey-to-the-west-univ",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "gods-based-on",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Philosophers",
+   "id": "philosophers-based-on",
+   "status": "skipped",
+   "msg": "\"Name something adapted from a philosopher\": only 8 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Philosophers",
+   "id": "philosophers-p463-royal-society-of-london",
+   "status": "failed",
+   "msg": "Wikidata query failed (502)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Philosophers",
+   "id": "philosophers-p135-western-philosophy",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Philosophers",
+   "id": "philosophers-letter-a",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Philosophers",
+   "id": "philosophers-p27-france",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Philosophers",
+   "id": "philosophers-p69-humboldt-universita-t-zu-b",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Painters",
+   "id": "painters-based-on",
+   "status": "skipped",
+   "msg": "\"Name something adapted from a painter\": only 6 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Painters",
+   "id": "painters-p27-france",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Painters",
+   "id": "painters-p166-knight-of-the-legion-of-h",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Painters",
+   "id": "painters-p136-portrait",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Painters",
+   "id": "painters-p106-draftsperson",
+   "status": "failed",
+   "msg": "Wikidata query failed (500)",
    "at": "2026-12-04"
   },
   {
@@ -1535,38 +1542,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Saints",
-   "id": "topic:saints",
-   "status": "hidden",
-   "msg": "15 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Religion & Belief",
    "id": "topic:religions",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Mythology & Legend",
-   "id": "topic:gods",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Philosophers",
-   "id": "topic:philosophers",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Painters",
-   "id": "topic:painters",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "16 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

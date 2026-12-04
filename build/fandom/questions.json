@@ -1258,5 +1258,878 @@
   ],
   "notes": [],
   "n": 91
+ },
+ {
+  "id": "ts-red",
+  "text": "Name a song from Red",
+  "cats": [
+   "Category:Red songs"
+  ],
+  "notes": [],
+  "n": 30
+ },
+ {
+  "id": "ts-speak-now",
+  "text": "Name a song from Speak Now",
+  "cats": [
+   "Category:Speak Now songs"
+  ],
+  "notes": [],
+  "n": 22
+ },
+ {
+  "id": "ts-fearless",
+  "text": "Name a song from Fearless",
+  "cats": [
+   "Category:Fearless songs"
+  ],
+  "notes": [],
+  "n": 30
+ },
+ {
+  "id": "ts-1989",
+  "text": "Name a song from 1989",
+  "cats": [
+   "Category:1989 songs"
+  ],
+  "notes": [],
+  "n": 22
+ },
+ {
+  "id": "ts-midnights",
+  "text": "Name a song from Midnights",
+  "cats": [
+   "Category:Midnights songs"
+  ],
+  "notes": [],
+  "n": 22
+ },
+ {
+  "id": "ts-songs",
+  "text": "Name a Taylor Swift song",
+  "cats": [
+   "Category:Songs written by Taylor Swift",
+   "Category:Songs produced by Taylor Swift"
+  ],
+  "notes": [],
+  "n": 249
+ },
+ {
+  "id": "ts-folklore-evermore",
+  "text": "Name a song from Folklore or Evermore",
+  "cats": [
+   "Category:Folklore songs",
+   "Category:Evermore songs"
+  ],
+  "notes": [],
+  "n": 33
+ },
+ {
+  "id": "ts-rep-lover",
+  "text": "Name a song from Reputation or Lover",
+  "cats": [
+   "Category:Reputation songs",
+   "Category:Lover songs"
+  ],
+  "notes": [],
+  "n": 35
+ },
+ {
+  "id": "ts-ttpd",
+  "text": "Name a song from The Tortured Poets Department",
+  "cats": [
+   "Category:The Tortured Poets Department songs"
+  ],
+  "notes": [],
+  "n": 30
+ },
+ {
+  "id": "ts-vault",
+  "text": "Name a From the Vault song",
+  "cats": [
+   "Category:From The Vault songs"
+  ],
+  "notes": [],
+  "n": 29
+ },
+ {
+  "id": "ts-collabs",
+  "text": "Name a Taylor Swift collaboration",
+  "cats": [
+   "Category:Collaborations"
+  ],
+  "notes": [],
+  "n": 52
+ },
+ {
+  "id": "ts-covers",
+  "text": "Name a song Taylor Swift has covered",
+  "cats": [
+   "Category:Covers"
+  ],
+  "notes": [],
+  "n": 25
+ },
+ {
+  "id": "ts-unreleased",
+  "text": "Name an unreleased Taylor Swift song",
+  "cats": [
+   "Category:Unreleased songs"
+  ],
+  "notes": [],
+  "n": 135
+ },
+ {
+  "id": "ts-antonoff",
+  "text": "Name a song Jack Antonoff produced for Taylor",
+  "cats": [
+   "Category:Songs produced by Jack Antonoff"
+  ],
+  "notes": [],
+  "n": 79
+ },
+ {
+  "id": "ts-max-martin",
+  "text": "Name a song Max Martin produced for Taylor",
+  "cats": [
+   "Category:Songs produced by Max Martin"
+  ],
+  "notes": [],
+  "n": 40
+ },
+ {
+  "id": "ts-dessner",
+  "text": "Name a song Aaron Dessner produced for Taylor",
+  "cats": [
+   "Category:Songs produced by Aaron Dessner"
+  ],
+  "notes": [],
+  "n": 63
+ },
+ {
+  "id": "ts-opening-acts",
+  "text": "Name a Taylor Swift opening act",
+  "cats": [
+   "Category:Opening acts"
+  ],
+  "notes": [],
+  "n": 28
+ },
+ {
+  "id": "ts-pre-debut",
+  "text": "Name a Taylor Swift song from before 2006",
+  "cats": [
+   "Category:2003 songs",
+   "Category:2004 songs",
+   "Category:2005 songs"
+  ],
+  "notes": [],
+  "n": 89
+ },
+ {
+  "id": "ts-bonus",
+  "text": "Name a Taylor Swift bonus track",
+  "cats": [
+   "Category:Bonus Tracks"
+  ],
+  "notes": [],
+  "n": 36
+ },
+ {
+  "id": "ts-filmography",
+  "text": "Name a movie or show Taylor Swift appeared in",
+  "cats": [
+   "Category:Filmography"
+  ],
+  "notes": [],
+  "n": 29
+ },
+ {
+  "id": "ts-2021",
+  "text": "Name a Taylor Swift song released in 2021",
+  "cats": [
+   "Category:2021 songs"
+  ],
+  "notes": [],
+  "n": 57
+ },
+ {
+  "id": "ts-collaborators",
+  "text": "Name an artist Taylor Swift has worked with",
+  "cats": [
+   "Category:Collaborators"
+  ],
+  "notes": [],
+  "n": 66
+ },
+ {
+  "id": "ts-friends",
+  "text": "Name a famous friend of Taylor Swift",
+  "cats": [
+   "Category:Friends"
+  ],
+  "notes": [],
+  "n": 101
+ },
+ {
+  "id": "jjk-female",
+  "text": "Name a female Jujutsu Kaisen character",
+  "cats": [
+   "Category:Female"
+  ],
+  "notes": [],
+  "n": 41
+ },
+ {
+  "id": "jjk-students",
+  "text": "Name a jujutsu student",
+  "cats": [
+   "Category:Students"
+  ],
+  "notes": [],
+  "n": 32
+ },
+ {
+  "id": "jjk-sorcerers",
+  "text": "Name a jujutsu sorcerer",
+  "cats": [
+   "Category:Jujutsu Sorcerers"
+  ],
+  "notes": [],
+  "n": 67
+ },
+ {
+  "id": "jjk-curse-users",
+  "text": "Name a curse user",
+  "cats": [
+   "Category:Curse Users"
+  ],
+  "notes": [],
+  "n": 24
+ },
+ {
+  "id": "jjk-male",
+  "text": "Name a male Jujutsu Kaisen character",
+  "cats": [
+   "Category:Male"
+  ],
+  "notes": [],
+  "n": 91
+ },
+ {
+  "id": "jjk-culling",
+  "text": "Name a Culling Game player",
+  "cats": [
+   "Category:Culling Game Players"
+  ],
+  "notes": [],
+  "n": 20
+ },
+ {
+  "id": "jjk-innate",
+  "text": "Name an innate technique",
+  "cats": [
+   "Category:Innate Techniques"
+  ],
+  "notes": [],
+  "n": 40
+ },
+ {
+  "id": "jjk-non-sorcerers",
+  "text": "Name a non-sorcerer in Jujutsu Kaisen",
+  "cats": [
+   "Category:Non-Sorcerers"
+  ],
+  "notes": [],
+  "n": 25
+ },
+ {
+  "id": "jjk-extension",
+  "text": "Name a technique extension or move",
+  "cats": [
+   "Category:Extension Techniques"
+  ],
+  "notes": [],
+  "n": 46
+ },
+ {
+  "id": "jjk-characters",
+  "text": "Name a Jujutsu Kaisen character",
+  "cats": [
+   "Category:Characters"
+  ],
+  "notes": [],
+  "n": 138
+ },
+ {
+  "id": "jjk-curses",
+  "text": "Name a cursed spirit",
+  "cats": [
+   "Category:Cursed Spirits"
+  ],
+  "notes": [],
+  "n": 22
+ },
+ {
+  "id": "jjk-tokyo-high",
+  "text": "Name someone from Tokyo Jujutsu High",
+  "cats": [
+   "Category:Tokyo Jujutsu High",
+   "Category:Kyoto Jujutsu High"
+  ],
+  "notes": [],
+  "n": 31
+ },
+ {
+  "id": "jjk-terms",
+  "text": "Name a Jujutsu Kaisen term",
+  "cats": [
+   "Category:Terminology"
+  ],
+  "notes": [],
+  "n": 29
+ },
+ {
+  "id": "kpop-boy-groups",
+  "text": "Name a K-pop boy group",
+  "cats": [
+   "Category:Male groups"
+  ],
+  "notes": [],
+  "n": 250
+ },
+ {
+  "id": "kpop-girl-groups",
+  "text": "Name a K-pop girl group",
+  "cats": [
+   "Category:Female groups"
+  ],
+  "notes": [],
+  "n": 249
+ },
+ {
+  "id": "kpop-female-soloists",
+  "text": "Name a female K-pop soloist",
+  "cats": [
+   "Category:Female soloists"
+  ],
+  "notes": [],
+  "n": 247
+ },
+ {
+  "id": "kpop-male-soloists",
+  "text": "Name a male K-pop soloist",
+  "cats": [
+   "Category:Male soloists"
+  ],
+  "notes": [],
+  "n": 250
+ },
+ {
+  "id": "kpop-sm",
+  "text": "Name an SM Entertainment artist",
+  "cats": [
+   "Category:SM Entertainment"
+  ],
+  "notes": [],
+  "n": 170
+ },
+ {
+  "id": "kpop-jyp",
+  "text": "Name a JYP Entertainment artist",
+  "cats": [
+   "Category:JYP Entertainment"
+  ],
+  "notes": [],
+  "n": 100
+ },
+ {
+  "id": "kpop-yg",
+  "text": "Name a YG Entertainment artist",
+  "cats": [
+   "Category:YG Entertainment"
+  ],
+  "notes": [],
+  "n": 48
+ },
+ {
+  "id": "kpop-starship",
+  "text": "Name a Starship Entertainment artist",
+  "cats": [
+   "Category:Starship Entertainment"
+  ],
+  "notes": [],
+  "n": 68
+ },
+ {
+  "id": "kpop-hybe",
+  "text": "Name a HYBE artist",
+  "cats": [
+   "Category:HYBE",
+   "Category:Pledis Entertainment"
+  ],
+  "notes": [],
+  "n": 62
+ },
+ {
+  "id": "kpop-survival",
+  "text": "Name a K-pop survival show",
+  "cats": [
+   "Category:Survival shows"
+  ],
+  "notes": [],
+  "n": 121
+ },
+ {
+  "id": "kpop-produce",
+  "text": "Name a Produce 101 contestant (any season)",
+  "cats": [
+   "Category:Produce 101",
+   "Category:Produce 101 Season 2",
+   "Category:Produce 48",
+   "Category:Produce X 101"
+  ],
+  "notes": [],
+  "n": 246
+ },
+ {
+  "id": "kpop-twice-songs",
+  "text": "Name a TWICE song",
+  "cats": [
+   "Category:TWICE songs"
+  ],
+  "notes": [],
+  "n": 47
+ },
+ {
+  "id": "kpop-ive-songs",
+  "text": "Name an IVE song",
+  "cats": [
+   "Category:IVE songs"
+  ],
+  "notes": [],
+  "n": 40
+ },
+ {
+  "id": "kpop-itzy-songs",
+  "text": "Name an ITZY song",
+  "cats": [
+   "Category:ITZY songs"
+  ],
+  "notes": [],
+  "n": 39
+ },
+ {
+  "id": "kpop-rappers",
+  "text": "Name a K-pop rapper",
+  "cats": [
+   "Category:Male rappers",
+   "Category:Female rappers"
+  ],
+  "notes": [],
+  "n": 249
+ },
+ {
+  "id": "kpop-male-idols",
+  "text": "Name a male K-pop idol",
+  "cats": [
+   "Category:Male singers",
+   "Category:Male rappers"
+  ],
+  "notes": [],
+  "n": 248
+ },
+ {
+  "id": "kpop-bts",
+  "text": "Name a BTS song or member",
+  "cats": [
+   "Category:BTS"
+  ],
+  "notes": [],
+  "n": 83
+ },
+ {
+  "id": "kpop-straykids",
+  "text": "Name a Stray Kids song or member",
+  "cats": [
+   "Category:Stray Kids"
+  ],
+  "notes": [],
+  "n": 101
+ },
+ {
+  "id": "kpop-seventeen",
+  "text": "Name a SEVENTEEN song or member",
+  "cats": [
+   "Category:SEVENTEEN"
+  ],
+  "notes": [],
+  "n": 90
+ },
+ {
+  "id": "kpop-blackpink",
+  "text": "Name a BLACKPINK song or member",
+  "cats": [
+   "Category:BLACKPINK"
+  ],
+  "notes": [],
+  "n": 39
+ },
+ {
+  "id": "kpop-debut-2018",
+  "text": "Name a K-pop act that debuted in 2018",
+  "cats": [
+   "Category:2018 debuts"
+  ],
+  "notes": [],
+  "n": 222
+ },
+ {
+  "id": "kpop-debut-2022",
+  "text": "Name a K-pop act that debuted in 2022",
+  "cats": [
+   "Category:2022 debuts"
+  ],
+  "notes": [],
+  "n": 235
+ },
+ {
+  "id": "kpop-born-97",
+  "text": "Name a K-pop idol born in 1997",
+  "cats": [
+   "Category:1997 births"
+  ],
+  "notes": [],
+  "n": 241
+ },
+ {
+  "id": "kpop-born-2000",
+  "text": "Name a K-pop idol born in 2000",
+  "cats": [
+   "Category:2000 births"
+  ],
+  "notes": [],
+  "n": 239
+ },
+ {
+  "id": "kpop-female-idols",
+  "text": "Name a female K-pop idol",
+  "cats": [
+   "Category:Female singers",
+   "Category:Female rappers"
+  ],
+  "notes": [],
+  "n": 240
+ },
+ {
+  "id": "dc-dcoms",
+  "text": "Name a Disney Channel Original Movie",
+  "cats": [
+   "Category:Disney Channel films"
+  ],
+  "notes": [],
+  "n": 153
+ },
+ {
+  "id": "dc-kim-possible",
+  "text": "Name a Kim Possible character",
+  "cats": [
+   "Category:Kim Possible characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 123
+ },
+ {
+  "id": "dc-phineas",
+  "text": "Name a Phineas and Ferb character",
+  "cats": [
+   "Category:Phineas and Ferb characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 142
+ },
+ {
+  "id": "dc-shows",
+  "text": "Name a Disney Channel show",
+  "cats": [
+   "Category:Disney Channel shows"
+  ],
+  "notes": [],
+  "n": 246
+ },
+ {
+  "id": "dc-gravity-falls",
+  "text": "Name a Gravity Falls character",
+  "cats": [
+   "Category:Gravity Falls characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 81
+ },
+ {
+  "id": "dc-amphibia",
+  "text": "Name an Amphibia character",
+  "cats": [
+   "Category:Amphibia characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 62
+ },
+ {
+  "id": "dc-suite-life",
+  "text": "Name a Suite Life character",
+  "cats": [
+   "Category:The Suite Life characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 63
+ },
+ {
+  "id": "dc-wizards",
+  "text": "Name a Wizards of Waverly Place character",
+  "cats": [
+   "Category:Wizards of Waverly Place characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 52
+ },
+ {
+  "id": "dc-descendants",
+  "text": "Name a Descendants character",
+  "cats": [
+   "Category:Descendants characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 57
+ },
+ {
+  "id": "dc-big-city-greens",
+  "text": "Name a Big City Greens character",
+  "cats": [
+   "Category:Big City Greens characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 51
+ },
+ {
+  "id": "dc-star-vs",
+  "text": "Name a Star vs. the Forces of Evil character",
+  "cats": [
+   "Category:Star vs. the Forces of Evil characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 35
+ },
+ {
+  "id": "dc-good-luck-charlie",
+  "text": "Name a Good Luck Charlie character",
+  "cats": [
+   "Category:Good Luck Charlie characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 50
+ },
+ {
+  "id": "dc-jessie",
+  "text": "Name a Jessie character",
+  "cats": [
+   "Category:Jessie characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 39
+ },
+ {
+  "id": "dc-hsmtmts",
+  "text": "Name a High School Musical character (movies or series)",
+  "cats": [
+   "Category:High School Musical characters",
+   "Category:High School Musical: The Musical: The Series characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 53
+ },
+ {
+  "id": "dc-shake-it-up",
+  "text": "Name a Shake It Up character",
+  "cats": [
+   "Category:Shake It Up characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 34
+ },
+ {
+  "id": "dc-hannah",
+  "text": "Name a Hannah Montana character",
+  "cats": [
+   "Category:Hannah Montana characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 34
+ },
+ {
+  "id": "dc-raven",
+  "text": "Name a That's So Raven or Raven's Home character",
+  "cats": [
+   "Category:That's So Raven characters",
+   "Category:Raven's Home characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 53
+ },
+ {
+  "id": "dc-hsm-songs",
+  "text": "Name a High School Musical song",
+  "cats": [
+   "Category:High School Musical songs"
+  ],
+  "notes": [],
+  "n": 55
+ },
+ {
+  "id": "dc-hannah-songs",
+  "text": "Name a Hannah Montana song",
+  "cats": [
+   "Category:Hannah Montana songs"
+  ],
+  "notes": [],
+  "n": 56
+ },
+ {
+  "id": "dc-camp-rock",
+  "text": "Name a Camp Rock song",
+  "cats": [
+   "Category:Camp Rock songs"
+  ],
+  "notes": [],
+  "n": 34
+ },
+ {
+  "id": "dc-austin-ally",
+  "text": "Name an Austin & Ally character",
+  "cats": [
+   "Category:Austin & Ally characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 26
+ },
+ {
+  "id": "dc-owl-house",
+  "text": "Name an Owl House character",
+  "cats": [
+   "Category:The Owl House characters",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 32
+ },
+ {
+  "id": "dc-pnf-songs",
+  "text": "Name a Phineas and Ferb song",
+  "cats": [
+   "Category:Season 1 Phineas and Ferb songs",
+   "Category:Season 2 Phineas and Ferb songs",
+   "Category:Season 3 Phineas and Ferb songs",
+   "Category:Season 4 Phineas and Ferb songs"
+  ],
+  "notes": [],
+  "n": 249
+ },
+ {
+  "id": "dc-actors",
+  "text": "Name a Disney Channel actor or actress",
+  "cats": [
+   "Category:Disney Channel Actors and Actresses",
+   "Category:Holiday figures",
+   "Category:Legendary creatures",
+   "Category:Species",
+   "Category:Character groups",
+   "Category:Characters in the Disney animated features canon"
+  ],
+  "notes": [],
+  "n": 250
  }
 ]

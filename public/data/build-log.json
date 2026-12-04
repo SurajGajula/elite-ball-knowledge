@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T07:22:50.956Z",
+ "built": "2026-12-04T08:00:59.304Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -1647,6 +1647,13 @@
    "at": "2026-12-04"
   },
   {
+   "topic": "Jujutsu Kaisen",
+   "id": "jjk-zenin",
+   "status": "failed",
+   "msg": "only 15 answers for \"Name a member of the Zenin family\" (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
    "topic": "Books & Literature",
    "id": "topic:books",
    "status": "hidden",
@@ -1850,31 +1857,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Taylor Swift",
-   "id": "topic:taylor-swift",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Jujutsu Kaisen",
    "id": "topic:jujutsu-kaisen",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "K-pop",
-   "id": "topic:kpop",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Disney Channel",
-   "id": "topic:disney-channel",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "13 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

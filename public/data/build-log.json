@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T08:14:50.278Z",
+ "built": "2026-12-04T08:42:49.024Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -68,7 +68,7 @@
    "topic": "War & Military",
    "id": "tanks",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "only 8 answers for \"Name a tank\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -82,21 +82,7 @@
    "topic": "War & Military",
    "id": "empires",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "parliaments",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Law",
-   "id": "areas-of-law",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "no answers found for \"empire\" (tried Empire Distribution Q18149651, Empire Interactive Q2714179, Russian Empire Q34266)",
    "at": "2026-12-04"
   },
   {
@@ -104,13 +90,6 @@
    "id": "antibiotics",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
-   "id": "painkillers",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
@@ -129,37 +108,16 @@
   },
   {
    "topic": "Health & Medicine",
-   "id": "medical-specialties",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
    "id": "cancers",
    "status": "failed",
    "msg": "only 0 answers for \"Name a type of cancer\" (needs 20)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Countries of the World",
-   "id": "capitals",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Drinks",
    "id": "soft-drinks",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Drinks",
-   "id": "beer-styles",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 3 answers for \"Name a soft drink\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -171,79 +129,9 @@
   },
   {
    "topic": "Drinks",
-   "id": "liquors",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Drinks",
-   "id": "grape-varieties",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Drinks",
    "id": "teas",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Space & Astronomy",
-   "id": "stars",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Space & Astronomy",
-   "id": "planets-moons",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Space & Astronomy",
-   "id": "constellations",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Space & Astronomy",
-   "id": "galaxies",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Space & Astronomy",
-   "id": "comets",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Space & Astronomy",
-   "id": "spacecraft",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Space & Astronomy",
-   "id": "space-telescopes",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Space & Astronomy",
-   "id": "space-agencies",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name a type of tea\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -256,13 +144,6 @@
   {
    "topic": "Computer Science",
    "id": "algorithms",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Computer Science",
-   "id": "computer-scientists",
    "status": "failed",
    "msg": "fetch failed",
    "at": "2026-12-04"
@@ -1290,20 +1171,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Soccer Players",
-   "id": "footballers-p166-silbernes-lorbeerblatt",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Soccer Players",
-   "id": "footballers-p118-major-league-soccer",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Government",
    "id": "topic:government",
    "status": "planned",
@@ -1311,52 +1178,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "War & Military",
-   "id": "wars-letter-s",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "War & Military",
-   "id": "wars-letter-f",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "War & Military",
-   "id": "wars-decade-p580-1910",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "government-letter-c",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "government-p463-party-of-european-sociali",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "government-p1142-democratic-socialism",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Law",
    "id": "law-main",
    "status": "skipped",
-   "msg": "\"Name a Supreme Court case\": same answers as \"Name a Supreme Court case in the United States\"",
+   "msg": "\"Name a Supreme Court case\": same answers as \"Name a Supreme Court case in the United States\" (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1364,6 +1189,104 @@
    "id": "jjk-zenin",
    "status": "failed",
    "msg": "only 15 answers for \"Name a member of the Zenin family\" (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "topic:countries",
+   "status": "planned",
+   "msg": "40 questions from sovereign state (Q3624078, instance, 202 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "topic:space",
+   "status": "planned",
+   "msg": "40 questions from astronaut (Q11631, occupation, 643 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-based-on",
+   "status": "skipped",
+   "msg": "\"Name something adapted from a country\": only 8 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-interpol",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of Interpol\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-unesco",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of UNESCO\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-world-health-organization",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of World Health Organization\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-universal-postal-union",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of Universal Postal Union\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-international-telecommuni",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of International Telecommunication Union\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-international-bank-for-re",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of International Bank for Reconstruction and Development\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-international-finance-cor",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of International Finance Corporation\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-treaty-on-the-non-prolife",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of Treaty on the Non-Proliferation of Nuclear Weapons\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-multilateral-investment-g",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of Multilateral Investment Guarantee Agency\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Countries of the World",
+   "id": "countries-p463-world-meteorological-orga",
+   "status": "skipped",
+   "msg": "\"Name a country that's a member of World Meteorological Organization\": same answers as \"Name a country\"",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Space & Astronomy",
+   "id": "space-based-on",
+   "status": "skipped",
+   "msg": "\"Name something adapted from an astronaut\": only 11 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1384,42 +1307,21 @@
    "topic": "Law",
    "id": "topic:law",
    "status": "hidden",
-   "msg": "15 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
-   "id": "topic:medicine",
-   "status": "hidden",
-   "msg": "10 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Countries of the World",
-   "id": "topic:countries",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "16 questions (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Drinks",
    "id": "topic:drinks",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Space & Astronomy",
-   "id": "topic:space",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "12 questions (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Computer Science",
    "id": "topic:compsci",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "1 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

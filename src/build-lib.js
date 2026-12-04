@@ -1,0 +1,423 @@
+// Deep Cut question builder: turns content/topics.json into questions with ranked answers.
+// Used by scripts/build.mjs (GitHub Actions). Wikidata for answers, Wikipedia pageviews for popularity,
+// and an optional free AI (any OpenAI-compatible API via AI_API_KEY) for bot playtests.
+/* ---------------- Free AI (Workers AI, or any OpenAI-compatible free tier) ---------------- */
+async function chatJSON(env, system, user) {
+  if (env.AI_API_KEY) {
+    // Optional: a free external provider such as Groq. Set AI_API_KEY (secret), AI_BASE_URL, AI_MODEL.
+    const base = env.AI_BASE_URL || "https://api.groq.com/openai/v1";
+    const r = await fetch(`${base}/chat/completions`, {
+      method: "POST",
+      headers: { Authorization: `Bearer ${env.AI_API_KEY}`, "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: env.AI_MODEL || "llama-3.3-70b-versatile", temperature: 1, response_format: { type: "json_object" },
+        messages: [{ role: "system", content: system }, { role: "user", content: user }],
+      }),
+    });
+    if (!r.ok) throw new Error("AI provider error " + r.status);
+    const d = await r.json();
+    return parseJSON(d.choices?.[0]?.message?.content);
+  }
+  if (!env.AI) throw new Error("no AI configured");
+  const out = await env.AI.run(env.WORKERS_AI_MODEL || "@cf/meta/llama-3.3-70b-instruct-fp8-fast", {
+    messages: [{ role: "system", content: system }, { role: "user", content: user }],
+    max_tokens: 900, temperature: 1,
+  });
+  return parseJSON(typeof out?.response === "string" ? out.response : JSON.stringify(out?.response ?? out));
+}
+function parseJSON(t) {
+  const m = String(t || "").match(/\{[\s\S]*\}/);
+  try { return m ? JSON.parse(m[0]) : {}; } catch { return {}; }
+}
+
+const PERSONAS = [
+  "a 13-year-old who lives on TikTok", "a 70-year-old grandparent", "a hardcore superfan of this topic",
+  "a casual person who barely knows the topic", "a college student", "a trivia night regular", "a busy parent",
+  "someone who learned English as a second language", "a 9-year-old kid", "a Reddit power user",
+  "a sports fan", "a gamer", "an anime fan", "a music nerd", "a teacher", "a nurse on a night shift",
+  "a retired engineer", "a fashion-obsessed 20-something", "a farmer", "a hipster who avoids anything mainstream",
+  "someone from the UK", "someone from Australia", "someone from India", "a Gen X office worker",
+  "a millennial podcaster", "a chef", "a history buff", "a scientist", "a stand-up comedian", "a truck driver",
+  "a 16-year-old on Discord", "a librarian", "a personal trainer", "a nervous first-time player",
+  "a competitive player trying to be unique", "someone half paying attention", "a meme lord", "a film critic",
+  "a theatre kid", "a software developer",
+];
+
+async function playtest(env, prompt) {
+  prompt = String(prompt || "").slice(0, 120);
+  if (!prompt) throw new Error("prompt required");
+  const groups = [0, 1, 2, 3].map((i) => PERSONAS.slice(i * 10, i * 10 + 10));
+  const sys = "You simulate party-game players. Reply with a JSON object only.";
+  const results = await Promise.allSettled(groups.map((g, i) => chatJSON(env, sys,
+    `Party game prompt: "${prompt}".
+For each persona, give the FIRST answer that would pop into their head in 10 seconds — realistic, not clever. Each must be a real, valid answer.
+Personas:
+${g.map((x, j) => `${j + 1}. ${x}`).join("\n")}
+${i === 0 ? 'Also give 6 "decoys": answers that SOUND right for this prompt but are wrong (wrong category, fictional or misremembered).' : ""}
+Return {"answers":["one per persona, in order"]${i === 0 ? ',"decoys":["..."]' : ""}}`)));
+  const answers = [];
+  let decoys = [];
+  for (const r of results) {
+    if (r.status !== "fulfilled") continue;
+    for (const a of r.value.answers || []) if (typeof a === "string" && a.trim()) answers.push(a.trim().slice(0, 60));
+    if (Array.isArray(r.value.decoys)) decoys = r.value.decoys.map((x) => String(x).slice(0, 60));
+  }
+  if (!answers.length) throw new Error("the AI returned no answers (daily free limit reached?)");
+  return { answers, decoys };
+}
+
+/* ---------------- Building questions from content/topics.json ---------------- */
+const UA = "DeepCutGame/1.0 (party game; https://github.com/SurajGajula/elite-ball-knowledge)";
+function hash(str) { let h = 2166136261; for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
+const today = () => new Date().toISOString().slice(0, 10);
+const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, " ").replace(/(.)\1{2,}/g, "$1$1").trim().replace(/^(the|a|an) /, "");
+const nkey = (s) => norm(s).replace(/ /g, "");
+function lev(a, b) { if (Math.abs(a.length - b.length) > 2) return 9; const d = Array.from({ length: b.length + 1 }, (_, i) => i); for (let i = 1; i <= a.length; i++) { let p = d[0]; d[0] = i; for (let j = 1; j <= b.length; j++) { const t = d[j]; d[j] = Math.min(d[j] + 1, d[j - 1] + 1, p + (a[i - 1] === b[j - 1] ? 0 : 1)); p = t; } } return d[b.length]; }
+function match(answers, text) {
+  const k = nkey(text);
+  if (!k) { const raw = String(text || "").trim(); return raw ? answers.find((a) => [a.name, ...(a.aliases || [])].includes(raw)) || null : null; } // emoji answers
+  for (const a of answers) if ([a.name, ...(a.aliases || [])].map(nkey).includes(k)) return a;
+  const dg = (z) => z.replace(/\D/g, ""); // sequel numbers must match exactly (Steins;Gate 0 is not Steins;Gate)
+  for (const a of answers) for (const x of [a.name, ...(a.aliases || [])].map(nkey)) { const tol = x.length >= 9 ? 2 : x.length >= 5 ? 1 : 0; if (tol && dg(x) === dg(k) && lev(k, x) <= tol) return a; }
+  return null;
+}
+// Hand-made answer tiers: 1 Common, 2 Uncommon, 3 Rare, 4 Epic, 5 Legendary (the game re-ranks within each question).
+const R_OF_TIER = { 1: 0.05, 2: 0.2, 3: 0.45, 4: 0.72, 5: 0.92 };
+const parseEntry = (s, tier) => { const [name, ...aliases] = String(s).split("|").map((x) => x.trim()).filter(Boolean); return { name: name.slice(0, 60), aliases: aliases.slice(0, 12), tier, r: R_OF_TIER[tier] }; };
+function manualAnswers(c) {
+  const out = [];
+  if (Array.isArray(c.answers)) { // ordered list, best known first: rank sets the tier
+    const n = c.answers.length;
+    return c.answers.map((s, i) => ({ ...parseEntry(s, 3), r: n > 1 ? +(i / (n - 1)).toFixed(3) : 0 }));
+  }
+  for (const t of [1, 2, 3, 4, 5]) for (const s of (c.answers && c.answers[String(t)]) || []) out.push(parseEntry(s, t));
+  return out;
+}
+function applyOverrides(list, c) {
+  let A = list;
+  if (Array.isArray(c.remove) && c.remove.length) { const rm = new Set(c.remove.map(nkey)); A = A.filter((a) => !rm.has(nkey(a.name))); }
+  for (const [s, t] of Array.isArray(c.add) ? c.add : []) {
+    const e = parseEntry(s, [1, 2, 3, 4, 5].includes(+t) ? +t : 3), ex = A.find((a) => nkey(a.name) === nkey(e.name));
+    if (ex) { ex.tier = e.tier; ex.r = e.r; ex.aliases = [...new Set([...(ex.aliases || []), ...e.aliases])]; } else A.push(e);
+  }
+  if (c.tiers && typeof c.tiers === "object") for (const [n, t] of Object.entries(c.tiers)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex && [1, 2, 3, 4, 5].includes(+t)) { ex.tier = +t; ex.r = R_OF_TIER[+t]; } }
+  if (c.aliases && typeof c.aliases === "object") for (const [n, al] of Object.entries(c.aliases)) { const ex = A.find((a) => nkey(a.name) === nkey(n)); if (ex) ex.aliases = [...new Set([...(ex.aliases || []), ...[].concat(al).map(String)])]; }
+  return A;
+}
+async function wdSearch(term) {
+  if (/^Q\d+$/.test(term)) return [{ id: term, label: term, desc: "" }];
+  const r = await fetch("https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=3&search=" + encodeURIComponent(term), { headers: { "User-Agent": UA } });
+  const j = await r.json();
+  return (j.search || []).map((x) => ({ id: x.id, label: x.label || x.id, desc: x.description || "" }));
+}
+async function sparql(q) {
+  // Retry politely when Wikidata is busy or rate-limiting (429/5xx), honouring Retry-After.
+  for (let attempt = 0; ; attempt++) {
+    const r = await fetch("https://query.wikidata.org/sparql", { method: "POST", headers: { Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded", "User-Agent": UA }, body: "query=" + encodeURIComponent(q) });
+    if (r.ok) return (await r.json()).results.bindings;
+    if ((r.status === 429 || r.status >= 500) && attempt < 4) { const ra = +(r.headers.get("retry-after") || 0); await new Promise((ok) => setTimeout(ok, Math.max(ra * 1000, 5000 * 2 ** attempt))); continue; }
+    throw new Error("Wikidata query failed (" + r.status + ")");
+  }
+}
+const MIN_ANSWERS = 20; // every question needs at least this many valid answers
+const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "instance+sub": "wdt:P31/wdt:P279*", occupation: "wdt:P106", "occupation+sub": "wdt:P106/wdt:P279*", position: "wdt:P39", canonized: "wdt:P411", religion: "wdt:P140", taxon: "wdt:P171+", "subclass+": "wdt:P279+", any: "(wdt:P31|wdt:P279)+" };
+const qidOf = (u) => String(u).split("/").pop();
+
+// Fetch candidate answers for a SPARQL pattern that binds ?item (best known first).
+async function patternRows(inner, min, max) {
+  return sparql(`SELECT ?item ?label ?links (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) (SAMPLE(?t) AS ?title) WHERE {
+ { SELECT DISTINCT ?item ?links WHERE { ${inner} ?item wikibase:sitelinks ?links . FILTER(?links >= ${min}) } ORDER BY DESC(?links) LIMIT ${max} }
+ ?item rdfs:label ?label . FILTER(LANG(?label)="en")
+ OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias)="en") }
+ OPTIONAL { ?art schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }
+} GROUP BY ?item ?label ?links ORDER BY DESC(?links)`);
+}
+
+// Turn rows into ranked answers: pageviews + (optional) bot playtest -> tiers.
+async function finishBuild(env, rows, text, playtestOn, report) {
+  const seen = new Set(), A = [];
+  for (const r of rows) {
+    const name = String(r.label.value).slice(0, 60), k = nkey(name);
+    if (!k || seen.has(k) || /^Q\d+$/.test(name)) continue;
+    seen.add(k);
+    const aliases = String(r.aliases ? r.aliases.value : "").split("|").map((x) => x.trim()).filter((a) => a && a.length <= 40 && nkey(a).length >= 2 && nkey(a) !== k).slice(0, 8);
+    const a = { name, aliases, tier: 2, qid: qidOf(r.item.value), links: +r.links.value };
+    if (r.title) a.title = String(r.title.value);
+    A.push(a);
+  }
+  const withT = A.filter((a) => a.title);
+  for (let i = 0; i < withT.length; i += 50) {
+    const b = withT.slice(i, i + 50);
+    try {
+      const r = await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageviews&pvipdays=60&titles=" + encodeURIComponent(b.map((a) => a.title).join("|")), { headers: { "User-Agent": UA } });
+      const q = (await r.json()).query || {};
+      const nmap = new Map((q.normalized || []).map((x) => [x.from, x.to]));
+      const pv = new Map(Object.values(q.pages || {}).map((p) => [p.title, Object.values(p.pageviews || {}).reduce((s, v) => s + (v || 0), 0)]));
+      for (const a of b) a.pv = pv.get(nmap.get(a.title) || a.title) || 0;
+    } catch { /* keep going without views */ }
+  }
+  Object.assign(report, { at: today(), total: A.length, wiki: withT.length });
+  if (playtestOn) {
+    try {
+      const d = await playtest(env, text);
+      const cnt = {}, miss = {};
+      let hit = 0;
+      for (const t of d.answers) { const m = match(A, t); if (m) { hit++; cnt[nkey(m.name)] = (cnt[nkey(m.name)] || 0) + 1; } else { const k = norm(t); if (k) miss[k] = (miss[k] || 0) + 1; } }
+      for (const a of A) a.bot = cnt[nkey(a.name)] || 0;
+      Object.assign(report, {
+        bots: d.answers.length, coverage: d.answers.length ? Math.round((100 * hit) / d.answers.length) : 0,
+        distinct: Object.keys(cnt).length + Object.keys(miss).length,
+        missing: Object.entries(miss).sort((x, y) => y[1] - x[1]).slice(0, 12).map((x) => x[0]),
+        junk: (d.decoys || []).filter((t) => match(A, t)).slice(0, 10),
+      });
+    } catch { report.botError = 1; }
+  }
+  const mP = Math.max(0, ...A.map((a) => a.pv || 0)), mL = Math.max(0, ...A.map((a) => a.links || 0)), mB = Math.max(0, ...A.map((a) => a.bot || 0));
+  const score = (a) => {
+    const s = [a.title && mP > 0 ? Math.log10((a.pv || 0) + 1) / Math.log10(mP + 1) : (mL > 0 ? 0.6 * Math.log10((a.links || 0) + 1) / Math.log10(mL + 1) : 0)];
+    if (report.bots && mB > 0) s.push(Math.sqrt((a.bot || 0) / mB));
+    return s.reduce((x, y) => x + y) / s.length;
+  };
+  const ranked = A.map((a) => [a, score(a)]).sort((x, y) => y[1] - x[1]), n = ranked.length;
+  // r = popularity percentile (0 = best known); the game maps it to Common/Uncommon/Rare/Epic/Legendary.
+  ranked.forEach(([a], i) => { a.tier = i < Math.max(1, Math.round(n * 0.15)) ? 1 : i < Math.round(n * 0.5) ? 2 : 3; a.r = n > 1 ? +(i / (n - 1)).toFixed(3) : 0; });
+  report.ranked = n;
+  return A;
+}
+
+// Single categories from content/categories.json.
+async function buildWikidata(env, c) {
+  const w = c.wikidata || {};
+  const max = Math.min(500, Math.max(10, +(c.max || w.max) || 200)), min = Math.max(0, +(c.min ?? w.min ?? 3));
+  let extra = "";
+  for (const f of Array.isArray(w.filters) ? w.filters : []) {
+    const [prop, val] = f;
+    if (!/^P\d+$/.test(prop || "")) throw new Error("bad filter property " + prop);
+    const hit = (await wdSearch(String(val)))[0];
+    if (!hit) throw new Error("could not find filter value " + val);
+    extra += ` ?item wdt:${prop} wd:${hit.id} .`;
+  }
+  if (w.pattern) {
+    // A hand-written pattern binding ?item, e.g. "?item wdt:P144 ?v . ?v wdt:P136 {{visual novel}} ."
+    let inner = String(w.pattern), first = null;
+    for (const m of [...inner.matchAll(/\{\{([^}]+)\}\}/g)]) {
+      const hit = (await wdSearch(m[1].trim()))[0];
+      if (!hit) throw new Error("could not find " + m[1]);
+      first = first || hit;
+      inner = inner.replace(m[0], "wd:" + hit.id);
+    }
+    const rows = await patternRows(inner, min, max);
+    const report = { cls: first?.id, clsLabel: first?.label, clsDesc: first?.desc, rel: "pattern" };
+    const answers = applyOverrides(await finishBuild(env, rows, c.text, c.playtest !== false, report), c);
+    report.total = answers.length;
+    if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})`);
+    return { answers, report, source: { type: "wikidata", cls: first?.id || "Q5", label: first?.label || "", rel: "pattern", vpattern: inner } };
+  }
+  const cands = (await wdSearch(String(w.class || w.cls || ""))).slice(0, w.cls ? 1 : 3);
+  if (!cands.length) throw new Error("could not find a Wikidata class for " + (w.class || w.cls));
+  const rels = w.rel ? [w.rel] : ["instance", "subclass", "instance+sub"];
+  let rows = [], used = null, rel = null, inner = "";
+  outer: for (const cand of cands) for (const r of rels) {
+    if (!PATHS[r]) throw new Error("unknown rel " + r);
+    inner = `${extra} ?item ${PATHS[r]} wd:${cand.id} .`;
+    rows = await patternRows(inner, min, max);
+    if (rows.length >= MIN_ANSWERS || (w.rel && rows.length)) { used = cand; rel = r; break outer; }
+  }
+  if (!used) throw new Error(`no answers found for "${w.class || w.cls}" (tried ${cands.map((x) => x.label + " " + x.id).join(", ")})`);
+  const report = { cls: used.id, clsLabel: used.label, clsDesc: used.desc, rel };
+  const A = await finishBuild(env, rows, c.text, c.playtest !== false, report);
+  const answers = applyOverrides(A, c);
+  report.total = answers.length;
+  if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})`);
+  return { answers, report, source: { type: "wikidata", cls: used.id, label: used.label, rel, sub: rel === "instance+sub", extra, vpattern: inner } };
+}
+
+/* ---------------- Topics: one subject -> many questions ---------------- */
+const an = (s) => (/^[aeiou]/i.test(s) ? "an " : "a ") + s;
+// Things linked from the topic's items that make good "Name a ..." questions.
+const ROLES = {
+  P178: (c) => `Name ${an(c)} developer`, P123: (c) => `Name ${an(c)} publisher`,
+  P725: (c) => `Name a voice actor from ${an(c)}`, P86: (c) => `Name a composer who wrote music for ${an(c)}`,
+  P57: (c) => `Name ${an(c)} director`, P58: (c) => `Name ${an(c)} writer`, P50: (c) => `Name ${an(c)} author`,
+  P110: (c) => `Name ${an(c)} illustrator`, P162: (c) => `Name ${an(c)} producer`, P170: (c) => `Name ${an(c)} creator`,
+  P179: (c) => `Name ${an(c)} series`, P4969: (c) => `Name an adaptation of ${an(c)}`, P175: (c) => `Name ${an(c)} performer`,
+  P161: (c) => `Name an actor from ${an(c)}`, P272: (c) => `Name ${an(c)} production company`, P176: (c) => `Name ${an(c)} manufacturer`,
+  P287: (c) => `Name ${an(c)} designer`,
+  P112: (c) => `Name someone who founded ${an(c)}`, P169: (c) => `Name a CEO of ${an(c)}`,
+  P2176: (c) => `Name a drug used to treat ${an(c)}`, P780: (c) => `Name a symptom of ${an(c)}`, P1995: (c) => `Name a medical specialty that treats ${an(c)}`,
+};
+// Slices of a topic's main list: property -> [question text, family].
+const SLICES = {
+  P136: [null, "genre"],
+  P178: [(c, l) => `Name ${an(c)} by ${l}`, "maker"], P123: [(c, l) => `Name ${an(c)} published by ${l}`, "maker"],
+  P50: [(c, l) => `Name ${an(c)} by ${l}`, "maker"], P57: [(c, l) => `Name ${an(c)} directed by ${l}`, "maker"],
+  P272: [(c, l) => `Name ${an(c)} from ${l}`, "maker"], P176: [(c, l) => `Name ${an(c)} made by ${l}`, "maker"],
+  P264: [(c, l) => `Name ${an(c)} signed to ${l}`, "maker"],
+  P179: [(c, l) => `Name ${an(c)} in the ${l} series`, "series"], P1441: [(c, l) => `Name ${an(c)} from ${l}`, "series"],
+  P1080: [(c, l) => `Name ${an(c)} from the ${l}`, "series"],
+  P400: [(c, l) => `Name ${an(c)} on ${l}`, "platform"], P449: [(c, l) => `Name ${an(c)} that aired on ${l}`, "platform"],
+  P495: [(c, l, tl) => `Name ${an(c)} from ${tl}`, "country"], P27: [(c, l, tl) => `Name ${an(c)} from ${tl}`, "country"],
+  P17: [(c, l, tl) => `Name ${an(c)} in ${tl}`, "country"],
+  P102: [(c, l) => `Name ${an(c)} from the ${l}`, "party"], P39: [(c, l) => `Name someone who served as ${l}`, "office"],
+  P166: [(c, l, tl, ppl) => `Name ${an(c)} ${ppl ? "who" : "that"} won the ${l}`, "award"],
+  P135: [(c, l) => `Name ${an(c)} associated with ${l}`, "movement"],
+  P31: [(c, l) => `Name ${an(l.toLowerCase())}`, "type"],
+  // people
+  P19: [(c, l) => `Name ${an(c)} born in ${l}`, "birthplace"], P69: [(c, l) => `Name ${an(c)} who studied at ${l}`, "school"],
+  P106: [(c, l) => `Name ${an(c)} who was also ${an(l.toLowerCase())}`, "also"],
+  // works
+  P161: [(c, l) => `Name ${an(c)} starring ${l}`, "cast"], P86: [(c, l) => `Name ${an(c)} with music by ${l}`, "music"],
+  P840: [(c, l) => `Name ${an(c)} set in ${l}`, "setting"], P921: [(c, l) => `Name ${an(c)} about ${l}`, "subject"],
+  // places
+  P131: [(c, l) => `Name ${an(c)} in ${l}`, "region"], P30: [(c, l) => `Name ${an(c)} in ${l}`, "continent"],
+  // wars, government, medicine
+  P710: [(c, l, tl) => `Name ${an(c)} involving ${tl}`, "participant"], P1142: [(c, l) => `Name ${an(c)} associated with ${l}`, "ideology"],
+  P780: [(c, l) => `Name ${an(c)} that causes ${l.toLowerCase()}`, "symptom"], P1995: [(c, l) => `Name ${an(c)} treated in ${l.toLowerCase()}`, "specialty"],
+  // art, business, countries, tech, travel
+  P276: [(c, l) => `Name ${an(c)} in ${l}`, "location"], P195: [(c, l) => `Name ${an(c)} in the collection of ${l}`, "location"],
+  P452: [(c, l) => `Name ${an(c)} in ${l.toLowerCase()}`, "industry"], P159: [(c, l) => `Name ${an(c)} headquartered in ${l}`, "location"],
+  P37: [(c, l) => `Name ${an(c)} where ${l} is an official language`, "language"], P38: [(c, l) => `Name ${an(c)} that uses the ${l}`, "currency"],
+  P463: [(c, l, tl) => `Name ${an(c)} that's a member of ${tl}`, "membership"], P122: [(c, l) => `Name ${an(c)} that's ${an(l.toLowerCase())}`, "government"],
+  P3966: [(c, l) => `Name ${an(c)} that supports ${l.toLowerCase()}`, "paradigm"], P114: [(c, l) => `Name ${an(c)} in ${l}`, "alliance"],
+  P170: [(c, l) => `Name ${an(c)} by ${l}`, "maker"],
+  // food
+  P2012: [(c, l) => `Name ${an(c)} from ${l}`, "cuisine"], P527: [(c, l) => `Name ${an(c)} made with ${l.toLowerCase()}`, "ingredient"],
+  P186: [(c, l) => `Name ${an(c)} made with ${l.toLowerCase()}`, "ingredient"],
+  P118: [(c, l) => `Name ${an(c)} in the ${l}`, "league"], P54: [(c, l) => `Name ${an(c)} who played for ${l}`, "team"],
+};
+const ADULT = /eroge|hentai|porn|adult|nukige|erotic|sexual/i;
+const cleanGenre = (g) => String(g).replace(/\s*\(.*?\)\s*/g, " ").replace(/\b(video game|computer game|game|fiction)\b/gi, "").replace(/\s+/g, " ").trim();
+const slug = (s) => String(s).toLowerCase().normalize("NFKD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+
+// Decide which questions a topic gets. Cheap: a handful of Wikidata queries, no AI.
+async function planTopic(t) {
+  const w = t.wikidata || {};
+  const cands = (await wdSearch(String(w.class || w.cls || t.name))).slice(0, w.cls ? 1 : 3);
+  if (!cands.length) throw new Error("could not find a Wikidata class for " + (w.class || t.name));
+  let best = null;
+  const minL = Math.max(1, +t.minLinks || 1); // big topics: only items with this many Wikipedia language editions
+  // Topic filters narrow the subject, e.g. Horror = films whose genre is horror film: [["P136", "horror film"]].
+  let tf = "";
+  for (const f of Array.isArray(w.filters) ? w.filters : []) {
+    const [prop, val] = f;
+    if (!/^P\d+$/.test(prop || "")) throw new Error("bad topic filter property " + prop);
+    const hit = /^Q\d+$/.test(val) ? { id: val } : (await wdSearch(String(val)))[0];
+    if (!hit) throw new Error("could not find topic filter value " + val);
+    tf += ` ?VAR wdt:${prop} wd:${hit.id} .`;
+  }
+  const tfv = (v) => tf.replace(/\?VAR/g, "?" + v);
+  const rels = w.rel ? [w.rel] : ["instance", "genre", "subclass"];
+  for (const cand of cands) for (const r of rels) {
+    try {
+      const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ?item ${PATHS[r]} wd:${cand.id} .${tfv("item")} ?item wikibase:sitelinks ?l . FILTER(?l >= ${minL}) }`))[0]?.n?.value || 0);
+      if (!best || n > best.n) best = { cand, r, n };
+    } catch { /* try the next */ }
+  }
+  if (!best || best.n < MIN_ANSWERS) throw new Error(`not enough Wikidata items for "${w.class || t.name}" (best: ${best ? best.cand.label + " " + best.cand.id + " " + best.r + " = " + best.n : "none"})`);
+  const cls = best.cand.id, c = t.noun ? String(t.noun) : String(best.cand.label).toLowerCase(), path = PATHS[best.r];
+  const people = /^(occupation|position|canonized|religion)/.test(best.r) || t.people === true;
+  const anchor = (v) => `?${v} ${path} wd:${cls} .` + tfv(v) + (minL > 1 ? ` ?${v} wikibase:sitelinks ?sl_${v} . FILTER(?sl_${v} >= ${minL})` : "");
+  // Keep adult content out (common in some topics, e.g. visual novels).
+  let bad = [];
+  if (t.safe !== false) {
+    try {
+      bad = (await sparql(`SELECT DISTINCT ?g WHERE { ${anchor("item")} ?item wdt:P136 ?g . ?g rdfs:label ?gl . FILTER(LANG(?gl)="en" && REGEX(?gl, "eroge|hentai|porn|adult|nukige|erotic", "i")) }`)).map((r) => qidOf(r.g.value));
+    } catch { /* no filter */ }
+  }
+  const safe = (v) => (bad.length ? ` FILTER NOT EXISTS { ?${v} wdt:P136 ?bad . VALUES ?bad { ${bad.map((b) => "wd:" + b).join(" ")} } }` : "");
+  const specs = [{ key: "main", fam: "main", text: `Name ${an(c)}`, inner: `${anchor("item")}${safe("item")}`, need: MIN_ANSWERS, playtest: true }];
+  const A = anchor("item") + safe("item");
+  // Related things (developers, characters, voice actors...).
+  try {
+    const rows = await sparql(`SELECT ?p (COUNT(DISTINCT ?v) AS ?n) WHERE { VALUES ?p { ${Object.keys(ROLES).map((p) => "wdt:" + p).join(" ")} } ${anchor("x")} ?x ?p ?v . ?v wikibase:sitelinks ?vl . FILTER(?vl >= 1) } GROUP BY ?p`);
+    for (const r of rows.map((r) => ({ p: qidOf(r.p.value), n: +r.n.value })).filter((r) => r.n >= MIN_ANSWERS && ROLES[r.p]).sort((a, b) => b.n - a.n)) {
+      specs.push({ key: r.p.toLowerCase(), fam: "role", text: ROLES[r.p](c), inner: `${anchor("x")}${safe("x")} ?x wdt:${r.p} ?item .`, need: MIN_ANSWERS });
+    }
+  } catch { /* fewer questions */ }
+  // Characters, linked either way (character "present in work", or work lists its "characters").
+  const CH = (w) => `{ ?item wdt:P1441 ${w} } UNION { ${w} wdt:P674 ?item }`;
+  try {
+    const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("w")}${safe("w")} ${CH("?w")} }`))[0]?.n?.value || 0);
+    if (n >= MIN_ANSWERS) specs.push({ key: "characters", fam: "characters", text: `Name ${an(c)} character`, inner: `${anchor("w")}${safe("w")} ${CH("?w")}`, need: MIN_ANSWERS });
+    // Per series ("Name a character from the Danganronpa series") and per work ("Name a character from Clannad").
+    const ser = await sparql(`SELECT ?s (SAMPLE(?sl) AS ?sLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("w")}${safe("w")} ?w wdt:P179 ?s . ${CH("?w")} ?s rdfs:label ?sl . FILTER(LANG(?sl)="en") } GROUP BY ?s HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 8`);
+    for (const r of ser) { const sid = qidOf(r.s.value), sl = String(r.sLabel?.value || ""); if (sl) specs.push({ key: "chars-series-" + slug(sl), fam: "characters", text: `Name a character from the ${sl} series`, inner: `?w wdt:P179 wd:${sid} . ${CH("?w")}`, need: MIN_ANSWERS }); }
+    const works = await sparql(`SELECT ?w (SAMPLE(?wl) AS ?wLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("w")}${safe("w")} ${CH("?w")} ?w rdfs:label ?wl . FILTER(LANG(?wl)="en") } GROUP BY ?w HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 8`);
+    for (const r of works) { const wid = qidOf(r.w.value), wl = String(r.wLabel?.value || ""); if (wl) specs.push({ key: "chars-" + slug(wl), fam: "characters", text: `Name a character from ${wl}`, inner: CH("wd:" + wid), need: MIN_ANSWERS }); }
+  } catch { /* fewer questions */ }
+  // Things adapted from / based on the topic (anime of a visual novel, films of a book...).
+  try {
+    const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("x")} ?item wdt:P144 ?x . }`))[0]?.n?.value || 0);
+    if (n >= MIN_ANSWERS) specs.push({ key: "based-on", fam: "inverse", text: `Name something adapted from ${an(c)}`, inner: `${anchor("x")}${safe("x")} ?item wdt:P144 ?x .`, need: MIN_ANSWERS });
+  } catch { /* skip */ }
+  // Slices of the main list: genre, maker, publisher, series, platform, country.
+  const THE = /^(United States|United Kingdom|Netherlands|Philippines|Czech Republic|People's Republic of China|Republic of China)/;
+  try {
+    const rows = await sparql(`SELECT ?p ?v (SAMPLE(?vl) AS ?vLabel) (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { ${Object.keys(SLICES).map((p) => "wdt:" + p).join(" ")} } ${anchor("item")} ?item ?p ?v . ?v rdfs:label ?vl . FILTER(LANG(?vl)="en") } GROUP BY ?p ?v HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 150`);
+    for (const r of rows) {
+      const p = qidOf(r.p.value), v = qidOf(r.v.value), label = String(r.vLabel?.value || "");
+      if (!label || v === cls || bad.includes(v) || ADULT.test(label)) continue;
+      let text, fam;
+      if (p === "P136") { const g = cleanGenre(label); if (!g || g.toLowerCase().includes(c) || c.includes(g.toLowerCase())) continue; text = `Name ${an(g.toLowerCase() + " " + c)}`; fam = "genre"; }
+      else { const sl = SLICES[p]; if (!sl || (p === "P31" && /^(human|taxon|Wikimedia)/i.test(label)) || (p === "P106" && (v === cls || label.toLowerCase() === c))) continue; text = sl[0](c, label, (THE.test(label) ? "the " : "") + label, people); fam = sl[1]; }
+      specs.push({ key: slug(p + "-" + label), fam, text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: MIN_ANSWERS });
+    }
+  } catch { /* fewer questions */ }
+  // Slices by decade: born in (people), released (works) or founded/formed (groups, clubs, companies).
+  const DATES = people ? [["P569", "born in the"]] : [["P577", "from the"], ["P580", "that started in the"], ["P571", "founded in the"]];
+  for (const [dp, phrase] of DATES) {
+    try {
+      const rows = await sparql(`SELECT ?dec (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:${dp} ?d . BIND(FLOOR(YEAR(?d) / 10) * 10 AS ?dec) } GROUP BY ?dec HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 8`);
+      for (const r of rows) {
+        const d = +r.dec.value;
+        if (!(d >= 1000 && d <= 2030)) continue;
+        specs.push({ key: "decade-" + dp.toLowerCase() + "-" + d, fam: "decade", text: `Name ${an(c)} ${phrase} ${d}s`, inner: `${A} ?item wdt:${dp} ?d0 . FILTER(YEAR(?d0) >= ${d} && YEAR(?d0) < ${d + 10})`, need: MIN_ANSWERS });
+      }
+      if (rows.length) break; // one kind of date per topic
+    } catch { /* try the next date kind */ }
+  }
+  // Women in people topics ("Name a female scientist").
+  if (people) {
+    try {
+      const n = +((await sparql(`SELECT (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item wdt:P21 wd:Q6581072 . }`))[0]?.n?.value || 0);
+      if (n >= MIN_ANSWERS) specs.push({ key: "female", fam: "gender", text: `Name a female ${c}`, inner: `${A} ?item wdt:P21 wd:Q6581072 .`, need: MIN_ANSWERS });
+    } catch { /* skip */ }
+  }
+  // "Got a sequel", "part of a series", "got an adaptation".
+  const HAS = { P156: `that got a sequel`, P179: `that's part of a series`, P4969: `that got an adaptation` };
+  try {
+    const rows = await sparql(`SELECT ?p (COUNT(DISTINCT ?item) AS ?n) WHERE { VALUES ?p { wdt:P156 wdt:P179 wdt:P4969 } ${anchor("item")} ?item ?p ?x . } GROUP BY ?p`);
+    for (const r of rows) {
+      const p = qidOf(r.p.value);
+      if (+r.n.value >= MIN_ANSWERS && HAS[p]) specs.push({ key: "has-" + p.toLowerCase(), fam: "has", text: `Name ${an(c)} ${HAS[p]}`, inner: `${A} FILTER EXISTS { ?item wdt:${p} ?any }`, need: MIN_ANSWERS });
+    }
+  } catch { /* skip */ }
+  // First-letter questions: cheap, endless variety ("Name a visual novel that starts with S").
+  try {
+    const rows = await sparql(`SELECT ?l (COUNT(DISTINCT ?item) AS ?n) WHERE { ${anchor("item")} ?item rdfs:label ?lab . FILTER(LANG(?lab)="en") BIND(UCASE(SUBSTR(STR(?lab), 1, 1)) AS ?l) } GROUP BY ?l HAVING(?n >= ${MIN_ANSWERS}) ORDER BY DESC(?n) LIMIT 12`);
+    for (const r of rows) {
+      const L = String(r.l.value);
+      if (!/^[A-Z0-9]$/.test(L)) continue;
+      specs.push({ key: "letter-" + L.toLowerCase(), fam: "letter", text: /\d/.test(L) ? `Name ${an(c)} whose title starts with a number` : `Name ${an(c)} that starts with ${L}`, inner: /\d/.test(L) ? `${A} ?item rdfs:label ?lb . FILTER(LANG(?lb)="en" && REGEX(STR(?lb), "^[0-9]"))` : `${A} ?item rdfs:label ?lb . FILTER(LANG(?lb)="en" && UCASE(SUBSTR(STR(?lb), 1, 1)) = "${L}")`, need: MIN_ANSWERS });
+    }
+  } catch { /* skip */ }
+  // Interleave families so a cap keeps variety, then drop duplicates.
+  const byFam = new Map();
+  for (const sp of specs) { if (!byFam.has(sp.fam)) byFam.set(sp.fam, []); byFam.get(sp.fam).push(sp); }
+  const mixed = [];
+  for (let k = 0; mixed.length < specs.length; k++) for (const list of byFam.values()) if (list[k]) mixed.push(list[k]);
+  const seenText = new Set();
+  const out = mixed.filter((s) => !seenText.has(s.text) && seenText.add(s.text)).slice(0, +t.maxQuestions || 40);
+  return { anchor: { id: cls, label: best.cand.label, desc: best.cand.desc, rel: best.r, n: best.n }, specs: out };
+}
+
+// One topic question: fetch answers for its pattern, rank them, and check it has enough.
+async function buildTopicQuestion(env, spec) {
+  const rows = await patternRows(spec.inner, 1, Math.min(300, spec.max || 250));
+  const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName };
+  const answers = await finishBuild(env, rows, spec.text, !!spec.playtest, report);
+  if (answers.length < spec.need) return { skipped: `only ${answers.length} answers (needs ${spec.need})` };
+  return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
+}
+
+export { MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, planTopic, buildTopicQuestion, playtest };

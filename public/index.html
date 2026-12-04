@@ -88,42 +88,23 @@ details ul{padding-left:20px;margin:8px 0}
 
 <section id="labView" class="hide">
 <div class="card"><h3>The Lab</h3>
-<p style="margin:0">This is where the prompt database lives, for any topic. Every answer has a tier (common, mid or deep cut). Once a prompt has been played enough, live pick counts take over from the tier. Prompts built from Wikidata also check unknown answers live during games.</p>
-<p class="note" id="labPerm">Loading…</p>
-<form id="signIn" class="row" style="margin-top:12px"><input id="siPass" type="password" autocomplete="current-password" placeholder="Editor password" aria-label="Editor password"><button class="ghost" style="flex:0 1 140px">Sign in</button></form>
-<p class="row hide" id="signedIn" style="margin-top:12px"><span class="note" id="siWho"></span><button class="ghost" id="signOut" style="flex:0 1 120px">Sign out</button></p></div>
+<p style="margin:0">Every topic and question in the game. Answers are ranked from best known to most obscure and split into five rarity tiers; once a question has been played enough, real pick counts shift the tiers. Questions are rebuilt from Wikidata by the repo's build (content/topics.json).</p>
+<p class="note" id="labPerm">Loading…</p></div>
 <div class="lab">
 <div>
-<div class="card"><input id="pSearch" placeholder="Search prompts" aria-label="Search prompts"><div class="plist" id="pList"></div></div>
-<div class="card"><h3 id="newPTitle">Suggest a prompt</h3>
-<form id="newP"><label>Prompt<input id="npText" maxlength="90" placeholder="Name a pasta shape"></label>
+<div class="card"><select id="pTopic" aria-label="Topic"></select><input id="pSearch" placeholder="Search questions" aria-label="Search questions" style="margin-top:8px"><div class="plist" id="pList"></div></div>
+<div class="card"><h3>Suggest a question</h3>
+<form id="newP"><label>Question<input id="npText" maxlength="90" placeholder="Name a pasta shape"></label>
 <label>Answers (comma separated)<input id="npAns" placeholder="penne, farfalle, orecchiette"></label>
 <button>Submit</button></form></div>
 </div>
 <div>
-<div class="card" id="pDetail"><div id="pHead"><p class="note">Pick a prompt to see its answers.</p></div><div id="ansT"></div>
-<form id="addAns" class="hide" style="margin-top:16px"><h3 id="addTitle" style="font-size:22px">Suggest an answer</h3>
+<div class="card" id="pDetail"><div id="pHead"><p class="note">Pick a question to see its answers.</p></div><div id="ansT"></div>
+<form id="addAns" class="hide" style="margin-top:16px"><h3 style="font-size:22px">Suggest an answer</h3>
 <div class="row"><label>Answer<input id="aaName" maxlength="40"></label><label>Other spellings (comma)<input id="aaAli" maxlength="120" placeholder="tung tung, sahur"></label></div>
-<div class="row"><label id="aaTierL">Tier<select id="aaTier"><option value="1">common</option><option value="2" selected>mid</option><option value="3">deep cut</option></select></label><button style="flex:0 1 160px">Add</button></div>
-<p class="note">Re-adding an existing answer merges the new spellings into it.</p></form></div>
-<div class="card hide" id="buildCard"><h3>Building</h3><div id="builds"></div></div>
-<div class="card"><h3>Review queue</h3><div id="queue"><p class="note">Nothing waiting.</p></div></div>
-<div class="card hide" id="wdCard"><h3>Build a prompt from Wikidata</h3>
-<p class="note" style="margin:0 0 10px">For any topic with a clear category (anime series, fast food chains, Pokémon, rappers, countries…). Answers and spellings come from Wikidata. Starting tiers come from how many Wikipedias cover each item.</p>
-<form id="wdFind" class="row"><input id="wdQ" placeholder="What kind of thing? e.g. anime television series" aria-label="Category to search"><button style="flex:0 1 110px">Find</button></form>
-<div id="wdClasses"></div>
-<form id="wdForm" class="hide" style="margin-top:12px"><p id="wdPicked" style="margin:0 0 10px;font-weight:600"></p>
-<label>Prompt<input id="wdText" maxlength="90"></label>
-<div class="row"><label>Max answers<input id="wdMax" type="number" min="20" max="500" value="200"></label><label>Min wiki links<input id="wdMin" type="number" min="0" max="200" value="3"></label></div>
-<label style="display:flex;gap:10px;align-items:center"><input id="wdSub" type="checkbox" style="width:22px;min-height:22px"> Include subtypes (broader, slower)</label>
-<label style="display:flex;gap:10px;align-items:center"><input id="wdBots" type="checkbox" checked style="width:22px;min-height:22px"> Run bot playtest (needs the free AI function)</label>
-<details><summary>Extra filter (advanced SPARQL)</summary><textarea id="wdExtra" rows="2" placeholder="?item wdt:P495 wd:Q17 .   # only things from Japan"></textarea></details>
-<div class="row" style="margin-top:10px"><button type="button" class="ghost" id="wdPrev">Preview</button><button id="wdSave">Save prompt</button></div>
-<div id="wdOut"></div></form></div>
-<div class="card hide" id="io"><h3>Bulk import / export</h3>
-<p class="note" style="margin:0 0 8px">Paste a JSON array such as <code>[{"text":"Name a…","answers":[{"name":"x","aliases":["y"],"tier":3},"plain answer"]}]</code>. A good workflow is to have an LLM draft 50 answers, delete the weak ones, then paste them here.</p>
-<textarea id="ioText" rows="6"></textarea>
-<div class="row" style="margin-top:10px"><button id="ioImport">Import</button><button class="ghost" id="ioExport">Copy all as JSON</button></div></div>
+<div class="row"><button style="flex:0 1 160px">Suggest</button></div></form></div>
+<div class="card hide" id="buildCard"><h3>Build log</h3><div id="builds"></div></div>
+<div class="card"><h3>Suggestions from players</h3><div id="queue"><p class="note">Nothing waiting.</p></div></div>
 </div></div>
 </section>
 </main>
@@ -191,49 +172,9 @@ const WD={
   return hit?{qid:hit.id,name:String(ok.get(hit.id)).slice(0,60)}:null}
 };
 
-/* ---------- rarity scoring: Wikipedia pageviews + bot playtest ---------- */
-async function pool(items,n,fn){let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;await fn(items[k],k)}}))}
-const PV={
- range(){const now=new Date(),end=new Date(now.getFullYear(),now.getMonth(),0),start=new Date(end.getFullYear()-1,end.getMonth()+1,1);
-  const f=(x,d)=>''+x.getFullYear()+String(x.getMonth()+1).padStart(2,'0')+String(d).padStart(2,'0')+'00';return[f(start,1),f(end,end.getDate())]},
- async views(title){const [a,b]=PV.range();try{const r=await fetch(`https://wikimedia.org/api/rest_v1/metrics/pageviews/per-article/en.wikipedia.org/all-access/user/${encodeURIComponent(title.replace(/ /g,'_'))}/monthly/${a}/${b}`);
-  if(!r.ok)return 0;const j=await r.json();return(j.items||[]).reduce((s,x)=>s+(x.views||0),0)}catch(e){return 0}},
- async byQid(qids){const out={};for(let i=0;i<qids.length;i+=80){const rows=await WD.sparql(`SELECT ?item ?title WHERE { VALUES ?item { ${qids.slice(i,i+80).map(q=>'wd:'+q).join(' ')} } ?a schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?title }`);
-  rows.forEach(r=>out[WD.qid(r.item.value)]=r.title.value)}return out},
- async byName(names){const out={};names=[...new Set(names.map(n=>String(n).replace(/[|#<>\[\]{}]/g,'').trim()).filter(Boolean))];
-  for(let i=0;i<names.length;i+=50){const b=names.slice(i,i+50);
-   const j=await(await fetch('https://en.wikipedia.org/w/api.php?action=query&format=json&origin=*&redirects=1&prop=pageprops&ppprop=disambiguation&titles='+encodeURIComponent(b.join('|')))).json();
-   const q=j.query||{},nm=new Map((q.normalized||[]).map(x=>[x.from,x.to])),rd=new Map((q.redirects||[]).map(x=>[x.from,x.to]));
-   const good=new Set(Object.values(q.pages||{}).filter(p=>!('missing' in p)&&!('invalid' in p)&&!(p.pageprops&&'disambiguation' in p.pageprops)).map(p=>p.title));
-   b.forEach(n=>{let t=nm.get(n)||n;t=rd.get(t)||t;if(good.has(t))out[n]=t})}return out}
-};
-const fmtN=n=>n>=1e6?(n/1e6).toFixed(1)+'M':n>=1e3?Math.round(n/1e3)+'k':String(n||0);
-async function scoreAnswers(text,answers,opt,prog){prog=prog||(()=>{});const A=answers.map(a=>({...a,aliases:[...(a.aliases||[])]}));
- prog('Finding Wikipedia articles…');
- const nq=A.filter(a=>!a.title&&/^Q\d+$/.test(a.qid||''));if(nq.length){const m=await PV.byQid(nq.map(a=>a.qid)).catch(()=>({}));nq.forEach(a=>{if(m[a.qid])a.title=m[a.qid]})}
- const nn=A.filter(a=>!a.title);if(nn.length){const tc=x=>x.replace(/\b\w/g,c=>c.toUpperCase());const m=await PV.byName(nn.map(a=>a.name)).catch(()=>({}));
-  const miss=nn.filter(a=>!m[a.name]);const m2=miss.length?await PV.byName(miss.map(a=>tc(a.name))).catch(()=>({})):{};nn.forEach(a=>{const t=m[a.name]||m2[tc(a.name)];if(t)a.title=t})}
- const wt=A.filter(a=>a.title);let done=0;await pool(wt,8,async a=>{a.pv=await PV.views(a.title);prog(`Pageviews ${++done}/${wt.length}`)});
- const rep={at:new Date().toLocaleDateString('en-CA'),total:A.length,wiki:wt.length};
- if(opt.bots&&db){prog('Bot playtest (about 20s)…');
-  try{const d=await API.req('POST','/playtest',{prompt:text});
-   const ans=(d.answers||[]).map(String).filter(Boolean).slice(0,120),dec=(d.decoys||[]).map(String).slice(0,20),P={answers:A},cnt={},miss={};let hit=0;
-   ans.forEach(t=>{const m=match(P,t);if(m){hit++;cnt[key(m.name)]=(cnt[key(m.name)]||0)+1}else{const k=norm(t);if(k)miss[k]=(miss[k]||0)+1}});
-   A.forEach(a=>a.bot=cnt[key(a.name)]||0);
-   rep.bots=ans.length;rep.coverage=ans.length?Math.round(100*hit/ans.length):0;rep.distinct=Object.keys(cnt).length+Object.keys(miss).length;
-   rep.missing=Object.entries(miss).sort((x,y)=>y[1]-x[1]).slice(0,12).map(x=>x[0]);rep.junk=dec.filter(t=>match(P,t)).slice(0,10);
-   if(WD.ok(opt.src)&&rep.missing.length){prog('Checking missing answers on Wikidata…');const real=[];
-    await pool(rep.missing.slice(0,8),4,async t=>{const v=await withTimeout(WD.verify(opt.src,t),6000).catch(()=>null);if(v)real.push(t)});rep.missingReal=real}
-  }catch(e){rep.botError=1}}
- const mP=Math.max(0,...A.map(a=>a.pv||0)),mB=Math.max(0,...A.map(a=>a.bot||0));
- const sc=A.map(a=>{const s=[];if(a.title&&mP>0)s.push(Math.log10((a.pv||0)+1)/Math.log10(mP+1));if(rep.bots&&mB>0)s.push(Math.sqrt((a.bot||0)/mB));return s.length?s.reduce((x,y)=>x+y)/s.length:null});
- const rk=A.map((a,i)=>[i,sc[i]]).filter(x=>x[1]!==null).sort((x,y)=>y[1]-x[1]),n=rk.length;
- rk.forEach(([i],r)=>{A[i].tier=r<Math.max(1,Math.round(n*.15))?1:r<Math.round(n*.5)?2:3});rep.ranked=n;
- return{answers:A,report:rep}}
-
 /* ---------- state ---------- */
 let roomNs;let db=null,user=null,canWrite=false,isAdmin=false,dbReady=false;
-let prompts=[],stats={},sugg=[];
+let prompts=[],stats={},sugg=[],topicsIdx=[],qcache=new Map(),buildLog=null; // prompts = question list without answers
 let R=null,G=null,host=null,lastR=-1,myLock=false,myVotes={y:[],n:[],d:0},sentSug=new Set();
 let nick=LS.get('dc-nick');
 
@@ -244,12 +185,11 @@ function soloRoom(){let pres={};const subs=new Set();const mk=()=>[{peer:'solo',
 
 const topicOf=p=>p.topic||'Other';
 const MIN_A=20;
-const playable=()=>prompts.filter(p=>p.active!==false&&(p.answers||[]).length>=MIN_A);
+const playable=()=>prompts.filter(p=>(p.n??(p.answers||[]).length)>=MIN_A);
 // A generated topic only shows in the lobby once it has at least MIN_Q playable questions.
 const MIN_Q=20;
-function topicCounts(){const m=new Map(),all=new Map();playable().forEach(p=>m.set(topicOf(p),(m.get(topicOf(p))||0)+1));prompts.forEach(p=>all.set(topicOf(p),(all.get(topicOf(p))||0)+1));return{m,all}}
-function topicList(){const {m}=topicCounts();return[...m].filter(([n,c])=>c>=MIN_Q).sort((a,b)=>b[1]-a[1])}
-function smallTopics(){const {m,all}=topicCounts();return[...all.keys()].map(n=>[n,m.get(n)||0]).filter(([n,c])=>c<MIN_Q)}
+function topicList(){return topicsIdx.filter(t=>t.questions>=MIN_Q).map(t=>[t.name,t.questions]).sort((a,b)=>b[1]-a[1])}
+function smallTopics(){return topicsIdx.filter(t=>t.questions<MIN_Q).map(t=>[t.name,t.questions])}
 let pickTopics=null;
 const players=()=>(R?R.peers():[]).filter(p=>p.presence&&p.presence.nick&&p.presence.role!=='spectator');
 const meP=()=>(R?R.peers():[]).find(p=>p.sameTab);
@@ -276,12 +216,19 @@ function pickRounds(pool,n){const played=new Set((LS.get('dc-played')||'').split
   for(let i=0;i<left.length;i++){const f=fam(left[i]),c=(used.get(f)||0)*10+(f===last?100:0)+(played.has(left[i].id)?15:0);if(c<bc){bc=c;best=i;if(c===0)break}}
   const p=left.splice(best,1)[0];out.push(p);used.set(fam(p),(used.get(fam(p))||0)+1)}
  LS.set('dc-played',[...out.map(p=>p.id),...[...played].filter(id=>!out.some(p=>p.id===id))].slice(0,500).join(','));return out}
-function startGame(){const sel=pickTopics&&pickTopics.size?pickTopics:null;const pool=playable().filter(p=>!sel||sel.has(topicOf(p)));
+async function startGame(){const sel=pickTopics&&pickTopics.size?pickTopics:null;const pool=playable().filter(p=>!sel||sel.has(topicOf(p)));
  if(!pool.length){toast(sel?'No questions in those topics yet. Pick another, or wait for them to finish building.':'No prompts yet.');return}
  host.g.tp=sel?[...sel]:[];
- host.order=pickRounds(pool,host.g.R).map(p=>p.id);host.g.R=host.order.length;host.scores={};host.g.sc=[];host.g.r=0;nextRound()}
+ const ids=pickRounds(pool,host.g.R).map(p=>p.id);toast('Loading questions…');
+ try{await loadQuestions(ids)}catch(e){toast("Couldn't load the questions, try again");return}
+ host.order=ids.filter(id=>qcache.has(id));if(!host.order.length){toast("Couldn't load the questions, try again");return}
+ host.g.R=host.order.length;host.scores={};host.g.sc=[];host.g.r=0;nextRound()}
+// Fetch question files (static, CDN-cached) and their live pick counts.
+async function loadQuestions(ids){const need=ids.filter(id=>!qcache.has(id));
+ await Promise.all(need.map(async id=>{const r=await fetch('/data/q/'+encodeURIComponent(id)+'.json');if(r.ok)qcache.set(id,await r.json())}));
+ if(db&&ids.length)try{const st=await API.req('GET','/stats?ids='+ids.map(encodeURIComponent).join(','));Object.assign(stats,st)}catch(e){}}
 function nextRound(){const g=host.g;if(g.r>=host.order.length){g.ph='final';g.left=0;pushG();return}
- host.prompt=prompts.find(p=>p.id===host.order[g.r])||prompts[0];host.stats=stats[host.prompt.id]||null;
+ host.prompt=qcache.get(host.order[g.r]);host.stats=stats[host.prompt.id]||null;
  g.r++;g.p=host.prompt.text;g.ph='answer';g.res=[];g.un=[];g.top=[];g.miss=[];pushG();startTimer(ANS_T,closeAnswers)}
 async function closeAnswers(){if(host.g.ph!=='answer')return;clearInterval(host.timer);const g=host.g,P=host.prompt;
  host.subs=players().map(p=>{const a=p.presence.a,list=(a&&a.r===g.r&&Array.isArray(a.t))?a.t:[];host.nicks[p.peer]=String(p.presence.nick).slice(0,16);
@@ -331,15 +278,9 @@ function W(fn){wq=wq.then(fn).catch(e=>toast(e&&e.status===403?"You don't have p
 function bumpStats(pid,keys){if(!db||!keys.length)return;W(()=>API.req('POST','/bump',{pid,keys}))}
 function addSuggestion(o){if(!db)return Promise.resolve(false);let ok=false;
  const row={kind:o.kind,pid:o.pid||null,ptext:o.ptext||null,text:String(o.text).slice(0,120),answers:o.answers?String(o.answers).slice(0,400):null,src:o.src||null,yes:o.yes??null,no:o.no??null,qid:o.qid||null,url:/^https:\/\//.test(o.url||'')?o.url:null};
- return W(async()=>{await API.req('POST','/suggestions',row);ok=true;loadAll()}).then(()=>ok)}
+ return W(async()=>{await API.req('POST','/suggestions',row);ok=true;loadSugg()}).then(()=>ok)}
 const clone=p=>JSON.parse(JSON.stringify(p));
-function savePrompt(p){return W(async()=>{await API.req('PUT','/prompts',{id:p.id,text:p.text,pack:p.pack||'custom',active:p.active!==false,answers:p.answers||[],source:p.source||null,report:p.report||null});await loadAll()})}
-function delRow(t,id){return W(async()=>{await API.req('DELETE','/'+t+'/'+encodeURIComponent(id));await loadAll()})}
-const newId=t=>(key(t).slice(0,24)||'p')+'-'+Math.random().toString(36).slice(2,7);
-function mergeAnswer(p,name,aliases,tier){const k=key(name);const ex=p.answers.find(a=>key(a.name)===k);
- if(ex){ex.aliases=[...new Set([...(ex.aliases||[]),...aliases])];if(tier)ex.tier=tier}else p.answers.push({name,aliases,tier:tier||2})}
-
-/* ---------- play rendering ---------- */
+/* ---------- play rendering ---------- *//* ---------- play rendering ---------- */
 let sig='';
 function render(){const s=screen();if(s.sig!==sig){sig=s.sig;$('#stage').innerHTML=s.html;bindStage()}dyn()}
 function screen(){
@@ -420,97 +361,41 @@ $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button'
  else if(a==='join'){const code=($('#code').value||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code)){toast('Codes are 4 letters');return}if(!roomNs){toast('Multiplayer is not available in this view');return}
   try{enter(await roomNs.join('dc-'+code.toLowerCase()),false,code)}catch(err){toast("Couldn't join that room")}}
  else if(a==='leave')leave();
- else if(a==='start'){host.g.R=+$('#rounds').value;startGame()}
+ else if(a==='start'){host.g.R=+$('#rounds').value;b.disabled=true;await startGame();b.disabled=false}
  else if(a==='next')nextRound();
  else if(a==='again'){host.g.ph='lobby';host.g.r=0;host.g.sc=[];pushG()}
  else if(a==='vdone'){myVotes.d=1;pres({v:{r:G.r,...myVotes}});b.disabled=true;b.textContent='Waiting for others…'}
  else if(a==='sug'){const ok=await addSuggestion({kind:'answer',pid:host?host.prompt.id:(prompts.find(p=>p.text===G.p)||{}).id||'',ptext:G.p,text:b.dataset.t,src:'player'});if(ok){sentSug.add(G.r+'|'+b.dataset.t);toast('Sent to the Lab for review');b.remove()}}
 });
 
-/* ---------- lab ---------- */
-let sel=null,headSig='';
-function srcLine(P){return WD.ok(P.source)?`<p class="note" style="margin:0 0 8px">Source: <a href="https://www.wikidata.org/wiki/${P.source.cls}" target="_blank" rel="noopener">Wikidata · ${esc(P.source.label||P.source.cls)} (${esc(P.source.cls)})</a>${P.report&&P.report.clsDesc?` · ${esc(P.report.clsDesc)}`:''}${P.source.extra?' · filtered':''}. Unknown answers are checked live.</p>`:'<p class="note" style="margin:0 0 8px">Hand-curated. Unknown answers go to a lobby vote.</p>'}
-function repLine(P){const r=P.report;if(!r)return '<p class="note" style="margin:0 0 8px">Not tested yet.</p>';
- const bad=(r.bots&&r.coverage<60)||(r.junk&&r.junk.length)||((P.answers||[]).length<MIN_A);
- return `<div class="q" style="margin:0 0 10px"><b>${bad?'Needs work':'Looks good'}</b> <span class="note">· tested ${esc(r.at)}</span><br>
- <small>${+r.total||0} answers · ${+r.wiki||0} found on Wikipedia${r.bots?` · bots covered ${+r.coverage}% of ${+r.bots} answers (${+r.distinct||0} different)`:r.botError?' · bot playtest unavailable':''}${r.junk&&r.junk.length?` · <b>accepted junk:</b> ${r.junk.map(esc).join(', ')}`:r.bots?' · no junk accepted':''}${(P.answers||[]).length<MIN_A?` · <b>fewer than ${MIN_A} answers, not playable</b>`:''}</small>
- ${r.missing&&r.missing.length?`<div class="chips">${r.missing.map(t=>isAdmin?`<button class="tier ${r.missingReal&&r.missingReal.includes(t)?'t1':'ghost'}" data-la="addmiss" data-t="${esc(t)}" title="Add as an answer">+ ${esc(t)}</button>`:`<span class="chip">${esc(t)}</span>`).join('')}</div><small class="note">Bot answers not in the list${r.missingReal&&r.missingReal.length?'. Green ones are confirmed real on Wikidata':''}.</small>`:''}</div>`}
-function permText(){return !db?(dbReady?'The game server could not be reached.':'Loading…'):isAdmin?"You're an editor: approve suggestions, edit tiers, build prompts and import packs.":editorOn?'Anyone can suggest prompts and answers. Editors sign in below with the editor password.':'This is the prompt library. Categories are managed in the repo (content/categories.json): ask Claude to add, remove or tweak one. Players can still suggest answers below.'}
+/* ---------- lab (read-only library) ---------- */
+let sel=null,headSig='',labTopic='';
+function srcLine(P){return WD.ok(P.source)?`<p class="note" style="margin:0 0 8px">Source: <a href="https://www.wikidata.org/wiki/${P.source.cls}" target="_blank" rel="noopener">Wikidata · ${esc(P.source.label||P.source.cls)}</a>. Unknown answers are checked live.</p>`:'<p class="note" style="margin:0 0 8px">Hand-made list. Unknown answers go to a lobby vote.</p>'}
+function permText(){return !dbReady?'Loading…':!prompts.length?"The question library couldn't be loaded.":`${prompts.length} questions in ${topicsIdx.length} topics · ${topicList().length} topics in the lobby${buildLog&&buildLog.built?' · built '+esc(new Date(buildLog.built).toLocaleDateString()):''}`}
 function renderLab(){$('#labPerm').textContent=permText();
- $('#newPTitle').textContent=isAdmin?'New prompt':'Suggest a prompt';$('#newP').classList.toggle('hide',!canWrite);
- $('#io').classList.toggle('hide',!isAdmin);$('#wdCard').classList.toggle('hide',!isAdmin);
- const q=norm($('#pSearch').value);const list=prompts.filter(p=>!q||norm(p.text).includes(q));
- $('#pList').innerHTML=list.length?list.map(p=>`<button data-p="${esc(p.id)}" aria-current="${p.id===sel}">${esc(p.text)}<small>${esc(topicOf(p))} · ${(p.answers||[]).length} answers · ${stats[p.id]?.total||0} picks${p.active===false?' · off':''}</small></button>`).join(''):`<p class="note">${dbReady?'No prompts yet.':'Loading…'}</p>`;
- const P=prompts.find(p=>p.id===sel);
- const hs=P?P.id+P.text+P.active+isAdmin+JSON.stringify(P.source||'')+JSON.stringify(P.report||''):'none';
- if(hs!==headSig){headSig=hs;$('#pHead').innerHTML=!P?'<p class="note">Pick a prompt to see its answers.</p>':isAdmin?`<div class="row"><input id="ptEdit" maxlength="90" value="${esc(P.text)}" aria-label="Prompt text"><button class="ghost" data-la="rename" style="flex:0 1 100px">Save</button></div>
-  <div class="row" style="margin:10px 0"><button class="ghost" data-la="toggle">${P.active===false?'Turn on':'Turn off'}</button><button class="ghost" data-la="delp">Delete prompt</button>${WD.ok(P.source)?'<button class="ghost" data-la="wdref">Refresh from Wikidata</button>':''}<button class="blue" data-la="score">Rescore &amp; playtest</button><button class="ghost" data-la="ai">Draft answers (AI + Wikipedia check)</button></div>${srcLine(P)}${repLine(P)}`:`<h3>${esc(P.text)}</h3>${srcLine(P)}${repLine(P)}`}
- $('#addAns').classList.toggle('hide',!P||!canWrite);$('#addTitle').textContent=isAdmin?'Add an answer':'Suggest an answer';$('#aaTierL').classList.toggle('hide',!isAdmin);
- if(P){const st=stats[P.id]?.counts||{};const TM=tiersOf(P,stats[P.id]);const A=(P.answers||[]).map((a,i)=>({...a,i,c:st[key(a.name)]||0,t:TM.get(P.answers[i])})).sort((a,b)=>a.t-b.t||b.c-a.c);
-  $('#ansT').innerHTML=`<table class="stack"><thead><tr><th>Answer</th><th>Tier</th><th style="text-align:right">Views/yr</th><th style="text-align:right">Bot picks</th><th style="text-align:right">Picks</th><th>Worth now</th>${isAdmin?'<th></th>':''}</tr></thead><tbody>${A.map(a=>`<tr><td><b>${esc(a.name)}</b>${/^Q\d+$/.test(a.qid||'')?` <a class="note" href="https://www.wikidata.org/wiki/${a.qid}" target="_blank" rel="noopener">wd</a>`:''}${(a.aliases||[]).length?`<br><small class="note">${esc(a.aliases.join(', '))}</small>`:''}</td>
-  <td>${(t=>isAdmin?`<button class="tier ${RT[t].c}" data-la="tier" data-i="${a.i}" title="Change tier">${RT[t].n}</button>`:`<span class="chip ${RT[t].c}">${RT[t].n}</span>`)(a.t)}</td><td class="n">${a.title?fmtN(a.pv):'—'}</td><td class="n">${P.report&&P.report.bots?(+a.bot||0):'—'}</td><td class="n">${a.c}</td><td class="n">${RT[a.t].p}</td>${isAdmin?`<td><button class="x" data-la="dela" data-i="${a.i}" aria-label="Delete ${esc(a.name)}">✕</button></td>`:''}</tr>`).join('')}</tbody></table>`}
+ const tsel=$('#pTopic'),opts='<option value="">All topics</option>'+topicsIdx.map(t=>`<option value="${esc(t.name)}">${esc(t.name)} (${t.questions})</option>`).join('');if(tsel.dataset.v!==opts){tsel.innerHTML=opts;tsel.dataset.v=opts;tsel.value=labTopic}
+ const q=norm($('#pSearch').value);const list=prompts.filter(p=>(!labTopic||topicOf(p)===labTopic)&&(!q||norm(p.text).includes(q))).slice(0,300);
+ $('#pList').innerHTML=list.length?list.map(p=>`<button data-p="${esc(p.id)}" aria-current="${p.id===sel}">${esc(p.text)}<small>${esc(topicOf(p))} · ${p.n} answers</small></button>`).join(''):`<p class="note">${dbReady?'No matching questions.':'Loading…'}</p>`;
+ const P=sel&&qcache.get(sel);$('#addAns').classList.toggle('hide',!P||!canWrite);
+ const hs=P?P.id:'none';if(hs!==headSig){headSig=hs;$('#pHead').innerHTML=!P?`<p class="note">${sel?'Loading…':'Pick a question to see its answers.'}</p>`:`<h3>${esc(P.text)}</h3>${srcLine(P)}`}
+ if(P){const st=stats[P.id]?.counts||{},TM=tiersOf(P,stats[P.id]);const A=(P.answers||[]).map((a,i)=>({...a,c:st[key(a.name)]||0,t:TM.get(P.answers[i])})).sort((a,b)=>a.t-b.t||b.c-a.c);
+  $('#ansT').innerHTML=`<table class="stack"><thead><tr><th>Answer</th><th>Tier</th><th style="text-align:right">Picks</th><th>Worth</th></tr></thead><tbody>${A.map(a=>`<tr><td><b>${esc(a.name)}</b>${/^Q\d+$/.test(a.qid||'')?` <a class="note" href="https://www.wikidata.org/wiki/${a.qid}" target="_blank" rel="noopener">wd</a>`:''}${(a.aliases||[]).length?`<br><small class="note">${esc(a.aliases.join(', '))}</small>`:''}</td><td><span class="chip ${RT[a.t].c}">${RT[a.t].n}</span></td><td class="n">${a.c}</td><td class="n">${RT[a.t].p}</td></tr>`).join('')}</tbody></table>`}
  else $('#ansT').innerHTML='';
- const pend=sugg;$('#queue').innerHTML=pend.length?pend.map(s=>`<div class="q"><small class="note">${s.kind==='prompt'?'New prompt':esc(s.ptext||'')}${s.src==='lobby'?` · lobby voted ${+s.yes||0}–${+s.no||0}`:s.src==='player'?' · player appeal':s.src==='wikidata'?' · verified on Wikidata':s.src==='ai'?' · AI draft, source checked':''}${/^https:\/\//.test(s.url||'')?` · <a href="${esc(s.url)}" target="_blank" rel="noopener">source</a>`:''}</small><div><b>${esc(s.text)}</b>${s.kind==='prompt'&&s.answers?`<br><small>${esc(s.answers)}</small>`:''}</div>
-  ${isAdmin?`<div class="row">${s.kind==='prompt'?`<button data-la="okp" data-s="${esc(s.id)}">Approve</button>`:[1,2,3].map(t=>`<button class="tier t${t}" data-la="oka" data-t="${t}" data-s="${esc(s.id)}">+ ${TNAME[t]}</button>`).join('')}<button class="ghost" data-la="rej" data-s="${esc(s.id)}">Reject</button></div>`:''}</div>`).join(''):'<p class="note">Nothing waiting.</p>'}
-$('#pSearch').oninput=renderLab;
-$('#labView').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.p){sel=b.dataset.p;renderLab();if(innerWidth<760)$('#pDetail').scrollIntoView({behavior:'smooth'});return}
- const a=b.dataset.la;if(!a)return;const P=prompts.find(p=>p.id===sel);
- if(a==='tier'&&P){const p=clone(P);const x=p.answers[+b.dataset.i];x.tier=x.tier%3+1;delete x.r;savePrompt(p)}
- else if(a==='dela'&&P){const p=clone(P);p.answers.splice(+b.dataset.i,1);savePrompt(p)}
- else if(a==='rename'&&P){const t=$('#ptEdit').value.trim();if(t){const p=clone(P);p.text=t;savePrompt(p).then(()=>toast('Saved'))}}
- else if(a==='toggle'&&P){const p=clone(P);p.active=p.active===false;savePrompt(p)}
- else if(a==='delp'&&P){if(b.dataset.sure){delRow('prompts',P.id);sel=null}else{b.dataset.sure=1;b.textContent='Tap again to delete'}}
- else if(a==='rej')delRow('suggestions',b.dataset.s);
- else if(a==='score'&&P){b.disabled=true;scoreAnswers(P.text,P.answers||[],{bots:true,src:P.source},m=>{b.textContent=m})
-   .then(({answers,report})=>{const p=clone(P);p.answers=answers;p.report=report;savePrompt(p);toast('Rescored: tiers updated')}).catch(()=>toast('Rescore failed, try again'))
-   .finally(()=>{b.disabled=false;b.textContent='Rescore & playtest'})}
- else if(a==='addmiss'&&P){const p=clone(P);mergeAnswer(p,b.dataset.t,[],2);if(p.report&&p.report.missing)p.report.missing=p.report.missing.filter(x=>x!==b.dataset.t);savePrompt(p);toast('Added. Rescore to set its tier.')}
- else if(a==='wdref'&&P){b.disabled=true;b.textContent='Refreshing…';WD.build(P.source).then(list=>{const p=clone(P);const before=p.answers.length;
-   list.forEach(x=>{if(!match(p,x.name))p.answers.push(x);else{const ex=match(p,x.name);ex.aliases=[...new Set([...(ex.aliases||[]),...x.aliases])].slice(0,12);if(!ex.qid)ex.qid=x.qid}});
-   savePrompt(p);toast((p.answers.length-before)+' new answers added')}).catch(e=>toast(e.message)).finally(()=>{b.disabled=false;b.textContent='Refresh from Wikidata'})}
- else if(a==='ai'&&P){b.disabled=true;b.textContent='Researching… (up to a minute)';
-   API.req('POST','/draft',{pid:P.id,prompt:P.text,existing:(P.answers||[]).map(x=>x.name).slice(0,150)})
-   .then(d=>{toast(`${d.added||0} answers with Wikipedia pages sent to the queue · ${d.dropped||0} dropped (no page found)`);loadSugg()})
-   .catch(e=>toast('AI drafting failed: '+((e&&e.message)||'try again'))).finally(()=>{b.disabled=false;b.textContent='Draft answers (AI + Wikipedia check)'})}
- else if(a==='oka'){const s=sugg.find(x=>x.id===b.dataset.s),T=s&&prompts.find(p=>p.id===s.pid);if(!T){toast('That prompt no longer exists');return}
-  const p=clone(T),mm=String(s.text).match(/^(.*?)\s*\((.*)\)$/);mergeAnswer(p,mm?mm[1]:s.text,mm?mm[2].split(',').map(x=>x.trim()).filter(Boolean):[],+b.dataset.t);if(/^Q\d+$/.test(s.qid||'')){const x=p.answers.find(z=>key(z.name)===key(mm?mm[1]:s.text));if(x)x.qid=s.qid}savePrompt(p);delRow('suggestions',s.id);toast('Added to “'+T.text+'”')}
- else if(a==='okp'){const s=sugg.find(x=>x.id===b.dataset.s);if(!s)return;const p={id:newId(s.text),text:s.text,pack:'custom',active:true,answers:[]};
-  String(s.answers||'').split(',').map(x=>x.trim()).filter(Boolean).forEach(n=>mergeAnswer(p,n,[],2));savePrompt(p);delRow('suggestions',s.id);toast('Prompt created')}
-});
-$('#addAns').onsubmit=e=>{e.preventDefault();const P=prompts.find(p=>p.id===sel);const n=$('#aaName').value.trim();if(!P||!n)return;
+ $('#queue').innerHTML=sugg.length?sugg.map(s=>`<div class="q"><small class="note">${s.kind==='prompt'?'New question':esc(s.ptext||'')}${s.src==='lobby'?` · lobby voted ${+s.yes||0}–${+s.no||0}`:s.src==='player'?' · player appeal':s.src==='wikidata'?' · verified on Wikidata':''}${/^https:\/\//.test(s.url||'')?` · <a href="${esc(s.url)}" target="_blank" rel="noopener">source</a>`:''}</small><div><b>${esc(s.text)}</b>${s.kind==='prompt'&&s.answers?`<br><small>${esc(s.answers)}</small>`:''}</div></div>`).join('')+'<p class="note">Tell Claude which ones to add to content/topics.json.</p>':'<p class="note">Nothing waiting.</p>'}
+function renderBuilds(){const sm=smallTopics(),bad=(buildLog?.entries||[]).filter(e=>e.status==='failed'||e.status==='skipped');
+ $('#buildCard').classList.toggle('hide',!sm.length&&!bad.length);
+ $('#builds').innerHTML=(sm.length?`<p class="note" style="margin-top:0"><b>Hidden from the lobby</b> (fewer than ${MIN_Q} questions with ${MIN_A}+ answers): ${sm.map(([n,c])=>esc(n)+' ('+c+')').join(', ')}</p>`:'')+
+  (bad.length?`<details><summary>${bad.filter(e=>e.status==='failed').length} failed · ${bad.filter(e=>e.status==='skipped').length} skipped</summary>${bad.slice(0,400).map(e=>`<div class="q"><b>${esc(e.topic)}</b> · ${esc(e.status)}<br><small>${esc(e.id)}: ${esc(e.msg||'')}</small></div>`).join('')}</details>`:'')}
+$('#pSearch').oninput=renderLab;$('#pTopic').onchange=e=>{labTopic=e.target.value;renderLab()};
+$('#labView').addEventListener('click',async e=>{const b=e.target.closest('button[data-p]');if(!b)return;sel=b.dataset.p;renderLab();
+ try{await loadQuestions([sel])}catch(x){}renderLab();if(innerWidth<760)$('#pDetail').scrollIntoView({behavior:'smooth'})});
+$('#addAns').onsubmit=e=>{e.preventDefault();const P=qcache.get(sel);const n=$('#aaName').value.trim();if(!P||!n)return;
  const ali=$('#aaAli').value.split(',').map(x=>x.trim()).filter(Boolean);
- if(isAdmin){const p=clone(P);mergeAnswer(p,n,ali,+$('#aaTier').value);savePrompt(p)}
- else addSuggestion({kind:'answer',pid:P.id,ptext:P.text,text:n+(ali.length?' ('+ali.join(', ')+')':''),src:'lab'}).then(ok=>ok&&toast('Suggested. An editor will review it.'));
+ addSuggestion({kind:'answer',pid:P.id,ptext:P.text,text:n+(ali.length?' ('+ali.join(', ')+')':''),src:'lab'}).then(ok=>ok&&toast('Suggested. Thanks!'));
  $('#aaName').value='';$('#aaAli').value=''};
 $('#newP').onsubmit=e=>{e.preventDefault();const t=$('#npText').value.trim(),ans=$('#npAns').value.trim();if(!t)return;
- if(isAdmin){const p={id:newId(t),text:t,pack:'custom',active:true,answers:[]};ans.split(',').map(x=>x.trim()).filter(Boolean).forEach(n=>mergeAnswer(p,n,[],2));savePrompt(p).then(()=>{sel=p.id;toast('Prompt created')})}
- else addSuggestion({kind:'prompt',text:t,answers:ans,src:'lab'}).then(ok=>ok&&toast('Suggested. An editor will review it.'));
+ addSuggestion({kind:'prompt',text:t,answers:ans,src:'lab'}).then(ok=>ok&&toast('Suggested. Thanks!'));
  $('#npText').value='';$('#npAns').value=''};
-$('#ioExport').onclick=()=>{const out=JSON.stringify(prompts.map(({id,updated,...r})=>r),null,1);$('#ioText').value=out;navigator.clipboard?.writeText(out).then(()=>toast('Copied'),()=>toast('Copy blocked. Select the text above instead.'))};
-$('#ioImport').onclick=()=>{let arr;try{arr=JSON.parse($('#ioText').value);if(arr&&arr.prompts)arr=arr.prompts;if(!Array.isArray(arr))throw 0}catch(e){toast("That isn't valid JSON");return}
- let n=0;arr.forEach(r=>{if(!r||!r.text)return;const ex=prompts.find(p=>norm(p.text)===norm(r.text));const p=ex?clone(ex):{id:newId(r.text),text:String(r.text).slice(0,90),pack:r.pack||'custom',active:true,answers:[]};
-  (r.answers||[]).forEach(a=>typeof a==='string'?mergeAnswer(p,a,[],2):a&&a.name&&mergeAnswer(p,String(a.name),(a.aliases||[]).map(String),[1,2,3].includes(+a.tier)?+a.tier:2));savePrompt(p);n++});
- toast('Importing '+n+' prompts…')};
-
-/* ---------- wikidata builder ---------- */
-let wdPick=null,wdList=null,wdRep=null;
-const wdSrc=()=>({type:'wikidata',cls:wdPick.id,label:wdPick.label,sub:$('#wdSub').checked,min:+$('#wdMin').value||0,max:+$('#wdMax').value||200,extra:$('#wdExtra').value.trim().slice(0,400)});
-$('#wdFind').onsubmit=async e=>{e.preventDefault();const q=$('#wdQ').value.trim();if(!q)return;$('#wdClasses').innerHTML='<p class="note">Searching…</p>';
- try{const r=await WD.search(q);$('#wdClasses').innerHTML=r.length?`<div class="plist">${r.map(x=>`<button type="button" data-wd="${esc(x.id)}" data-l="${esc(x.label)}">${esc(x.label)}<small>${esc(x.desc)} · ${esc(x.id)}</small></button>`).join('')}</div>`:'<p class="note">No matches. Try another word.</p>'}
- catch(err){$('#wdClasses').innerHTML='<p class="note">Wikidata could not be reached.</p>'}};
-$('#wdClasses').addEventListener('click',e=>{const b=e.target.closest('[data-wd]');if(!b)return;wdPick={id:b.dataset.wd,label:b.dataset.l};wdList=null;
- $('#wdPicked').textContent='Category: '+wdPick.label+' ('+wdPick.id+')';$('#wdText').value='Name a '+wdPick.label.toLowerCase();$('#wdForm').classList.remove('hide');$('#wdClasses').innerHTML='';$('#wdOut').innerHTML=''});
-['wdSub','wdMin','wdMax','wdExtra','wdBots'].forEach(id=>$('#'+id).addEventListener('change',()=>{wdList=null}));
-async function wdRun(){const st=m=>{$('#wdOut').innerHTML=`<p class="note">${esc(m)}</p>`};st('Querying Wikidata…');const raw=await WD.build(wdSrc());
- const sc=await scoreAnswers($('#wdText').value.trim()||('Name a '+wdPick.label),raw,{bots:$('#wdBots').checked,src:wdSrc()},st);wdList=sc.answers;wdRep=sc.report;
- const c=[1,2,3].map(t=>wdList.filter(x=>x.tier===t).length);
- $('#wdOut').innerHTML=wdList.length?`<p class="note">${wdList.length} answers · ${c[0]} common · ${c[1]} mid · ${c[2]} deep cut · ranked by Wikipedia views${wdRep.bots?` + ${wdRep.bots} bot answers (bots covered ${wdRep.coverage}%)`:''}</p><div class="chips">${wdList.slice(0,45).map(x=>`<span class="chip t${x.tier}">${esc(x.name)}</span>`).join('')}${wdList.length>45?'<span class="note">…</span>':''}</div>`:'<p class="note">No results. Lower “Min wiki links”, turn on subtypes, or pick a different category.</p>';return wdList}
-$('#wdPrev').onclick=()=>{if(wdPick)wdRun().catch(e=>{$('#wdOut').innerHTML=`<p class="note">${esc(e.message)}</p>`})};
-$('#wdForm').onsubmit=async e=>{e.preventDefault();if(!wdPick)return;const t=$('#wdText').value.trim();if(!t){toast('Write the prompt first');return}
- try{const list=wdList||await wdRun();if(!list.length)return;const p={id:newId(t),text:t,pack:'custom',active:true,answers:list,source:wdSrc(),report:wdRep};
-  await savePrompt(p);sel=p.id;toast('Saved with '+list.length+' answers');$('#wdForm').classList.add('hide');wdPick=null;wdList=null;renderLab()}
- catch(err){$('#wdOut').innerHTML=`<p class="note">${esc(err.message)}</p>`}};
 
 /* ---------- tabs ---------- */
 function tab(lab){$('#play').classList.toggle('hide',lab);$('#labView').classList.toggle('hide',!lab);$('#tabPlay').setAttribute('aria-pressed',!lab);$('#tabLab').setAttribute('aria-pressed',lab);if(lab)renderLab();try{history.replaceState(null,'',lab?'#lab':'#play')}catch(e){}}
@@ -537,21 +422,13 @@ function wsRoom(name){const code=String(name).replace(/^dc-/,'');return new Prom
   peers:view,onPeers(f,e){subs.add(f);if(e)errs.add(e);queueMicrotask(()=>f({peers:view()}));return()=>subs.delete(f)},
   leave(){closed=true;subs.clear();clearTimeout(tt);try{ws.close()}catch(e){}return Promise.resolve()}};
  connect();setTimeout(()=>{if(!done){done=true;closed=true;try{ws.close()}catch(e){}rej(new Error('timeout'))}},10000)})}
-let dataV=-1,builds=[],editorOn=false;
-async function loadAll(){const d=await API.req('GET','/data');dataV=d.v;
- prompts=(d.prompts||[]).map(x=>({...x,answers:x.answers||[]})).sort((a,b)=>String(a.text).localeCompare(b.text));
- stats=d.stats||{};sugg=d.suggestions||[];builds=d.builds||[];dbReady=true;renderBuilds();renderLab();render()}
-function renderBuilds(){const sm=smallTopics();$('#buildCard').classList.toggle('hide',!builds.length&&!sm.length);$('#buildCard h3').textContent=builds.some(b=>b.status==='pending'||b.status==='building')?'Building':'Build log';
- $('#builds').innerHTML=builds.map(b=>`<div class="q"><b>${esc(b.id.replace(/^topic:/,'Topic: '))}</b> · ${b.status==='failed'?'<b>failed</b>':b.status==='done'?'planned':esc(b.status)}${b.error?`<br><small>${esc(b.error)}</small>`:''}</div>`).join('')+(builds.some(b=>b.status!=='failed')?'<p class="note">New categories build one at a time, a few seconds each. This page updates by itself.</p>':'')+(sm.length?`<p class="note"><b>Hidden from the lobby</b> (fewer than ${MIN_Q} questions with ${MIN_A}+ answers so far): ${sm.map(([n,c])=>esc(n)+' ('+c+')').join(', ')}</p>`:'')}
-async function checkEditor(){isAdmin=false;const who=await API.req('GET','/whoami').catch(()=>({}));editorOn=!!who.configured;if(editorOn&&API.key()){const w=await API.req('GET','/whoami').catch(()=>({}));isAdmin=!!w.editor;if(!isAdmin)LS.set('dc-editor','')}
- $('#signIn').classList.toggle('hide',isAdmin||!editorOn);$('#signedIn').classList.toggle('hide',!isAdmin);$('#siWho').textContent=isAdmin?'Signed in as editor':'';headSig='';renderLab()}
-$('#signIn').onsubmit=async e=>{e.preventDefault();const pw=$('#siPass').value;if(!pw)return;LS.set('dc-editor',pw);await checkEditor();$('#siPass').value='';toast(isAdmin?'Signed in as editor':'Wrong password')};
-$('#signOut').onclick=()=>{LS.set('dc-editor','');checkEditor()};
-(async()=>{try{await loadAll();db=API;canWrite=true;roomNs={join:wsRoom}}catch(e){roomNs=null;dbReady=true}
- render();renderLab();checkEditor();
- setInterval(async()=>{if(document.hidden||!db)return;if($('#labView').classList.contains('hide')&&R)return;
-  try{const v=await API.req('GET','/version');if(v.v!==dataV)loadAll()}catch(e){}},15000);
- setInterval(()=>{if(builds.some(b=>b.status==='pending'||b.status==='building'))loadAll().catch(()=>{})},5000);
+async function loadIndex(){const r=await fetch('/data/index.json',{cache:'no-cache'});if(!r.ok)throw new Error('index '+r.status);const d=await r.json();
+ topicsIdx=d.topics||[];prompts=(d.questions||[]).slice();if(d.minAnswers)window.MIN_A_SRV=d.minAnswers;dbReady=true}
+async function loadSugg(){try{sugg=await API.req('GET','/suggestions')}catch(e){}renderLab()}
+async function loadLog(){try{const r=await fetch('/data/build-log.json',{cache:'no-cache'});if(r.ok)buildLog=await r.json()}catch(e){}renderBuilds();renderLab()}
+(async()=>{try{await loadIndex()}catch(e){dbReady=true}
+ try{await API.req('GET','/whoami');db=API;canWrite=true;roomNs={join:wsRoom}}catch(e){roomNs=null}
+ render();renderLab();loadLog();loadSugg();
 })();
 }
 </script>

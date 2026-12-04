@@ -110,3 +110,12 @@ In the lobby, the host picks topics, and rounds draw only from those. Rounds nev
 - **AI:** the Workers AI free allowance covers roughly 15 bot playtests a day with the default 70B model. Switch to a smaller model for more.
 - **Rooms:** idle rooms hibernate and cost nothing.
 - **Over a limit:** if you exceed a free limit, requests fail until the daily reset. You are never billed on the free plan.
+
+## How it's built and served
+
+- **GitHub Actions** (`.github/workflows/build-questions.yml`) runs `node scripts/build.mjs` whenever `content/` changes, weekly, or on demand (Actions → Build questions → Run workflow; tick *force* to rebuild everything, or list topic ids in *only*). It queries Wikidata and Wikipedia, then commits the results.
+- Only changed questions are rebuilt (a hash of each question's definition), and answers are refreshed every 30 days.
+- Output is static: `public/data/index.json` (topic and question list, no answers), `public/data/q/<id>.json` (one file per question) and `public/data/build-log.json`. Cloudflare serves these from its CDN.
+- The lobby loads just the index. The host downloads only the questions picked for that game.
+- The Worker (`src/worker.js`) handles only game rooms, pick counts (`/api/stats?ids=`, `/api/bump`) and player suggestions. Its work doesn't grow with the number or size of questions.
+- Optional repo secrets `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` turn on the AI playtest during builds.

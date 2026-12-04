@@ -1,0 +1,189 @@
+// Build every question from content/topics.json into static files the game serves from Cloudflare's CDN:
+//   public/data/index.json      small list of topics and questions (what the lobby loads)
+//   public/data/q/<id>.json     one question with its ranked answers (fetched only when a game uses it)
+//   public/data/build-log.json  what was built, skipped or failed, and why
+// Runs in GitHub Actions. Incremental: a question is rebuilt only if its definition changed or it is older
+// than REFRESH_DAYS (so popularity stays current). Run locally with: node scripts/build.mjs
+import fs from "node:fs";
+import path from "node:path";
+import {
+  MIN_ANSWERS, hash, slug, nkey, manualAnswers, applyOverrides, buildWikidata, planTopic, buildTopicQuestion,
+} from "../src/build-lib.js";
+
+const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
+const OUT = path.join(ROOT, "public", "data");
+const QDIR = path.join(OUT, "q");
+const REFRESH_DAYS = +(process.env.REFRESH_DAYS || 30);
+const MIN_QUESTIONS = 20; // a topic shows in the lobby once it has this many playable questions
+const CONCURRENCY = +(process.env.CONCURRENCY || 3); // Wikidata allows a few parallel queries per client
+const FORCE = process.env.FORCE === "1";
+const ONLY = (process.env.ONLY || "").split(",").filter(Boolean); // rebuild just these topic ids
+const env = { AI_API_KEY: process.env.AI_API_KEY, AI_BASE_URL: process.env.AI_BASE_URL, AI_MODEL: process.env.AI_MODEL };
+
+const content = JSON.parse(fs.readFileSync(path.join(ROOT, "content", "topics.json"), "utf8"));
+fs.mkdirSync(QDIR, { recursive: true });
+const readJSON = (f, d) => { try { return JSON.parse(fs.readFileSync(f, "utf8")); } catch { return d; } };
+const PLANS = path.join(ROOT, "build", "plans.json"); // topic plans: build-time only, not served
+const prev = readJSON(path.join(OUT, "index.json"), { questions: [] });
+const prevQ = new Map(prev.questions.map((q) => [q.id, q]));
+const prevSkip = new Map((prev.skipped || []).map((q) => [q.id, q])); // questions dropped last time, and why
+const prevPlans = readJSON(PLANS, {});
+const now = Date.now(), fresh = (at) => !FORCE && at && now - Date.parse(at) < REFRESH_DAYS * 864e5;
+const today = new Date().toISOString().slice(0, 10);
+
+const log = [];
+const note = (topic, id, status, msg) => { log.push({ topic, id, status, msg }); console.log(`[${status}] ${topic} / ${id}${msg ? " - " + msg : ""}`); };
+
+async function pool(items, n, fn) {
+  let i = 0;
+  await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; await fn(items[k], k); } }));
+}
+
+// Keep the per-question file small: name, aliases, popularity rank (r), tier hint, Wikidata id.
+const slim = (answers) => answers.map((a) => {
+  const o = { name: a.name };
+  if (a.aliases && a.aliases.length) o.aliases = a.aliases;
+  if (typeof a.r === "number") o.r = a.r;
+  if (a.tier) o.tier = a.tier;
+  if (a.qid) o.qid = a.qid;
+  return o;
+});
+
+const index = { v: today, built: new Date().toISOString(), minAnswers: MIN_ANSWERS, minQuestions: MIN_QUESTIONS, topics: [], questions: [], skipped: [] };
+const plans = {};
+const keep = new Set();
+const considered = new Set(); // every question/topic id in the current content, for the log
+
+function save(meta, q) {
+  fs.writeFileSync(path.join(QDIR, meta.id + ".json"), JSON.stringify(q));
+  keep.add(meta.id);
+  index.questions.push(meta);
+}
+// Remember a dropped question (too few answers, duplicate) so unchanged ones aren't rebuilt every run.
+function skip(topic, id, h, msg) { index.skipped.push({ id, h, at: today, msg }); note(topic, id, "skipped", msg); }
+function reuseSkip(topic, id, h) {
+  const s = prevSkip.get(id);
+  if (!s || s.h !== h || !fresh(s.at)) return false;
+  index.skipped.push(s); note(topic, id, "skipped", s.msg + " (cached)"); return true;
+}
+function reuse(old) {
+  if (!old || !fs.existsSync(path.join(QDIR, old.id + ".json"))) return false;
+  keep.add(old.id);
+  index.questions.push(old);
+  return true;
+}
+
+for (const t of content.topics || []) {
+  const skipTopic = ONLY.length && !ONLY.includes(t.id);
+  const jobs = [];
+  // Extra questions: hand-made or single Wikidata lists.
+  considered.add("topic:" + t.id);
+  for (const q of t.questions || []) {
+    considered.add(q.id);
+    const h = String(hash(JSON.stringify(q))), old = prevQ.get(q.id);
+    if ((skipTopic || (old && old.h === h && (q.answers || fresh(old.at)))) && reuse(old)) continue;
+    if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
+    jobs.push(async () => {
+      try {
+        let built;
+        if (q.answers) {
+          built = { answers: applyOverrides(manualAnswers(q), q), report: { at: today, total: 0 }, source: null };
+        } else {
+          built = await buildWikidata(env, q);
+        }
+        const n = built.answers.length;
+        if (n < MIN_ANSWERS) { skip(t.name, q.id, h, `only ${n} answers (needs ${MIN_ANSWERS})`); return; }
+        save({ id: q.id, text: q.text, topic: t.name, topicId: t.id, n, h, at: today, origin: "extra" },
+          { id: q.id, text: q.text, topic: t.name, topicId: t.id, answers: slim(built.answers), source: built.source, report: built.report });
+        note(t.name, q.id, "built", `${n} answers`);
+      } catch (e) { note(t.name, q.id, "failed", String(e.message || e)); }
+    });
+  }
+  // Generated questions from the topic's Wikidata subject.
+  if (t.wikidata) {
+    const { questions, ...def } = t;
+    const ph = String(hash(JSON.stringify(def)));
+    let plan = prevPlans[t.id];
+    if (!skipTopic && (!plan || plan.h !== ph || !fresh(plan.at))) {
+      try {
+        const p = await planTopic(t);
+        plan = { h: ph, at: today, anchor: p.anchor, specs: p.specs };
+        note(t.name, "topic:" + t.id, "planned", `${p.specs.length} questions from ${p.anchor.label} (${p.anchor.id}, ${p.anchor.rel}, ${p.anchor.n} items)`);
+      } catch (e) {
+        note(t.name, "topic:" + t.id, "failed", String(e.message || e));
+        plan = prevPlans[t.id]; // keep last good plan, if any
+      }
+    }
+    if (plan) {
+      plans[t.id] = plan;
+      const seen = new Set();
+      for (const sp of plan.specs) {
+        const id = (t.id + "-" + slug(sp.key)).slice(0, 48).replace(/-$/, "");
+        if (seen.has(id)) continue;
+        seen.add(id);
+        considered.add(id);
+        const spec = { ...sp, topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
+        const h = String(hash(JSON.stringify(spec))), old = prevQ.get(id);
+        if ((skipTopic || (old && old.h === h && fresh(old.at))) && reuse(old)) continue;
+        if (reuseSkip(t.name, id, h)) continue;
+        jobs.push(async () => {
+          try {
+            const built = await buildTopicQuestion(env, spec);
+            if (built.skipped) { skip(t.name, id, h, `"${sp.text}": ${built.skipped}`); return; }
+            const n = built.answers.length;
+            save({ id, text: sp.text, topic: t.name, topicId: t.id, fam: sp.fam || "other", n, h, at: today, origin: "generated" },
+              { id, text: sp.text, topic: t.name, topicId: t.id, fam: sp.fam || "other", answers: slim(built.answers), source: built.source, report: built.report });
+            note(t.name, id, "built", `${n} answers`);
+          } catch (e) { note(t.name, id, "failed", String(e.message || e)); }
+        });
+      }
+    }
+  }
+  await pool(jobs, CONCURRENCY, (job) => job());
+}
+
+// Drop near-duplicate generated questions within a topic (answer lists > 85% the same).
+const ans = new Map();
+for (const q of index.questions) {
+  const f = readJSON(path.join(QDIR, q.id + ".json"), null);
+  ans.set(q.id, new Set((f?.answers || []).map((a) => nkey(a.name))));
+}
+const dropped = new Set();
+for (const t of content.topics || []) {
+  const qs = index.questions.filter((q) => q.topicId === t.id).sort((a, b) => (a.origin === "extra" ? -1 : 0) - (b.origin === "extra" ? -1 : 0) || b.n - a.n);
+  for (let i = 0; i < qs.length; i++) {
+    if (dropped.has(qs[i].id) || qs[i].origin !== "generated") continue;
+    for (let j = 0; j < i; j++) {
+      if (dropped.has(qs[j].id)) continue;
+      const A = ans.get(qs[i].id), B = ans.get(qs[j].id);
+      let both = 0; for (const k of A) if (B.has(k)) both++;
+      if (both / Math.max(1, A.size + B.size - both) > 0.85) { dropped.add(qs[i].id); skip(t.name, qs[i].id, qs[i].h, `"${qs[i].text}": same answers as "${qs[j].text}"`); break; }
+    }
+  }
+}
+index.questions = index.questions.filter((q) => !dropped.has(q.id));
+for (const id of dropped) keep.delete(id);
+
+// Topics: only playable ones show in the lobby.
+for (const t of content.topics || []) {
+  const n = index.questions.filter((q) => q.topicId === t.id && q.n >= MIN_ANSWERS).length;
+  index.topics.push({ id: t.id, name: t.name, questions: n, playable: n >= MIN_QUESTIONS });
+  if (n < MIN_QUESTIONS) note(t.name, "topic:" + t.id, "hidden", `${n} questions (needs ${MIN_QUESTIONS})`);
+}
+index.questions.sort((a, b) => a.topicId.localeCompare(b.topicId) || a.text.localeCompare(b.text));
+
+// Remove files for questions that no longer exist.
+for (const f of fs.readdirSync(QDIR)) if (f.endsWith(".json") && !keep.has(f.slice(0, -5))) fs.unlinkSync(path.join(QDIR, f));
+
+fs.writeFileSync(path.join(OUT, "index.json"), JSON.stringify(index));
+fs.mkdirSync(path.dirname(PLANS), { recursive: true });
+fs.writeFileSync(PLANS, JSON.stringify(plans));
+const prevLog = readJSON(path.join(OUT, "build-log.json"), { entries: [] });
+// Keep the latest reason for anything not rebuilt this time.
+const latest = new Map(prevLog.entries.map((e) => [e.id, e]));
+for (const e of log) latest.set(e.id, { ...e, at: today });
+const hidden = index.topics.filter((t) => !t.playable).map((t) => ({ topic: t.name, id: "topic:" + t.id, status: "hidden", msg: `${t.questions} questions (needs ${MIN_QUESTIONS})`, at: today }));
+const entries = [...latest.values()].filter((e) => considered.has(e.id) && e.status !== "built" && e.status !== "hidden" && !keep.has(e.id)).concat(hidden);
+fs.writeFileSync(path.join(OUT, "build-log.json"), JSON.stringify({ built: index.built, entries }, null, 1));
+const playable = index.topics.filter((t) => t.playable).length;
+console.log(`\nDone: ${index.questions.length} questions, ${playable}/${index.topics.length} topics playable.`);

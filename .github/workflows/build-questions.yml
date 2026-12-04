@@ -1,0 +1,39 @@
+name: Build questions
+on:
+  push:
+    branches: [main]
+    paths: ["content/**", "scripts/**", "src/build-lib.js", ".github/workflows/build-questions.yml"]
+  schedule:
+    - cron: "17 6 * * 1" # weekly refresh of Wikidata answers and popularity
+  workflow_dispatch:
+    inputs:
+      force: { description: "Rebuild every question", type: boolean, default: false }
+      only: { description: "Only rebuild these topic ids (comma separated)", required: false }
+permissions:
+  contents: write
+concurrency: { group: build-questions, cancel-in-progress: false }
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Build
+        env:
+          FORCE: ${{ inputs.force && '1' || '' }}
+          ONLY: ${{ inputs.only }}
+          AI_API_KEY: ${{ secrets.AI_API_KEY }}
+          AI_BASE_URL: ${{ secrets.AI_BASE_URL }}
+          AI_MODEL: ${{ secrets.AI_MODEL }}
+        run: node scripts/build.mjs
+      - name: Commit built files
+        run: |
+          git config user.name "question-builder"
+          git config user.email "actions@users.noreply.github.com"
+          git add public/data build
+          if git diff --cached --quiet; then echo "No changes"; exit 0; fi
+          git commit -m "Rebuild questions"
+          git pull --rebase origin main
+          git push

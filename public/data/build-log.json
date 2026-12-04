@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T08:15:42.255Z",
+ "built": "2026-12-04T08:14:50.278Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -37,20 +37,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Animals",
-   "id": "dinosaurs",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Animals",
-   "id": "cat-breeds",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Theology",
    "id": "heresies",
    "status": "failed",
@@ -62,13 +48,6 @@
    "id": "angels",
    "status": "failed",
    "msg": "no answers found for \"angel\" (tried Angel Q665157, Ángel Q2605655, Angel Q12648436)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Theology",
-   "id": "ecumenical-councils",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -89,7 +68,7 @@
    "topic": "War & Military",
    "id": "tanks",
    "status": "failed",
-   "msg": "only 8 answers for \"Name a tank\" (needs 20)",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -103,168 +82,63 @@
    "topic": "War & Military",
    "id": "empires",
    "status": "failed",
-   "msg": "no answers found for \"empire\" (tried Empire Distribution Q18149651, Empire Interactive Q2714179, Russian Empire Q34266)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "ideologies",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "us-agencies",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "forms-of-government",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "intl-orgs",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "constitutional-amendments",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Government",
    "id": "parliaments",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
    "topic": "Law",
    "id": "areas-of-law",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Law",
-   "id": "crimes",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Law",
-   "id": "trials",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Law",
-   "id": "law-schools",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Law",
-   "id": "lawyers",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Health & Medicine",
    "id": "antibiotics",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Health & Medicine",
    "id": "painkillers",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
    "topic": "Health & Medicine",
    "id": "vaccines",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name a vaccine\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Health & Medicine",
    "id": "antidepressants",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
    "topic": "Health & Medicine",
    "id": "medical-specialties",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
-   "id": "mental-disorders",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Health & Medicine",
    "id": "cancers",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
-   "id": "infectious-diseases",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
-   "id": "viruses",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
-   "id": "surgeries",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
-   "id": "physicians",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Health & Medicine",
-   "id": "epidemics",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name a type of cancer\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1367,27 +1241,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Food",
-   "id": "cheeses",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "desserts",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Food",
-   "id": "food-p495-japan",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Video Game Characters",
    "id": "gamechars-p1441-digimon-story-cyber-sleu",
    "status": "skipped",
@@ -1398,7 +1251,7 @@
    "topic": "Video Game Characters",
    "id": "gamechars-p1441-digimon-new-century",
    "status": "skipped",
-   "msg": "\"Name a video game character from Digimon New Century\": same answers as \"Name a video game character from the Digimon universe\"",
+   "msg": "\"Name a video game character from Digimon New Century\": same answers as \"Name a video game character from the Digimon universe\" (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1430,31 +1283,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Explorers",
-   "id": "explorers-p166-fellow-of-the-royal-socie",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Explorers",
-   "id": "explorers-letter-a",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Explorers",
-   "id": "explorers-p463-saint-petersburg-academy",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Soccer Players",
    "id": "footballers-p54-japan-men-s-national-footb",
    "status": "skipped",
-   "msg": "\"Name a soccer player who played for Japan men's national football team\": same answers as \"Name a soccer player from Japan\"",
+   "msg": "\"Name a soccer player who played for Japan men's national football team\": same answers as \"Name a soccer player from Japan\" (cached)",
    "at": "2026-12-04"
   },
   {
@@ -1466,51 +1298,65 @@
   },
   {
    "topic": "Soccer Players",
-   "id": "footballers-letter-a",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Soccer Players",
    "id": "footballers-p118-major-league-soccer",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Soccer Players",
-   "id": "footballers-p27-spain",
+   "topic": "Government",
+   "id": "topic:government",
+   "status": "planned",
+   "msg": "40 questions from political party (Q7278, instance, 1223 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "War & Military",
+   "id": "wars-letter-s",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Theology",
-   "id": "theology-p166-fellow-of-the-royal-socie",
+   "topic": "War & Military",
+   "id": "wars-letter-f",
    "status": "failed",
    "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Theology",
-   "id": "theology-letter-a",
+   "topic": "War & Military",
+   "id": "wars-decade-p580-1910",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Government",
+   "id": "government-letter-c",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Theology",
-   "id": "theology-p27-germany",
+   "topic": "Government",
+   "id": "government-p463-party-of-european-sociali",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Government",
+   "id": "government-p1142-democratic-socialism",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Theology",
-   "id": "theology-p39-cardinal",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "topic": "Law",
+   "id": "law-main",
+   "status": "skipped",
+   "msg": "\"Name a Supreme Court case\": same answers as \"Name a Supreme Court case in the United States\"",
    "at": "2026-12-04"
   },
   {
@@ -1535,31 +1381,17 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "War & Military",
-   "id": "topic:wars",
-   "status": "hidden",
-   "msg": "8 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Government",
-   "id": "topic:government",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Law",
    "id": "topic:law",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "15 questions (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Health & Medicine",
    "id": "topic:medicine",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "10 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

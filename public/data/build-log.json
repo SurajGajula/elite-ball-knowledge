@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T19:07:08.372Z",
+ "built": "2026-12-04T19:07:11.724Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -180,7 +180,7 @@
    "topic": "Nature",
    "id": "spices",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "only 0 answers for \"Name a spice\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -1094,17 +1094,45 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Jujutsu Kaisen",
-   "id": "topic:jujutsu-kaisen",
-   "status": "hidden",
-   "msg": "13 questions (needs 20)",
+   "topic": "Formula 1",
+   "id": "topic:f1",
+   "status": "planned",
+   "msg": "40 questions from Formula One driver (Q10841764, occupation, 915 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "The Human Body",
+   "id": "topic:body",
+   "status": "failed",
+   "msg": "not enough Wikidata items for \"organ\" (best: organ Q1444 any = 6)",
    "at": "2026-12-04"
   },
   {
    "topic": "Formula 1",
-   "id": "topic:f1",
+   "id": "f1-p54-mclaren",
+   "status": "skipped",
+   "msg": "\"Name a F1 driver who played for McLaren\": only 18 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Formula 1",
+   "id": "f1-p106-athlete",
+   "status": "skipped",
+   "msg": "\"Name a F1 driver who was also an athlete\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Formula 1",
+   "id": "f1-p27-united-kingdom",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Jujutsu Kaisen",
+   "id": "topic:jujutsu-kaisen",
    "status": "hidden",
-   "msg": "8 questions (needs 20)",
+   "msg": "13 questions (needs 20)",
    "at": "2026-12-04"
   }
  ]

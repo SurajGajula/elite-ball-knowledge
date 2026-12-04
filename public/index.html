@@ -114,6 +114,21 @@ button.chip:active{transform:none}
 .big{font-size:clamp(40px,11vw,64px)}
 .vote{display:flex;gap:8px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}.vote span{flex:1;font-weight:800;overflow-wrap:anywhere}
 .vote button{min-height:40px;padding:6px 14px}.vote button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+/* podium: 3rd, then 2nd, then 1st */
+.podium{display:grid;grid-template-columns:1fr 1.15fr 1fr;align-items:end;gap:8px;margin:18px 0 6px}
+.pod{display:flex;flex-direction:column;align-items:stretch;text-align:center;animation:rise .7s cubic-bezier(.2,1.3,.4,1) both;animation-delay:var(--d)}
+.pod-card{border-radius:12px;padding:12px 8px;display:flex;flex-direction:column;gap:2px;min-height:96px;justify-content:center;animation:flip .6s ease-out both;animation-delay:calc(var(--d) + .25s)}
+.pod-name{font-weight:800;font-size:15px;line-height:1.2;overflow-wrap:anywhere}
+.pod-pts{font:900 24px var(--wide);font-stretch:125%}
+.pod-tier{font-size:12px;font-weight:700;opacity:.9}
+.pod-who{font-size:13px;color:var(--mute);font-weight:600;margin:6px 0;min-height:1.4em;overflow-wrap:anywhere}
+.pod-step{background:var(--soft);border-radius:8px 8px 0 0;font:900 22px var(--wide);color:var(--mute);display:grid;place-items:center}
+.p1 .pod-step{height:84px;background:var(--ink);color:var(--bg)}.p2 .pod-step{height:58px}.p3 .pod-step{height:40px}
+.p1 .pod-card{min-height:124px;box-shadow:0 0 0 3px var(--bg),0 0 0 5px var(--t4)}.p1 .pod-pts{font-size:30px}.p1 .pod-name{font-size:17px}
+.p1{animation-name:rise1}
+@keyframes rise{from{opacity:0;transform:translateY(40px)}}
+@keyframes rise1{0%{opacity:0;transform:translateY(40px) scale(.9)}70%{transform:translateY(-6px) scale(1.04)}100%{opacity:1}}
+.you-got{font-size:16px;color:var(--mute);margin:10px 0 0;animation:rise .5s ease-out 2.4s both}.you-got b{color:var(--ink);font:900 18px var(--wide)}
 /* lab */
 .lab{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
 @media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}
@@ -145,7 +160,7 @@ details summary{cursor:pointer;font-weight:800;min-height:32px}
 <nav><button id="tabPlay" aria-pressed="true">Play</button><button id="tabLab" aria-pressed="false">Lab</button></nav></header>
 <dialog id="help"><h2>How to play</h2><p style="margin:0">You get a question with lots of right answers. Name as many as you can before time runs out. The more obscure the answer, the more it's worth.</p>
 <div class="tiers"><div class="r0">Common<b>10</b></div><div class="r1">Uncommon<b>25</b></div><div class="r2">Rare<b>50</b></div><div class="r3">Epic<b>100</b></div><div class="r4">Legendary<b>200</b></div></div>
-<ul><li>No limit on answers, and typos are fine.</li><li>If another player says the same answer, it's worth less for both of you. If everyone says it, it's worth nothing.</li>
+<ul><li>No limit on answers, and typos are fine. The host picks the round length.</li><li>If another player says the same answer, it's worth less for both of you. If everyone says it, it's worth nothing.</li>
 <li>Answers we don't know go to a lobby vote. If most say yes, it counts as Epic.</li></ul>
 <form method="dialog"><button style="width:100%">Got it</button></form></dialog>
 <main>
@@ -196,7 +211,7 @@ function tiersOf(P,st){const total=st?.total||0,c=TCACHE.get(P);if(c&&c.total===
  const m=new Map();sc.forEach(([i],k)=>{const q=n>1?k/(n-1):0;m.set(A[i],q<CUT[0]?0:q<CUT[1]?1:q<CUT[2]?2:q<CUT[3]?3:4)});
  TCACHE.set(P,{total,m});return m}
 function rarity(a,st,P){if(P){const t=tiersOf(P,st).get(a);if(t!=null)return t}const p=typeof a.r==='number'?a.r:(R_OF_TIER[a.tier]??.45);return p<.10?0:p<.30?1:p<.60?2:p<.85?3:4}
-const ANS_T=60,VOTE_T=20,MAX_ANS=500;
+const ANS_T=30,VOTE_T=20,MAX_ANS=500,TIMES=[20,30,45,60,90];let showAll=false;
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
@@ -296,7 +311,7 @@ async function loadQuestions(ids){const need=ids.filter(id=>!qcache.has(id));
  if(db&&ids.length)try{const st=await API.req('GET','/stats?ids='+ids.map(encodeURIComponent).join(','));Object.assign(stats,st)}catch(e){}}
 function nextRound(){const g=host.g;if(g.r>=host.order.length){g.ph='final';g.left=0;pushG();return}
  host.prompt=qcache.get(host.order[g.r]);host.stats=stats[host.prompt.id]||null;
- g.r++;g.p=host.prompt.text;g.ph='answer';g.res=[];g.un=[];g.top=[];g.miss=[];pushG();startTimer(ANS_T,closeAnswers)}
+ g.r++;g.p=host.prompt.text;g.ph='answer';g.res=[];g.un=[];g.top=[];g.miss=[];g.best=[];showAll=false;pushG();startTimer(g.T||ANS_T,closeAnswers)}
 async function closeAnswers(){if(host.g.ph!=='answer')return;clearInterval(host.timer);const g=host.g,P=host.prompt;
  host.subs=players().map(p=>{const a=p.presence.a,list=(a&&a.r===g.r&&Array.isArray(a.t))?a.t:[];host.nicks[p.peer]=String(p.presence.nick).slice(0,16);
   const seen=new Set(),items=[];for(const raw of list.slice(0,MAX_ANS)){const t=String(raw||'').trim().slice(0,40);if(!t)continue;const m=match(P,t),k=m?'m'+(key(m.name)||m.name):'u'+(key(t)||t);if(seen.has(k))continue;seen.add(k);items.push({t,m})}
@@ -330,6 +345,10 @@ function closeVotes(){if(!host||!['answer','vote','check'].includes(host.g.ph))r
  g.top=Object.entries(st).filter(([k])=>nm[k]).sort((a,b)=>b[1]-a[1]).slice(0,3).map(([k,c])=>[nm[k],c]);
  const said=new Set(host.subs.flatMap(s=>s.items.filter(x=>x.m).map(x=>key(x.m.name))));
  const TM=tiersOf(P,host.stats);g.miss=shuffle((P.answers||[]).filter(a=>TM.get(a)>=3&&!said.has(key(a.name))).map(a=>a.name)).slice(0,3);
+ // The round's best picks: highest-scoring answers (rarer first on ties), each answer once.
+ const bestMap=new Map();g.res.forEach(r=>r.it.forEach(x=>{if(x[2]<=0)return;const nm=x[1]||x[0],k=key(nm)||nm,b=bestMap.get(k);
+  if(b){if(!b[1].includes(r.nick))b[1].push(r.nick)}else bestMap.set(k,[nm,[r.nick],x[2],x[3][0]])}));
+ g.best=[...bestMap.values()].sort((a,b)=>b[2]-a[2]||b[3]-a[3]).slice(0,3);
  g.sc=Object.entries(host.scores).map(([p,v])=>[p,host.nicks[p]||'?',v]).sort((a,b)=>b[2]-a[2]);
  g.ph='reveal';g.left=0;g.un=[];pushG();
  for(let k=0;k<bump.length;k+=20)bumpStats(P.id,bump.slice(k,k+20));
@@ -350,6 +369,7 @@ const clone=p=>JSON.parse(JSON.stringify(p));
 /* ---------- play rendering ---------- *//* ---------- play rendering ---------- */
 let sig='';
 function render(){const s=screen();if(s.sig!==sig){sig=s.sig;$('#stage').innerHTML=s.html;bindStage()}dyn()}
+const prefR=()=>[3,5,8,10,15].includes(+LS.get('dc-rounds'))?+LS.get('dc-rounds'):5,prefT=()=>TIMES.includes(+LS.get('dc-time'))?+LS.get('dc-time'):ANS_T;
 const LOGO=[['D',0],['E',1],['E',2],['P',3],0,['C',4],['U',4],['T',4]];
 const logo=()=>`<div class="tiles" aria-label="Deep Cut">${LOGO.map((t,k)=>t?`<span class="tile r${t[1]}" style="--i:${k}" aria-hidden="true">${t[0]}<sup>${RT[t[1]].p}</sup></span>`:'<span class="tile gap"></span>').join('')}</div>`;
 const AVC=['#2b67d1','#23874a','#8240cc','#c2333a','#b9750a','#0e7c86','#5b5bd6','#a23d84'];
@@ -367,7 +387,8 @@ function screen(){
  if(G.ph==='lobby')return{sig:'lobby'+amHost+(amHost?'':JSON.stringify(G.tp||[])),html:`<div class="hero">${solo?`<h2>Solo practice</h2><p class="note">Play against the question bank. Your answers still count toward rarity.</p>`:`<p class="note" style="margin:0 0 6px">Game code</p><div class="code" aria-label="Game code ${esc(G.code)}">${[...G.code].map(c=>`<span class="tile">${esc(c)}</span>`).join('')}</div><p class="note" style="margin:0">Friends open this page and enter the code.</p>`}</div>
  <div class="card"><p class="label" style="margin-top:0">Players</p><div class="who-list" style="justify-content:flex-start" data-dyn="players"></div>
  ${amHost?`<p class="label">Topics</p><div class="chips" data-dyn="topics"></div>
- <p class="label">Rounds</p><div class="seg" id="roundSeg">${[3,5,8,10,15].map(n=>`<button type="button" data-rounds="${n}" aria-pressed="${n===5}">${n}</button>`).join('')}</div><input type="hidden" id="rounds" value="5">`:(G.tp&&G.tp.length?`<p class="label">Topics</p><div class="chips">${G.tp.map(t=>`<span class="chip on">${esc(t)}</span>`).join('')}</div>`:'<p class="label">Topics</p><p class="note" style="margin:0">Everything</p>')}</div>
+ <p class="label">Rounds</p><div class="seg">${[3,5,8,10,15].map(n=>`<button type="button" data-rounds="${n}" aria-pressed="${n===prefR()}">${n}</button>`).join('')}</div><input type="hidden" id="rounds" value="${prefR()}">
+ <p class="label">Time per round</p><div class="seg">${TIMES.map(n=>`<button type="button" data-time="${n}" aria-pressed="${n===prefT()}">${n}s</button>`).join('')}</div><input type="hidden" id="roundT" value="${prefT()}">`:(G.tp&&G.tp.length?`<p class="label">Topics</p><div class="chips">${G.tp.map(t=>`<span class="chip on">${esc(t)}</span>`).join('')}</div>`:'<p class="label">Topics</p><p class="note" style="margin:0">Everything</p>')}</div>
  <div class="stack2">${amHost?'<button data-act="start">Start game</button>':'<p class="note center" style="margin:0 0 6px">Waiting for the host to start…</p>'}<button class="ghost" data-act="leave">Leave</button></div>`};
  if(G.ph==='answer')return{sig:'ans'+G.r,html:`<div class="prompt"><div class="meta"><span>Round ${G.r} of ${G.R}</span><span data-dyn="locks"></span><span class="timer" data-dyn="timer"></span></div><h2>${esc(G.p)}</h2><div class="bar" data-dyn="bar"><i style="width:100%"></i></div></div>
  <form id="ansF"><div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Type an answer" aria-label="Add an answer"><button id="addB">Add</button></div>
@@ -383,12 +404,17 @@ function screen(){
   const board=`<div class="card"><h3>${fin?'Final scores':'Scores'}</h3><ol class="board">${G.sc.map((s,i)=>`<li class="${s[0]===me?'me':''}"><span class="n">${i+1}</span><span>${esc(s[1])}</span><b>${s[2]}</b></li>`).join('')}</ol></div>`;
   const acts=`<div class="stack2">${host?(fin?'<button data-act="again">Play again</button>':`<button data-act="next">${G.r>=G.R?'See final scores':'Next round'}</button>`):'<p class="note center" style="margin:0 0 6px">Waiting for the host…</p>'}<button class="ghost" data-act="leave">Leave</button></div>`;
   if(fin)return{sig:'final'+G.res.length,html:`<div class="hero">${logo()}<h2 class="big">${esc(G.sc[0]?.[1]||'Nobody')} wins</h2><p class="note">${G.sc[0]?G.sc[0][2]+' points over '+G.R+' rounds':''}</p></div>${board}${acts}`};
-  let k=0;const mine=G.res.filter(r=>r.peer===me),rest=G.res.filter(r=>r.peer!==me);
-  return{sig:G.ph+G.r+G.res.length,html:`<div class="prompt"><div class="meta"><span>Round ${G.r} of ${G.R}</span><span>Results</span></div><h2>${esc(G.p)}</h2></div>
-  <div class="legend">${RT.map(r=>`<span class="${r.c}">${r.n} ${r.p}</span>`).join('')}</div>
+  let k=0;const mine=G.res.filter(r=>r.peer===me),rest=G.res.filter(r=>r.peer!==me),best=G.best||[],myPts=mine[0]?.pts;
+  const order=[1,0,2].filter(i=>best[i]);
+  const podium=best.length?`<div class="podium" role="list" aria-label="Best picks this round">${order.map(i=>{const b=best[i],t=+b[3]||0;return `<div class="pod p${i+1}" role="listitem" style="--d:${[2,1,0][i]*0.8}s"><div class="pod-card r${t}"><span class="pod-name">${esc(b[0])}</span><span class="pod-pts">+${b[2]}</span><span class="pod-tier">${RT[t].n}</span></div><div class="pod-who">${esc(b[1].join(', '))}</div><div class="pod-step">${i+1}</div></div>`}).join('')}</div>`:'<p class="note center" style="margin:24px 0">Nobody scored this round.</p>';
+  return{sig:G.ph+G.r+G.res.length,html:`<div class="prompt" style="padding-bottom:6px"><div class="meta"><span>Round ${G.r} of ${G.R}</span><span>Best picks</span></div><h2>${esc(G.p)}</h2></div>
+  ${podium}
+  ${myPts!=null?`<p class="center you-got">You scored <b>+${myPts}</b> this round</p>`:''}
+  <div class="stack2" style="margin:14px 0 18px"><button class="ghost" data-act="all" aria-expanded="${showAll}">${showAll?'Hide everyone\'s picks':'See everyone\'s picks'}</button></div>
+  <div id="allPicks" class="${showAll?'':'hide'}"><div class="legend">${RT.map(r=>`<span class="${r.c}">${r.n} ${r.p}</span>`).join('')}</div>
   ${mine.concat(rest).map(r=>`<div class="res"><div class="res-h"><div><b>${esc(r.nick)}${r.peer===me?' (you)':''}</b><br><span>${r.it.length?`${r.it.filter(x=>x[2]>0).length} of ${r.it.length} scored`:'No answers'}</span></div><span class="pts">+${r.pts}</span></div>
   <div class="achs">${r.it.map(x=>achip(x,r.peer===me,k++)).join('')}</div></div>`).join('')}
-  ${G.top.length||G.miss.length?`<div class="card facts" style="margin-top:8px">${G.top.length?`<p><b>Most picked overall:</b> ${G.top.map(t=>esc(t[0])+' ('+t[1]+')').join(', ')}</p>`:''}${G.miss.length?`<p><b>Rare ones nobody said:</b> ${G.miss.map(esc).join(', ')}</p>`:''}</div>`:''}
+  ${G.top.length||G.miss.length?`<div class="card facts" style="margin-top:8px">${G.top.length?`<p><b>Most picked overall:</b> ${G.top.map(t=>esc(t[0])+' ('+t[1]+')').join(', ')}</p>`:''}${G.miss.length?`<p><b>Rare ones nobody said:</b> ${G.miss.map(esc).join(', ')}</p>`:''}</div>`:''}</div>
   ${board}${acts}`}}
  return{sig:'x',html:''}}
 let myAns=[],lastAns='';
@@ -403,7 +429,7 @@ function dyn(){if(!R){const ht=$('[data-dyn=hometopics]');if(ht){const tl=topicL
  const tc=$('[data-dyn=topics]');if(tc){const tl=topicList();if(!pickTopics&&tl.length){pickTopics=new Set(tl.some(t=>t[0]==='Visual Novels')?['Visual Novels']:[]);if(host&&host.g.ph==='lobby'){host.g.tp=[...pickTopics];pushG();return}}
   const html=tl.length?tl.map(([n,c])=>`<button type="button" class="chip ${pickTopics&&pickTopics.has(n)?'on':''}" data-topic="${esc(n)}" aria-pressed="${!!(pickTopics&&pickTopics.has(n))}">${esc(n)} <small>${c}</small></button>`).join('')+`<span class="note" style="width:100%;margin:2px 0 0">${pickTopics&&pickTopics.size?pickTopics.size+' picked':'Pick none to mix every topic'}</span>`:'<span class="note">Loading topics…</span>';if(tc.innerHTML!==html)tc.innerHTML=html}
  const t=$('[data-dyn=timer]');if(t&&G)t.textContent=G.left>0?'0:'+String(G.left).padStart(2,'0'):'';
- const bar=$('[data-dyn=bar]');if(bar&&G){const tot=G.ph==='vote'?VOTE_T:ANS_T,w=Math.max(0,Math.min(1,(G.left||0)/tot));bar.firstElementChild.style.width=(w*100)+'%';bar.classList.toggle('low',G.left>0&&G.left<=10)}
+ const bar=$('[data-dyn=bar]');if(bar&&G){const tot=G.ph==='vote'?VOTE_T:(G.T||ANS_T),w=Math.max(0,Math.min(1,(G.left||0)/tot));bar.firstElementChild.style.width=(w*100)+'%';bar.classList.toggle('low',G.left>0&&G.left<=Math.min(10,Math.round(tot/3)))}
  const lk=$('[data-dyn=locks]');if(lk&&G)lk.textContent=ps.length>1?ps.filter(p=>p.presence.a&&p.presence.a.r===G.r&&p.presence.a.l).length+' of '+ps.length+' done':'';
  if(G&&G.ph==='answer'){const i=$('#ans'),b=$('#addB'),d=$('#doneB');if(i&&b&&d){i.disabled=myLock||myAns.length>=MAX_ANS;b.disabled=i.disabled;d.textContent=myLock?'Wait, add more':'I\'m done'}
   const mn=$('[data-dyn=mine]');if(mn){const html=myAns.length?myAns.map((t,k)=>`<button type="button" data-rm="${k}" aria-label="Remove ${esc(t)}">${esc(t)}<span aria-hidden="true">✕</span></button>`).join('')+`<span class="count">${myAns.length} answer${myAns.length===1?'':'s'}</span>`:'';if(mn.innerHTML!==html)mn.innerHTML=html}}
@@ -411,7 +437,7 @@ function dyn(){if(!R){const ht=$('[data-dyn=hometopics]');if(ht){const tl=topicL
 let draftT;
 const sendAns=()=>pres({a:{r:G.r,t:myAns.slice(),l:myLock?1:0}});
 function bindStage(){
- if(G&&G.r!==lastR&&G.ph==='answer'){lastR=G.r;myLock=false;myVotes={y:[],n:[],d:0};myAns=[];pres({a:{r:G.r,t:[],l:0},v:null})}
+ if(G&&G.r!==lastR&&G.ph==='answer'){lastR=G.r;showAll=false;myLock=false;myVotes={y:[],n:[],d:0};myAns=[];pres({a:{r:G.r,t:[],l:0},v:null})}
  const f=$('#ansF');if(f){const i=$('#ans');if(!myLock)i.focus();
   f.onsubmit=e=>{e.preventDefault();const t=clean(i.value).trim().slice(0,40);if(!t||myLock)return;
    if(myAns.some(x=>(norm(x)||x)===(norm(t)||t))){toast('Already added');i.select();return}
@@ -419,7 +445,9 @@ function bindStage(){
    myAns=[...myAns,t];i.value='';sendAns();dyn();i.focus()}}
 }
 $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;
- if(b.dataset.rounds){$('#rounds').value=b.dataset.rounds;document.querySelectorAll('[data-rounds]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.dataset.rounds){$('#rounds').value=b.dataset.rounds;LS.set('dc-rounds',b.dataset.rounds);document.querySelectorAll('[data-rounds]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.dataset.time){$('#roundT').value=b.dataset.time;LS.set('dc-time',b.dataset.time);document.querySelectorAll('[data-time]').forEach(x=>x.setAttribute('aria-pressed',x===b));return}
+ if(b.dataset.act==='all'){showAll=!showAll;$('#allPicks').classList.toggle('hide',!showAll);b.setAttribute('aria-expanded',showAll);b.textContent=showAll?'Hide everyone\'s picks':'See everyone\'s picks';if(showAll)$('#allPicks').scrollIntoView({behavior:'smooth',block:'start'});return}
  if(b.dataset.topic){pickTopics=pickTopics||new Set();const n=b.dataset.topic;pickTopics.has(n)?pickTopics.delete(n):pickTopics.add(n);if(host){host.g.tp=[...pickTopics];pushG()}dyn();return}
  if(b.dataset.vote){const i=+b.dataset.i,v=b.dataset.vote,o=v==='y'?'n':'y';myVotes[o]=myVotes[o].filter(x=>x!==i);myVotes[v]=myVotes[v].includes(i)?myVotes[v].filter(x=>x!==i):[...myVotes[v],i];pres({v:{r:G.r,...myVotes}});dyn();return}
  if(b.dataset.rm!=null&&G&&G.ph==='answer'&&!myLock){myAns=myAns.filter((_,k)=>k!==+b.dataset.rm);sendAns();dyn();return}
@@ -432,7 +460,7 @@ $('#stage').addEventListener('click',async e=>{const b=e.target.closest('button'
  else if(a==='join'){const code=($('#code').value||'').trim().toUpperCase();if(!/^[A-Z]{4}$/.test(code)){toast('Codes are 4 letters');return}if(!roomNs){toast('Multiplayer is not available in this view');return}
   try{enter(await roomNs.join('dc-'+code.toLowerCase()),false,code)}catch(err){toast("Couldn't join that room")}}
  else if(a==='leave')leave();
- else if(a==='start'){host.g.R=+$('#rounds').value;b.disabled=true;await startGame();b.disabled=false}
+ else if(a==='start'){host.g.R=+$('#rounds').value;host.g.T=+$('#roundT').value||ANS_T;b.disabled=true;await startGame();b.disabled=false}
  else if(a==='next')nextRound();
  else if(a==='again'){host.g.ph='lobby';host.g.r=0;host.g.sc=[];pushG()}
  else if(a==='vdone'){myVotes.d=1;pres({v:{r:G.r,...myVotes}});b.disabled=true;b.textContent='Waiting for others…'}

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T17:43:43.392Z",
+ "built": "2026-12-04T19:06:18.449Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -1094,66 +1094,17 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Books & Literature",
-   "id": "topic:books",
-   "status": "hidden",
-   "msg": "1 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Religion & Belief",
-   "id": "topic:religions",
-   "status": "hidden",
-   "msg": "15 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Law",
-   "id": "topic:law",
-   "status": "hidden",
-   "msg": "16 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Drinks",
-   "id": "topic:drinks",
-   "status": "hidden",
-   "msg": "13 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "The Human Body",
-   "id": "topic:body",
-   "status": "hidden",
-   "msg": "5 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Ancient World",
-   "id": "topic:ancient",
-   "status": "hidden",
-   "msg": "6 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "History",
-   "id": "topic:history",
-   "status": "hidden",
-   "msg": "19 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Middle Ages",
-   "id": "topic:middleages",
-   "status": "hidden",
-   "msg": "14 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Jujutsu Kaisen",
    "id": "topic:jujutsu-kaisen",
    "status": "hidden",
    "msg": "13 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Formula 1",
+   "id": "topic:f1",
+   "status": "hidden",
+   "msg": "8 questions (needs 20)",
    "at": "2026-12-04"
   }
  ]

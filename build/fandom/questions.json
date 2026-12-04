@@ -2131,5 +2131,331 @@
   ],
   "notes": [],
   "n": 250
+ },
+ {
+  "id": "hp-ravenclaws",
+  "text": "Name a Ravenclaw",
+  "cats": [
+   "Category:Ravenclaws",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 156
+ },
+ {
+  "id": "hp-slytherins",
+  "text": "Name a Slytherin",
+  "cats": [
+   "Category:Slytherins",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 208
+ },
+ {
+  "id": "hp-gryffindors",
+  "text": "Name a Gryffindor",
+  "cats": [
+   "Category:Gryffindors",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 241
+ },
+ {
+  "id": "hp-hufflepuffs",
+  "text": "Name a Hufflepuff",
+  "cats": [
+   "Category:Hufflepuffs",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 170
+ },
+ {
+  "id": "hp-death-eaters",
+  "text": "Name a Death Eater or ally of Voldemort",
+  "cats": [
+   "Category:Death Eaters",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 36
+ },
+ {
+  "id": "hp-order",
+  "text": "Name a member or ally of the Order of the Phoenix",
+  "cats": [
+   "Category:First Order of the Phoenix",
+   "Category:Order of the Phoenix allies",
+   "Category:Battle of Hogwarts participants",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 135
+ },
+ {
+  "id": "hp-quidditch",
+  "text": "Name a Quidditch player",
+  "cats": [
+   "Category:Quidditch players",
+   "Category:Seekers",
+   "Category:Keepers",
+   "Category:Chasers",
+   "Category:Beaters",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 242
+ },
+ {
+  "id": "hp-deceased",
+  "text": "Name a Harry Potter character who died",
+  "cats": [
+   "Category:Deceased individuals",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 242
+ },
+ {
+  "id": "hp-ministry",
+  "text": "Name a Ministry of Magic employee",
+  "cats": [
+   "Category:British Ministry of Magic employees",
+   "Category:Aurors",
+   "Category:British Ministers for Magic",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 181
+ },
+ {
+  "id": "hp-creatures",
+  "text": "Name a magical creature from Harry Potter",
+  "cats": [
+   "Category:Beasts"
+  ],
+  "notes": [],
+  "n": 236
+ },
+ {
+  "id": "hp-potions",
+  "text": "Name a Harry Potter potion",
+  "cats": [
+   "Category:Potions"
+  ],
+  "notes": [],
+  "n": 201
+ },
+ {
+  "id": "hp-hogwarts",
+  "text": "Name a place at Hogwarts",
+  "cats": [
+   "Category:Hogwarts locations"
+  ],
+  "notes": [],
+  "n": 148
+ },
+ {
+  "id": "hp-objects",
+  "text": "Name a magical object from Harry Potter",
+  "cats": [
+   "Category:Magical objects"
+  ],
+  "notes": [],
+  "n": 250
+ },
+ {
+  "id": "hp-spells",
+  "text": "Name a Harry Potter spell",
+  "cats": [
+   "Category:Charms",
+   "Category:Curses",
+   "Category:Jinxes",
+   "Category:Hexes",
+   "Category:Transfiguration spells",
+   "Category:Healing magic",
+   "Category:Protective spells"
+  ],
+  "notes": [],
+  "n": 249
+ },
+ {
+  "id": "hp-sweets",
+  "text": "Name a wizarding sweet or treat",
+  "cats": [
+   "Category:Sweets"
+  ],
+  "notes": [],
+  "n": 117
+ },
+ {
+  "id": "hp-headmasters",
+  "text": "Name a Hogwarts headmaster or professor",
+  "cats": [
+   "Category:Hogwarts Headmasters and Headmistresses",
+   "Category:Professors",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 63
+ },
+ {
+  "id": "hp-shops",
+  "text": "Name a wizarding shop or business",
+  "cats": [
+   "Category:Shops",
+   "Category:Businesses"
+  ],
+  "notes": [],
+  "n": 250
+ },
+ {
+  "id": "hp-bertie-botts",
+  "text": "Name a Bertie Bott's Every Flavour Beans flavour",
+  "cats": [
+   "Category:Bertie Bott's Every Flavour Beans flavours"
+  ],
+  "notes": [],
+  "n": 81
+ },
+ {
+  "id": "hp-plants",
+  "text": "Name a magical plant",
+  "cats": [
+   "Category:Plants"
+  ],
+  "notes": [],
+  "n": 207
+ },
+ {
+  "id": "hp-pure-bloods",
+  "text": "Name a pure-blood wizard or witch",
+  "cats": [
+   "Category:Pure-bloods",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 191
+ },
+ {
+  "id": "hp-patronus",
+  "text": "Name a Patronus form",
+  "cats": [
+   "Category:Patronus forms"
+  ],
+  "notes": [],
+  "n": 158
+ },
+ {
+  "id": "hp-wizards",
+  "text": "Name a Harry Potter character",
+  "cats": [
+   "Category:Wizards",
+   "Category:Unidentified individuals",
+   "Category:Unidentified Hogwarts students",
+   "Category:Unidentified Gryffindors",
+   "Category:Unidentified Slytherins",
+   "Category:Unidentified Death Eaters",
+   "Category:Unidentified Hogwarts employees",
+   "Category:Unidentified non-magic people",
+   "Category:Unnamed family members"
+  ],
+  "notes": [],
+  "n": 249
+ },
+ {
+  "id": "hp-actors",
+  "text": "Name an actor from the Harry Potter films",
+  "cats": [
+   "Category:Harry Potter and the Philosopher's Stone actors",
+   "Category:Harry Potter and the Chamber of Secrets actors",
+   "Category:Harry Potter and the Prisoner of Azkaban actors",
+   "Category:Harry Potter and the Goblet of Fire actors",
+   "Category:Harry Potter and the Order of the Phoenix actors",
+   "Category:Harry Potter and the Half-Blood Prince actors",
+   "Category:Harry Potter and the Deathly Hallows: Part 1 actors",
+   "Category:Harry Potter and the Deathly Hallows: Part 2 actors"
+  ],
+  "notes": [],
+  "n": 248
  }
 ]

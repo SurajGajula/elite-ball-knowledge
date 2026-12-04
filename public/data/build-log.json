@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T06:28:57.362Z",
+ "built": "2026-12-04T06:39:25.732Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -781,13 +781,6 @@
   {
    "topic": "Horror & Halloween",
    "id": "horror-villains",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "K-pop",
-   "id": "kpop-groups",
    "status": "failed",
    "msg": "fetch failed",
    "at": "2026-12-04"
@@ -1724,13 +1717,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "K-pop",
-   "id": "topic:kpop",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Ancient World",
    "id": "topic:ancient",
    "status": "hidden",
@@ -1803,6 +1789,41 @@
   {
    "topic": "MMA",
    "id": "topic:mma",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Taylor Swift",
+   "id": "topic:taylor-swift",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Jujutsu Kaisen",
+   "id": "topic:jujutsu-kaisen",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "K-pop",
+   "id": "topic:kpop",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Disney Channel",
+   "id": "topic:disney-channel",
+   "status": "hidden",
+   "msg": "0 questions (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "NFL",
+   "id": "topic:nfl",
    "status": "hidden",
    "msg": "0 questions (needs 20)",
    "at": "2026-12-04"

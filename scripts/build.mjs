@@ -103,6 +103,14 @@ function reuse(old) {
 }
 
 const fandomLog = [];
+// A question that fails on a busy query service (429, 5xx, network) is tried once more at the end of the run,
+// more slowly. If it still fails, the last good version stays live instead of the question disappearing.
+const retryLater = [];
+function failed(topic, id, e, old, again) {
+  const m = String(e.message || e);
+  if (again && /\b(429|50\d)\b|fetch failed|timeout|aborted/i.test(m)) { retryLater.push(again); return; }
+  note(topic, id, "failed", m + (reuse(old) ? " (kept the last good version)" : ""));
+}
 for (const t of content.topics || []) {
   const skipTopic = ONLY.length && !ONLY.includes(t.id);
   const jobs = [];
@@ -118,7 +126,7 @@ for (const t of content.topics || []) {
     if (skipTopic || (FAST && !q.answers && !q.fandom)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
-    jobs.push(async () => {
+    const run = async (last) => {
       if (overBudget()) { reuse(old); deferred++; return; }
       try {
         let built;
@@ -136,8 +144,9 @@ for (const t of content.topics || []) {
         save({ id: q.id, text: q.text, ...nt, topic: t.name, topicId: t.id, n, h, at: today, origin: "extra" },
           { id: q.id, text: q.text, ...nt, topic: t.name, topicId: t.id, answers: slim(built.answers), source: built.source, report: built.report });
         note(t.name, q.id, "built", `${n} answers`);
-      } catch (e) { note(t.name, q.id, "failed", String(e.message || e)); }
-    });
+      } catch (e) { failed(t.name, q.id, e, old, last ? null : () => run(true)); }
+    };
+    jobs.push(() => run(false));
   }
   // Generated questions from the topic's Wikidata subject.
   if (t.wikidata) {
@@ -170,7 +179,7 @@ for (const t of content.topics || []) {
         if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;
         if (reuseSkip(t.name, id, h)) continue;
-        jobs.push(async () => {
+        const run = async (last) => {
           if (overBudget()) { reuse(old); deferred++; return; }
           try {
             const built = await buildTopicQuestion(env, spec);
@@ -180,12 +189,19 @@ for (const t of content.topics || []) {
             save({ id, text: sp.text, ...nt, topic: t.name, topicId: t.id, fam: sp.fam || "other", n, h, at: today, origin: "generated" },
               { id, text: sp.text, ...nt, topic: t.name, topicId: t.id, fam: sp.fam || "other", answers: slim(built.answers), source: built.source, report: built.report });
             note(t.name, id, "built", `${n} answers`);
-          } catch (e) { note(t.name, id, "failed", String(e.message || e)); }
-        });
+          } catch (e) { failed(t.name, id, e, old, last ? null : () => run(true)); }
+        };
+        jobs.push(() => run(false));
       }
     }
   }
   await pool(jobs, CONCURRENCY, (job) => job());
+}
+if (retryLater.length) {
+  // Over budget, each retry just keeps its last good version and counts as deferred for the next run.
+  console.log(`Retrying ${retryLater.length} questions that hit a busy query service…`);
+  if (!overBudget()) await new Promise((ok) => setTimeout(ok, 60000)); // let the rate limit reset
+  await pool(retryLater, 2, (job) => job());
 }
 
 // Drop near-duplicate generated questions within a topic (answer lists > 85% the same).

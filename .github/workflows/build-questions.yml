@@ -50,7 +50,7 @@ jobs:
         id: build
         env:
           BUDGET_MIN: "25"   # save every ~25 minutes so topics go live as they finish
-          CONCURRENCY: "6"
+          CONCURRENCY: "4"
           FORCE: ${{ inputs.force && '1' || '' }}
           ONLY: ${{ inputs.only }}
           AI_API_KEY: ${{ secrets.AI_API_KEY }}

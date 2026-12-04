@@ -1,18 +1,18 @@
 {
- "built": "2026-12-04T02:49:34.257Z",
+ "built": "2026-12-04T03:03:54.159Z",
  "entries": [
   {
    "topic": "Visual Novels",
    "id": "vn-from-other-works",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-anime-adaptations",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1343,6 +1343,258 @@
    "id": "punctuation",
    "status": "failed",
    "msg": "fetch failed",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-main",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-characters",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p123",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-based-on",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p31-video-game",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p495-japan",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p400-microsoft-windows",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p136-romance-adventure-game",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p123-sekai-project",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p840-japan",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-decade-p577-2010",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-has-p4969",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-letter-s",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p725",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-chars-series-digimon",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p31-video-game-series",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p400-macos",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p495-united-states",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p136-adventure-video-game",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p123-mangagamer",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-decade-p577-2020",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-has-p179",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-letter-t",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p178",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-chars-series-science-adventure",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p31-original-video-animation",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p400-linux",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p495-people-s-republic-of-chin",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p123-idea-factory",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p136-otome-game",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-decade-p577-2000",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-has-p156",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-letter-a",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p4969",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-chars-digimon-survive",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p31-fan-disc",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {

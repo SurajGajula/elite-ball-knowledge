@@ -7,7 +7,7 @@
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 102
+  "n": 155
  },
  {
   "id": "one-piece-zoan",
@@ -17,7 +17,7 @@
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 66
+  "n": 125
  },
  {
   "id": "one-piece-fruits",
@@ -30,17 +30,23 @@
    "Category:Non-Canon Devil Fruits"
   ],
   "notes": [],
-  "n": 150
+  "n": 153
  },
  {
   "id": "one-piece-captains",
   "text": "Name a pirate captain from One Piece",
   "cats": [
    "Category:Pirate Captains",
+   "Category:Four Emperors",
+   "Category:Seven Warlords of the Sea",
+   "Category:Former Pirate Captains",
    "Category:Non-Canon Characters"
   ],
-  "notes": [],
-  "n": 107
+  "notes": [
+   "\"Former Four Emperors\" not found",
+   "\"Former Seven Warlords of the Sea\" not found"
+  ],
+  "n": 142
  },
  {
   "id": "one-piece-whitebeard",
@@ -50,7 +56,7 @@
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 87
+  "n": 89
  },
  {
   "id": "one-piece-bigmom",
@@ -60,7 +66,7 @@
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 97
+  "n": 102
  },
  {
   "id": "one-piece-beasts",
@@ -70,7 +76,7 @@
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 94
+  "n": 98
  },
  {
   "id": "one-piece-donquixote",
@@ -80,7 +86,7 @@
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 30
+  "n": 34
  },
  {
   "id": "one-piece-roger",
@@ -130,7 +136,7 @@
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 246
+  "n": 247
  },
  {
   "id": "one-piece-swords",
@@ -198,13 +204,15 @@
  },
  {
   "id": "one-piece-dressrosa",
-  "text": "Name a character from Dressrosa",
+  "text": "Name a character from the Dressrosa arc",
   "cats": [
    "Category:Dressrosa Residents",
+   "Category:Dressrosa Saga Antagonists",
+   "Category:Riku Family",
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 30
+  "n": 71
  },
  {
   "id": "one-piece-villain-groups",
@@ -249,10 +257,13 @@
   "text": "Name a ship from One Piece",
   "cats": [
    "Category:Ships",
+   "Category:Pirate Ships",
+   "Category:Straw Hat Pirates' Ships",
+   "Category:Four Emperors' Ships",
    "Category:Non-Canon Ships"
   ],
   "notes": [],
-  "n": 52
+  "n": 106
  },
  {
   "id": "one-piece-doctors",
@@ -282,7 +293,7 @@
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 57
+  "n": 198
  },
  {
   "id": "one-piece-snipers",
@@ -298,21 +309,26 @@
   "id": "one-piece-df-users",
   "text": "Name a Devil Fruit user from One Piece",
   "cats": [
-   "Category:Devil Fruit Users",
+   "Category:Paramecia Devil Fruit Users",
+   "Category:Zoan Devil Fruit Users",
+   "Category:Logia Devil Fruit Users",
    "Category:Non-Canon Characters"
   ],
   "notes": [],
-  "n": 182
+  "n": 244
  },
  {
   "id": "one-piece-animals",
   "text": "Name an animal character from One Piece",
   "cats": [
    "Category:Animals",
-   "Category:Non-Canon Characters"
+   "Category:Pets",
+   "Category:Non-Canon Characters",
+   "Category:Non-Canon Animals",
+   "Category:Non-Canon Pets"
   ],
   "notes": [],
-  "n": 43
+  "n": 101
  },
  {
   "id": "one-piece-dwarves",
@@ -487,10 +503,11 @@
   "id": "bleach-shunpo",
   "text": "Name a Bleach character known for Shunpo",
   "cats": [
-   "Category:Shunpo Experts"
+   "Category:Shunpo Experts",
+   "Category:Shunpo Masters"
   ],
   "notes": [],
-  "n": 30
+  "n": 43
  },
  {
   "id": "bleach-swordsmen",
@@ -632,7 +649,7 @@
    "ask: [[Affiliation::Kumogakure]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 60
+  "n": 65
  },
  {
   "id": "naruto-ame",
@@ -722,7 +739,7 @@
    "ask: [[Classification::Sensor Type]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 63
+  "n": 64
  },
  {
   "id": "naruto-summons",
@@ -758,7 +775,7 @@
    "ask: [[Classification::Medical-nin]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 59
+  "n": 60
  },
  {
   "id": "naruto-kage",
@@ -767,7 +784,7 @@
    "ask: [[Ninja Rank::Kage]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 27
+  "n": 28
  },
  {
   "id": "naruto-anbu",
@@ -785,7 +802,7 @@
    "ask: [[Ninja Rank::Jōnin]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 127
+  "n": 129
  },
  {
   "id": "naruto-chunin",
@@ -794,7 +811,7 @@
    "ask: [[Ninja Rank::Chūnin]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 82
+  "n": 83
  },
  {
   "id": "naruto-academy",
@@ -821,7 +838,7 @@
    "ask: [[Chakra Nature::Fire Release]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 111
+  "n": 112
  },
  {
   "id": "naruto-water",
@@ -830,7 +847,7 @@
    "ask: [[Chakra Nature::Water Release]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 171
+  "n": 172
  },
  {
   "id": "naruto-wind",
@@ -848,7 +865,7 @@
    "ask: [[Chakra Nature::Lightning Release]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 99
+  "n": 101
  },
  {
   "id": "naruto-kekkei",
@@ -866,7 +883,7 @@
    "ask: [[Chakra Nature::Earth Release]][[Category:Characters]]"
   ],
   "notes": [],
-  "n": 124
+  "n": 125
  },
  {
   "id": "naruto-tools",

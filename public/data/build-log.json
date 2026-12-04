@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T09:39:06.285Z",
+ "built": "2026-12-04T10:07:04.918Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -164,13 +164,6 @@
   },
   {
    "topic": "Nature",
-   "id": "fruits",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Nature",
    "id": "flowers",
    "status": "failed",
    "msg": "only 7 answers for \"Name a flower\" (needs 20)",
@@ -187,7 +180,7 @@
    "topic": "Nature",
    "id": "spices",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 0 answers for \"Name a spice\" (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -198,66 +191,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Art & Architecture",
-   "id": "architects",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Art & Architecture",
-   "id": "cathedrals",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Brands & Business",
-   "id": "entrepreneurs",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Brands & Business",
    "id": "clothing-brands",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Brands & Business",
-   "id": "retailers",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Brands & Business",
-   "id": "banks",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Fashion & Style",
-   "id": "fashion-houses",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Fashion & Style",
-   "id": "shoes",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Fashion & Style",
-   "id": "garments",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "no answers found for \"clothing brand\" (tried Starlit Q132144208, Starlitla Q130906649, clothing brand Q133459332)",
    "at": "2026-12-04"
   },
   {
@@ -269,58 +206,16 @@
   },
   {
    "topic": "Fashion & Style",
-   "id": "hairstyles",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Fashion & Style",
-   "id": "models",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Fashion & Style",
    "id": "jewelry",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "History",
-   "id": "treaties",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "only 3 answers for \"Name a type of jewelry\" (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "History",
    "id": "revolutions",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "History",
-   "id": "speeches",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "History",
-   "id": "historical-periods",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "History",
-   "id": "assassinations",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "no answers found for \"revolution\" (tried Wii Q8079, Revolution Q3933966, Revolution Q60696841)",
    "at": "2026-12-04"
   },
   {
@@ -1125,42 +1020,119 @@
    "topic": "Nature",
    "id": "nature-p166-tree-of-the-year-hungary",
    "status": "skipped",
-   "msg": "\"Name a plant that won the Tree of the Year (Hungary)\": only 16 answers (needs 20)",
+   "msg": "\"Name a plant that won the Tree of the Year (Hungary)\": only 16 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Nature",
    "id": "nature-p166-tree-of-the-year-austria",
    "status": "skipped",
-   "msg": "\"Name a plant that won the Tree of the Year (Austria)\": only 17 answers (needs 20)",
+   "msg": "\"Name a plant that won the Tree of the Year (Austria)\": only 17 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Horror & Halloween",
    "id": "horror-p136-horror-film",
    "status": "skipped",
-   "msg": "\"Name a horror film horror movie\": same answers as \"Name a horror movie\"",
+   "msg": "\"Name a horror film horror movie\": same answers as \"Name a horror movie\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Art & Architecture",
    "id": "art-main",
    "status": "skipped",
-   "msg": "\"Name a painting\": same answers as \"Name a painting made with oil paint\"",
+   "msg": "\"Name a painting\": same answers as \"Name a painting made with oil paint\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Art & Architecture",
    "id": "art-chars-mona-lisa",
    "status": "skipped",
-   "msg": "\"Name a character from Mona Lisa\": only 17 answers (needs 20)",
+   "msg": "\"Name a character from Mona Lisa\": only 17 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Art & Architecture",
    "id": "art-p276-muse-e-d-orsay",
    "status": "skipped",
-   "msg": "\"Name a painting in Musée d'Orsay\": same answers as \"Name a painting in the collection of Musée d'Orsay\"",
+   "msg": "\"Name a painting in Musée d'Orsay\": same answers as \"Name a painting in the collection of Musée d'Orsay\" (cached)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Brands & Business",
+   "id": "topic:business",
+   "status": "planned",
+   "msg": "25 questions from public company (Q891723, instance, 286 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "topic:fashion",
+   "status": "planned",
+   "msg": "40 questions from fashion designer (Q3501317, occupation, 329 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Famous People",
+   "id": "topic:famous",
+   "status": "planned",
+   "msg": "40 questions from human (Q5, instance, 431 items)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "fashion-p166-knight-of-the-legion-of-h",
+   "status": "skipped",
+   "msg": "\"Name a fashion designer who won the Knight of the Legion of Honour\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "fashion-p106-rapper",
+   "status": "skipped",
+   "msg": "\"Name a fashion designer who was also a rapper\": only 18 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "fashion-p106-composer",
+   "status": "skipped",
+   "msg": "\"Name a fashion designer who was also a composer\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Fashion & Style",
+   "id": "fashion-p106-film-producer",
+   "status": "skipped",
+   "msg": "\"Name a fashion designer who was also a film producer\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Famous People",
+   "id": "famous-p463-royal-prussian-academy-of",
+   "status": "skipped",
+   "msg": "\"Name a famous person that's a member of Royal Prussian Academy of Sciences\": only 18 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Famous People",
+   "id": "famous-p166-fellow-of-the-royal-socie",
+   "status": "skipped",
+   "msg": "\"Name a famous person who won the Fellow of the Royal Society\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Famous People",
+   "id": "famous-p166-nobel-prize-in-literature",
+   "status": "skipped",
+   "msg": "\"Name a famous person who won the Nobel Prize in Literature\": only 19 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "History",
+   "id": "history-p31-egyptian-dynasty",
+   "status": "skipped",
+   "msg": "\"Name an egyptian dynasty\": same answers as \"Name a dynasty in Ancient Egypt\"",
    "at": "2026-12-04"
   },
   {
@@ -1206,31 +1178,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Brands & Business",
-   "id": "topic:business",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Fashion & Style",
-   "id": "topic:fashion",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Famous People",
-   "id": "topic:famous",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "History",
    "id": "topic:history",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "16 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

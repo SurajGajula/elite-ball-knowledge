@@ -350,7 +350,7 @@ function fandomAnswers(titles, people = true) {
     const out = new Set();
     const after = n.includes(":") ? n.split(":").pop().trim() : "";
     if (after) { out.add(after); out.add(after.replace(/\s+(technique|jutsu)$/i, "")); }
-    if (people) n.split(/[\s:]+/).map((w) => w.replace(/[.,]$/, "")).filter((w) => nkey(w).length >= 3 && !SMALL.has(norm(w))).forEach((w) => out.add(w));
+    if (people && !/'s\b/i.test(n)) n.split(/[\s:]+/).map((w) => w.replace(/[.,]$/, "")).filter((w) => nkey(w).length >= 3 && !SMALL.has(norm(w))).forEach((w) => out.add(w));
     else { const t = n.replace(/\s+(arc|saga|clan|village|pirates|island|kingdom|technique|jutsu)$/i, "").replace(/^(the|land of( the)?)\s+/i, ""); if (nkey(t).length >= 3) { out.add(t); if (/(technique|jutsu)$/i.test(n)) out.add(t + " Jutsu"); } }
     return [...out].filter((x) => nkey(x) && nkey(x) !== nkey(n));
   };

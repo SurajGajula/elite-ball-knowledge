@@ -227,14 +227,26 @@ const ANS_T=30,VOTE_T=20,MAX_ANS=500,TIMES=[20,30,45,60,90];let showAll=false;
 let toastT;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(toastT);toastT=setTimeout(()=>t.classList.remove('on'),2600)}
 const LS={get(k){try{return localStorage.getItem(k)||''}catch(e){return ''}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
 
-function lev(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){let p=d[0];d[0]=i;for(let j=1;j<=b.length;j++){const t=d[j];d[j]=Math.min(d[j]+1,d[j-1]+1,p+(a[i-1]===b[j-1]?0:1));p=t}}return d[b.length]}
-// Names written in the other order ("Unohana Retsu" for Retsu Unohana) count as the same answer.
-function match(P,text){const m=match1(P,text);if(m)return m;const w=norm(text).split(' ');return w.length===2?match1(P,w[1]+' '+w[0]):null}
-function match1(P,text){const k=key(text),A=P.answers||[];if(!k){const raw=String(text||'').trim();return raw?A.find(a=>[a.name,...(a.aliases||[])].includes(raw))||null:null}
- for(const a of A)if([a.name,...(a.aliases||[])].map(key).includes(k))return a;
- const dg=z=>z.replace(/\D/g,'');
- for(const a of A)for(const x of [a.name,...(a.aliases||[])].map(key)){const tol=x.length>=9?2:x.length>=5?1:0;if(tol&&dg(x)===dg(k)&&lev(k,x)<=tol)return a}
- return null}
+// Typo distance: insertions, deletions, substitutions and swapped neighbours ("Sasuek") each count as one.
+function lev(a,b,max=3){if(Math.abs(a.length-b.length)>max)return max+1;const m=a.length,n=b.length;let pp=null,p=Array.from({length:n+1},(_,j)=>j);
+ for(let i=1;i<=m;i++){const c=[i];let lo=i;for(let j=1;j<=n;j++){let v=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));if(pp&&i>1&&j>1&&a[i-1]===b[j-2]&&a[i-2]===b[j-1])v=Math.min(v,pp[j-2]+1);c[j]=v;if(v<lo)lo=v}
+  if(lo>max)return max+1;pp=p;p=c}return p[n]}
+// How many slips a name allows: none under 6 letters, 1 up to 9, 2 from 10, 3 from 15.
+// Doubled letters never count ("Lufy", "Grimjow"), the first letter must be right, and sequel
+// numbers must match, digits or Roman numerals ("GTA VI" is not "GTA V").
+const tolOf=x=>x.length>=15?3:x.length>=10?2:x.length>=6?1:0;
+const sq=z=>z.replace(/(.)\1+/g,'$1');
+const nums=t=>norm(t).split(' ').map(w=>/^\d+$/.test(w)?w:/^(i{1,3}|iv|vi{0,3}|ix|x{1,3})$/.test(w)&&w!=='i'?'r'+w:'').filter(Boolean).join(',');
+// Matching order: exact, exact with the name order flipped ("Unohana Retsu"), then the closest answer within its typo allowance.
+function match(P,text){const k=key(text);if(!k){const raw=String(text||'').trim(),A=P.answers||[];return raw?A.find(a=>[a.name,...(a.aliases||[])].includes(raw))||null:null}
+ const w=norm(text).split(' '),r=w.length===2?key(w[1]+' '+w[0]):null;
+ return exact(P,k)||(r&&exact(P,r))||fuzzy(P,text,k)||(r&&fuzzy(P,text,r))||null}
+function exact(P,k){for(const a of P.answers||[])if([a.name,...(a.aliases||[])].some(x=>key(x)===k))return a;return null}
+function fuzzy(P,text,k){if(k.length<4)return null;const n=nums(text),sk=sq(k);let best=null,bd=99;
+ for(const a of P.answers||[])for(const raw of [a.name,...(a.aliases||[])]){const x=key(raw);if(x[0]!==k[0]||nums(raw)!==n)continue;
+  if(sq(x)===sk){return a}
+  const t=tolOf(x);if(!t)continue;const d=lev(sk,sq(x),t);if(d<=t&&d<bd){bd=d;best=a}}
+ return best}
 function basePts(a,st,P){return RT[rarity(a,st,P)].p}
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms))]);

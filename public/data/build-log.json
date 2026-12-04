@@ -1,5 +1,5 @@
 {
- "built": "2026-12-04T06:00:29.081Z",
+ "built": "2026-12-04T05:59:40.291Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -23,59 +23,31 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Sports",
-   "id": "nhl-teams",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Cars",
-   "id": "car-brands",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Politicians",
    "id": "us-presidents",
    "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Politicians",
-   "id": "uk-prime-ministers",
-   "status": "failed",
-   "msg": "fetch failed",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Politicians",
-   "id": "supreme-court",
-   "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Politicians",
    "id": "us-vice-presidents",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Politicians",
    "id": "french-presidents",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
    "topic": "Politicians",
    "id": "us-secretaries-of-state",
    "status": "failed",
-   "msg": "fetch failed",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
@@ -1332,71 +1304,22 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
+   "topic": "Basketball",
    "id": "topic:nba",
    "status": "planned",
    "msg": "40 questions from basketball player (Q3665646, occupation, 632 items)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Sports",
-   "id": "soccer-decade-p571-1920",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Sports",
-   "id": "soccer-p17-spain",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Sports",
-   "id": "soccer-p118-laliga-2",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Sports",
-   "id": "soccer-p159-montevideo",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Video Game Characters",
    "id": "gamechars-p1441-mortal-kombat",
    "status": "skipped",
-   "msg": "\"Name a video game character from Mortal Kombat\": same answers as \"Name a video game character from the Mortal Kombat universe\"",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "gamechars-decade-p571-2000",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "gamechars-p106-vigilante",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "\"Name a video game character from Mortal Kombat\": same answers as \"Name a video game character from the Mortal Kombat universe\" (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Video Game Characters",
    "id": "gamechars-p31-film-character",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "gamechars-p1441-super-smash-bros-ultimat",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
@@ -1405,140 +1328,210 @@
    "topic": "Cars",
    "id": "cars-p17-france",
    "status": "skipped",
-   "msg": "\"Name a car in France\": only 19 answers (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Cars",
-   "id": "cars-letter-b",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Cars",
-   "id": "cars-decade-p580-2000",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Cars",
-   "id": "cars-p495-japan",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "\"Name a car in France\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p179-marvel-cinematic-universe",
    "status": "skipped",
-   "msg": "\"Name a superhero in the Marvel Cinematic Universe series\": only 13 answers (needs 20)",
+   "msg": "\"Name a superhero in the Marvel Cinematic Universe series\": only 13 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p272-marvel-entertainment",
    "status": "skipped",
-   "msg": "\"Name a superhero from Marvel Entertainment\": only 11 answers (needs 20)",
+   "msg": "\"Name a superhero from Marvel Entertainment\": only 11 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p840-los-angeles",
    "status": "skipped",
-   "msg": "\"Name a superhero set in Los Angeles\": only 14 answers (needs 20)",
+   "msg": "\"Name a superhero set in Los Angeles\": only 14 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-has-p4969",
    "status": "skipped",
-   "msg": "\"Name a superhero that got an adaptation\": only 16 answers (needs 20)",
+   "msg": "\"Name a superhero that got an adaptation\": only 16 answers (needs 20) (cached)",
    "at": "2026-12-04"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p161-stan-lee",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "status": "skipped",
+   "msg": "\"Name a superhero starring Stan Lee\": only 11 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p179-the-infinity-saga",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "heroes-p272-warner-bros-animation",
-   "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "status": "skipped",
+   "msg": "\"Name a superhero in the The Infinity Saga series\": only 4 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p179-batman-in-film",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "status": "skipped",
+   "msg": "\"Name a superhero in the Batman in film series\": only 14 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
+   "topic": "Basketball",
    "id": "nba-p106-television-actor",
    "status": "skipped",
    "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
+   "topic": "Basketball",
    "id": "nba-p166-nba-most-valuable-player",
    "status": "skipped",
    "msg": "\"Name a basketball player who won the NBA Most Valuable Player Award\": only 15 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
+   "topic": "Basketball",
    "id": "nba-decade-p569-1930",
    "status": "skipped",
    "msg": "\"Name a basketball player born in the 1930s\": only 19 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
-   "id": "nba-p166-all-nba-team",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "topic": "Musicals",
+   "id": "topic:musicals",
+   "status": "planned",
+   "msg": "40 questions from musical film (Q842256, genre, 3018 items)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
-   "id": "nba-decade-p569-1980",
-   "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "topic": "Politicians",
+   "id": "topic:politicians",
+   "status": "planned",
+   "msg": "40 questions from politician (Q82955, occupation, 4073 items)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
-   "id": "nba-letter-d",
+   "topic": "Basketball",
+   "id": "nba-bulls",
    "status": "failed",
    "msg": "Wikidata query failed (429)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
-   "id": "nba-p166-nba-all-rookie-team",
+   "topic": "Basketball",
+   "id": "nba-celtics",
    "status": "failed",
    "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
-   "topic": "Basketball Players",
-   "id": "nba-p54-los-angeles-lakers",
+   "topic": "Basketball",
+   "id": "nba-knicks",
    "status": "failed",
    "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball",
+   "id": "nba-p118-ncaa-division-i-men-s-bas",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Basketball",
+   "id": "nba-p27-serbia",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Musicals",
+   "id": "musicals-chars-series-high-school-music",
+   "status": "skipped",
+   "msg": "\"Name a character from the High School Musical series\": only 8 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Musicals",
+   "id": "musicals-p495-united-states",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Musicals",
+   "id": "musicals-p86-alfred-newman",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Musicals",
+   "id": "musicals-p161-bing-crosby",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Musicals",
+   "id": "musicals-p179-walt-disney-animation-stu",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "politicians-based-on",
+   "status": "skipped",
+   "msg": "\"Name something adapted from a politician\": only 14 answers (needs 20)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "politicians-p106-writer",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "politicians-p102-independent-politician",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Politicians",
+   "id": "politicians-decade-p569-1930",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Saints",
+   "id": "saints-p106-catholic-priest",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Saints",
+   "id": "saints-p39-bishop",
+   "status": "failed",
+   "msg": "Wikidata query failed (429)",
+   "at": "2026-12-04"
+  },
+  {
+   "topic": "Saints",
+   "id": "saints-p106-catholic-bishop",
+   "status": "failed",
+   "msg": "Wikidata query failed (504)",
    "at": "2026-12-04"
   },
   {
@@ -1549,24 +1542,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Musicals",
-   "id": "topic:musicals",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Politicians",
-   "id": "topic:politicians",
-   "status": "hidden",
-   "msg": "0 questions (needs 20)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Saints",
    "id": "topic:saints",
    "status": "hidden",
-   "msg": "0 questions (needs 20)",
+   "msg": "15 questions (needs 20)",
    "at": "2026-12-04"
   },
   {

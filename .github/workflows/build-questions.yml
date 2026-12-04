@@ -19,8 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     if: ${{ !inputs.wikidata_only }}
     timeout-minutes: 45
-    # A newer quick build waits for the running one instead of cancelling it.
-    concurrency: { group: "build-quick-${{ inputs.only }}", cancel-in-progress: false }
+    # No queue: quick builds are short and publish.sh merges results, so they can safely overlap.
     steps:
       - uses: actions/checkout@v4
         with: { ref: main }

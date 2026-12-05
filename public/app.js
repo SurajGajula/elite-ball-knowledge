@@ -30,7 +30,7 @@ async function loadStats(ids) {
 // S = the room's latest state; C = the live connection.
 let C = null, S = null, off = 0;
 let nick = LS.get("dc-nick");
-let reported = new Set();
+let reported = new Set(), revTab = "";
 let myMiss = [];
 let myAns = [], myLock = false, ansR = -1, justAdded = -1, showAll = false, pickTopics = null, hostPack = null, gameTiers = [], lastRevealR = -1;
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
@@ -83,8 +83,9 @@ function onState(m) {
   const g = m.g;
   if (g.ph === "answer" && g.r !== ansR) { ansR = g.r; myAns = []; myMiss = []; myLock = false; justAdded = -1; showAll = false; }
   if (g.ph === "lobby" && before && before.ph !== "lobby") gameTiers = [];
+  if (g.ph === "final" && before && before.ph !== "final") revTab = "";
   if (g.ph === "reveal" && g.r !== lastRevealR) {
-    lastRevealR = g.r;
+    lastRevealR = g.r; revTab = "";
     const mine = (g.res || []).find((r) => r.id === C?.cid);
     gameTiers.push(...(mine ? mine.it.filter((x) => x[2] > 0).map((x) => +x[3][0]) : []));
   }
@@ -185,95 +186,97 @@ function render() { if (view !== "play") return; const s = screen(); if (s.sig !
 function screen() {
   if (!C) return home();
   const g = G();
-  if (!S) return { sig: "wait", html: `<div class="hero"><h2>Joining…</h2></div>` };
+  if (!S) return { sig: "wait", html: `<div class="scr mid center"><h2>Joining…</h2></div>` };
   const host = amHost(), solo = S.mode !== "party";
   if (g.ph === "lobby") {
-    if (S.mode === "daily") return { sig: "dl", html: `<div class="hero"><h2>Today's question</h2><p class="note">Loading…</p></div>` };
-    return { sig: "lobby" + host + (host ? (hostPack ? hostPack.id : "") : JSON.stringify([g.tp, g.pack])), html: `<div class="hero">${solo ? `<h2>Solo practice</h2><p class="note">Play the question bank on your own. After each round you'll see the answers you missed.</p>` : `<p class="note" style="margin:0 0 6px">Game code</p><div class="code" aria-label="Game code ${esc(S.code)}">${[...S.code].map((c) => `<span class="tile">${esc(c)}</span>`).join("")}</div><p class="note" style="margin:0">Friends open ${esc(SITE)} and enter the code.</p>`}</div>
- <div class="card">${solo ? "" : `<p class="label" style="margin-top:0">Players</p><div class="who-list" style="justify-content:flex-start" data-dyn="players"></div>`}
- ${host ? lobbySettings(solo) : (g.pack ? `<p class="label">Question pack</p><div class="chips"><span class="chip on">${esc(g.pack.name)}</span></div>` : g.tp && g.tp.length ? `<p class="label">Topics</p><div class="chips">${g.tp.map((t) => `<span class="chip on">${esc(t)}</span>`).join("")}</div>` : '<p class="label">Topics</p><p class="note" style="margin:0">Everything</p>')}</div>
- <div class="stack2">${host ? '<button data-act="start">Start game</button>' : '<p class="note center" style="margin:0 0 6px">Waiting for the host to start…</p>'}<button class="ghost" data-act="leave">Leave</button></div>` };
+    if (S.mode === "daily") return { sig: "dl", html: `<div class="scr mid center"><h2>Today's question</h2></div>` };
+    const topics = host ? "" : (g.pack ? `<div class="chips"><span class="chip on">${esc(g.pack.name)}</span></div>` : `<div class="chips">${(g.tp && g.tp.length ? g.tp : ["All topics"]).map((t) => `<span class="chip on">${esc(t)}</span>`).join("")}</div>`);
+    return { sig: "lobby" + host + (host ? (hostPack ? hostPack.id : "") : JSON.stringify([g.tp, g.pack])), html: `<div class="scr">
+ ${solo ? `<h2 class="center">Solo practice</h2>` : `<div class="center"><div class="code" aria-label="Game code ${esc(S.code)}">${[...S.code].map((c) => `<span class="tile">${esc(c)}</span>`).join("")}</div><p class="note" style="margin:0">Join at ${esc(SITE)}</p></div>
+ <div class="who-list" data-dyn="players"></div>`}
+ ${host ? lobbySettings() : ""}
+ <div class="scroll">${host ? (hostPack ? `<div class="chips"><span class="chip on">${esc(hostPack.name)} <small>${hostPack.questions.length}</small></span><button type="button" class="chip" data-act="unpack">Use topics</button></div>` : `<div class="chips" data-dyn="topics"></div>`) : topics}</div>
+ ${host && !hostPack ? `<div class="join"><input id="packCode" maxlength="6" placeholder="PACK CODE" aria-label="Pack code" autocomplete="off"><button class="ghost" type="button" data-act="usepack">Use pack</button></div>` : ""}
+ <div class="foot">${host ? '<button data-act="start">Start</button>' : '<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>'}<button class="ghost sm" data-act="leave">Leave</button></div></div>` };
   }
-  if (g.ph === "answer") return { sig: "ans" + g.r, html: `<div class="prompt"><div class="meta"><span>${S.mode === "daily" ? "Daily #" + (g.daily?.n || "") : `Round ${g.r} of ${g.R}`}</span><span data-dyn="locks"></span><span class="timer" data-dyn="timer"></span></div><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}<div class="bar" data-dyn="bar"><i style="width:100%"></i></div></div>
- <form id="ansF"><div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Type an answer" aria-label="Add an answer"><button id="addB">Add</button></div>
- <p class="fb" id="fb" role="status" aria-live="polite"></p><div class="mine" data-dyn="mine"></div>
- <div class="stack2" style="margin-top:22px"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div>
- <p class="note center">No limit, typos are fine. Shared answers are jinxed and score half. Tap an answer to remove it.</p></form>` };
-  if (g.ph === "scoring") return { sig: "scoring" + g.r, html: `<div class="prompt"><h2>${esc(g.p)}</h2><p class="note">Scoring…</p></div>` };
+  if (g.ph === "answer") return { sig: "ans" + g.r, html: `<form id="ansF" class="scr"><div class="prompt"><div class="meta"><span>${S.mode === "daily" ? "Daily #" + (g.daily?.n || "") : `${g.r}/${g.R}`}</span><span data-dyn="locks"></span><span class="timer" data-dyn="timer"></span></div><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}<div class="bar" data-dyn="bar"><i style="width:100%"></i></div></div>
+ <div><div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Type an answer" aria-label="Add an answer"><button id="addB">Add</button></div>
+ <p class="fb" id="fb" role="status" aria-live="polite"></p></div>
+ <div class="scroll"><div class="mine" data-dyn="mine"></div></div>
+ <div class="foot"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div></form>` };
+  if (g.ph === "scoring") return { sig: "scoring" + g.r, html: `<div class="scr mid center"><h2>${esc(g.p)}</h2><p class="note">Scoring…</p></div>` };
   if (g.ph === "reveal" && S.mode === "daily") return dailyReveal();
   if (g.ph === "reveal" || g.ph === "final") return reveal();
   return { sig: "x", html: "" };
 }
 
-function lobbySettings(solo) {
-  const packHtml = hostPack
-    ? `<p class="label">Question pack</p><div class="chips"><span class="chip on">${esc(hostPack.name)} <small>${hostPack.questions.length} questions</small></span><button type="button" class="chip" data-act="unpack">Use topics instead</button></div>`
-    : `<p class="label">Topics</p><div class="chips" data-dyn="topics"></div>
- <details class="packpick"><summary>Use a custom question pack</summary><div class="join" style="margin-top:8px"><input id="packCode" maxlength="6" placeholder="PACK CODE" aria-label="Pack code" autocomplete="off"><button class="ghost" type="button" data-act="usepack">Use</button></div><p class="note">Make one from <a href="#make">your own questions</a>.</p></details>`;
-  return `${packHtml}
- <p class="label">Rounds</p><div class="seg">${ROUNDS.map((n) => `<button type="button" data-rounds="${n}" aria-pressed="${n === prefR()}">${n}</button>`).join("")}</div>
- <p class="label">Time per round</p><div class="seg">${TIMES.map((n) => `<button type="button" data-time="${n}" aria-pressed="${n === prefT()}">${n}s</button>`).join("")}</div>`;
+function lobbySettings() {
+  return `<div class="seg" aria-label="Rounds">${ROUNDS.map((n) => `<button type="button" data-rounds="${n}" aria-pressed="${n === prefR()}">${n} rds</button>`).join("")}</div>
+ <div class="seg" aria-label="Time per round">${TIMES.map((n) => `<button type="button" data-time="${n}" aria-pressed="${n === prefT()}">${n}s</button>`).join("")}</div>`;
 }
 
 function home() {
   const last = lastGame(), dd = dailyDone();
-  const rejoin = last && last.mode === "party" ? `<div class="card rejoin"><b>Game ${esc(last.code.toUpperCase())} is still going</b><button data-act="rejoin">Rejoin</button></div>` : "";
-  const packCard = homePack ? `<div class="card"><p class="label" style="margin-top:0">Question pack</p><h3 style="margin-bottom:4px">${esc(homePack.name)}</h3><p class="note" style="margin:0 0 12px">${homePack.questions.length} question${homePack.questions.length === 1 ? "" : "s"}. Code ${esc(homePack.id.toUpperCase())}.</p><div class="stack2"><button data-act="hostpack">Host a game with this pack</button><button class="ghost" data-act="solopack">Practice it solo</button></div></div>` : "";
-  return { sig: "home" + (last ? last.code : "") + (homePack ? homePack.id : "") + (dailyInfo ? dailyInfo.n : "") + (dd ? "d" : ""), html: `<div class="hero home">${logo()}<p class="lede">Prove your ball knowledge. Name the answers nobody else thinks of: the rarer the answer, the more it scores.</p>
- ${rejoin}${packCard}
- <div class="stack2"><label style="margin:0;text-align:left">Your name<input id="nick" maxlength="16" value="${esc(nick)}" placeholder="What should we call you?" autocomplete="nickname"></label>
+  const rejoin = last && last.mode === "party" ? `<div class="card rejoin"><b>Game ${esc(last.code.toUpperCase())}</b><button data-act="rejoin">Rejoin</button></div>` : "";
+  const packCard = homePack ? `<div class="card rejoin"><b>${esc(homePack.name)}</b><button data-act="hostpack">Host</button><button class="ghost" data-act="solopack">Solo</button></div>` : "";
+  return { sig: "home" + (last ? last.code : "") + (homePack ? homePack.id : "") + (dailyInfo ? dailyInfo.n : "") + (dd ? "d" : ""), html: `<div class="scr mid home">${logo()}
+ <p class="lede">Name the answers nobody else thinks of.</p>${rejoin}${packCard}
+ <div class="stack2"><input id="nick" maxlength="16" value="${esc(nick)}" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
  <button data-act="create">Host a game</button>
  <div class="join"><input id="code" maxlength="4" placeholder="CODE" aria-label="Game code" autocomplete="off"><button class="ghost" data-act="join">Join</button></div>
- <div class="or">or play on your own</div>
- <button class="daily" data-act="daily">${dd ? `Daily #${dailyInfo.n} done · ${dd.pts} pts <small>See your result</small>` : `Daily challenge${dailyInfo ? " #" + dailyInfo.n : ""} <small>One question, same for everyone today</small>`}</button>
- <button class="ghost" data-act="solo">Practice solo</button>
- <a class="note center" href="#make">Make your own question pack</a></div>
- <p class="note" data-dyn="roomnote"></p><p class="note" data-dyn="hometopics" style="max-width:40ch;margin:18px auto 0"></p></div>` };
+ <button class="daily" data-act="daily">${dd ? `Daily #${dailyInfo.n} · ${dd.pts} pts` : `Daily challenge${dailyInfo ? " #" + dailyInfo.n : ""}`}</button>
+ <button class="ghost" data-act="solo">Practice solo</button></div>
+ <p class="note center" data-dyn="roomnote"></p></div>` };
 }
 
 function achip(x, k) {
   const [t, c, pts, code] = x, bad = code === "x", ti = bad ? -1 : +code[0], sk = code.match(/s(\d+)/), n = sk ? +sk[1] : 1;
-  const tags = [bad ? "Not on the list" : RT[ti].n]; if (n > 1) tags.push(`jinxed by ${n - 1}, halved${n > 2 ? " " + (n - 1) + " times" : ""}`);
-  return `<span class="ach ${bad ? "x" : RT[ti].c}" style="--i:${k || 0}"><span class="nm">${esc(c || t)}</span>${c && key(c) !== key(t) ? `<small>you said ${esc(t)}</small>` : ""}<small><span class="pv">+${pts}</span> ${esc(tags.join(", "))}</small></span>`;
+  const tags = [bad ? "Not on the list" : RT[ti].n]; if (n > 1) tags.push(`jinxed ×${n}`);
+  return `<span class="ach ${bad ? "x" : RT[ti].c}" style="--i:${k || 0}"><span class="nm">${esc(c || t)}</span><small><span class="pv">+${pts}</span> ${esc(tags.join(", "))}</small></span>`;
 }
-// Your answers that didn't count, each with "Should count?": reports are checked automatically in the next
-// question build (against Wikidata or the fan wiki) and added for future games if they hold up.
-function notCountedCard(g) {
+// Your answers that didn't count, each with "Should count?" (checked automatically in the next build).
+function notCounted(g) {
   const mine = (g.res || []).find((r) => r.id === C?.cid);
   const bad = mine ? mine.it.filter((x) => x[3] === "x").slice(0, 12) : [];
   if (!bad.length || (g.q || "").startsWith("pk-")) return "";
-  return `<div class="card notc"><h3>Didn't count</h3><p class="note" style="margin-top:0">Think one should? Tell us and we'll check it for future games.</p>
-  <div class="ncl">${bad.map((x) => { const done = reported.has(g.r + "|" + x[0]); return `<div class="nc"><span>${esc(x[0])}</span>${done ? '<small class="note">Thanks, we\'ll check it</small>' : `<button type="button" class="chip" data-report="${esc(x[0])}">Should count?</button>`}</div>`; }).join("")}</div></div>`;
+  return `<div class="ncl">${bad.map((x) => { const done = reported.has(g.r + "|" + x[0]); return `<div class="nc"><span>${esc(x[0])}</span>${done ? '<small class="note">Sent</small>' : `<button type="button" class="chip" data-report="${esc(x[0])}">Should count?</button>`}</div>`; }).join("")}</div>`;
 }
-function missedCard(g) {
+function missedList(g) {
   const m = g.miss; if (!m || (!m.top.length && !m.deep.length)) return "";
   const chip = ([n, t]) => `<span class="mchip ${RT[t].c}">${esc(n)}</span>`;
-  return `<div class="card missed"><h3>Answers nobody got</h3>${m.top.length ? `<p class="label" style="margin-top:0">Well known</p><div class="mchips">${m.top.map(chip).join("")}</div>` : ""}${m.deep.length ? `<p class="label">Deep cuts</p><div class="mchips">${m.deep.map(chip).join("")}</div>` : ""}</div>`;
+  return `<div class="mchips">${m.top.concat(m.deep).map(chip).join("")}</div>`;
 }
 function podium(best) {
   const order = [1, 0, 2].filter((i) => best[i]);
-  return best.length ? `<div class="podium" role="list" aria-label="Best picks this round">${order.map((i) => { const b = best[i], t = +b[3] || 0; return `<div class="pod p${i + 1}" role="listitem" style="--d:${[2, 1, 0][i] * 0.8}s"><div class="pod-card r${t}"><span class="pod-name">${esc(b[0])}</span><span class="pod-pts">+${b[2]}</span><span class="pod-tier">${RT[t].n}</span></div><div class="pod-who">${esc(b[1].join(", "))}</div><div class="pod-step">${i + 1}</div></div>`; }).join("")}</div>` : '<p class="note center" style="margin:24px 0">Nobody scored this round.</p>';
+  return best.length ? `<div class="podium" role="list" aria-label="Best picks">${order.map((i) => { const b = best[i], t = +b[3] || 0; return `<div class="pod p${i + 1}" role="listitem" style="--d:${[2, 1, 0][i] * 0.8}s"><div class="pod-card r${t}"><span class="pod-name">${esc(b[0])}</span><span class="pod-pts">+${b[2]}</span><span class="pod-tier">${RT[t].n}</span></div><div class="pod-who">${esc(b[1].join(", "))}</div><div class="pod-step">${i + 1}</div></div>`; }).join("")}</div>` : '<p class="note center">Nobody scored.</p>';
+}
+// Results panels behind tabs, so the screen never scrolls; only the open panel does.
+function tabbed(tabs) {
+  tabs = tabs.filter((t) => t[2]);
+  if (!tabs.some((t) => t[0] === revTab)) revTab = tabs[0] ? tabs[0][0] : "";
+  return `<div class="tabs" role="tablist">${tabs.map(([id, label]) => `<button type="button" role="tab" data-tab="${id}" aria-pressed="${id === revTab}">${label}</button>`).join("")}</div>
+  <div class="scroll">${tabs.map(([id, , html]) => `<div data-panel="${id}" class="${id === revTab ? "" : "hide"}">${html}</div>`).join("")}</div>`;
+}
+function board(sc, meId) {
+  return `<ol class="board">${sc.map((p, i) => `<li class="${p.id === meId ? "me" : ""}"><span class="n">${i + 1}</span><span>${esc(p.nick)}${p.on ? "" : ' <small class="note">(away)</small>'}</span><b>${p.score}</b></li>`).join("")}</ol>`;
 }
 function reveal() {
   const g = G(), meId = C.cid, fin = g.ph === "final", host = amHost(), solo = S.mode !== "party";
   const sc = S.players.slice().sort((a, b) => b.score - a.score);
-  const board = solo ? "" : `<div class="card"><h3>${fin ? "Final scores" : "Scores"}</h3><ol class="board">${sc.map((p, i) => `<li class="${p.id === meId ? "me" : ""}"><span class="n">${i + 1}</span><span>${esc(p.nick)}${p.on ? "" : ' <small class="note">(away)</small>'}</span><b>${p.score}</b></li>`).join("")}</ol></div>`;
-  const acts = `<div class="stack2">${host ? (fin ? '<button data-act="again">Play again</button>' : `<button data-act="next">${g.r >= g.R ? (solo ? "See your total" : "See final scores") : "Next round"}</button>`) : '<p class="note center" style="margin:0 0 6px">Waiting for the host…</p>'}${fin ? '<button class="ghost" data-act="share">Share result</button>' : ""}<button class="ghost" data-act="leave">Leave</button></div>`;
+  const foot = `<div class="foot">${host ? (fin ? '<button data-act="again">Play again</button>' : `<button data-act="next">${g.r >= g.R ? "Final scores" : "Next round"}</button>`) : `<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>`}${fin ? '<button class="ghost" data-act="share">Share</button>' : ""}<button class="ghost sm" data-act="leave">Leave</button></div>`;
   if (fin) {
     const mine = me(), place = sc.findIndex((p) => p.id === meId) + 1;
-    return { sig: "final" + g.r + sc.length, html: `<div class="hero">${logo()}<h2 class="big">${solo ? (mine?.score || 0) + " points" : esc(sc[0]?.nick || "Nobody") + " wins"}</h2><p class="note">${solo ? `over ${g.R} rounds` : mine ? `You came ${ordinal(place)} with ${mine.score} points` : ""}</p>${gameTiers.length ? `<p class="emoji">${tierLine(gameTiers, 30)}</p>` : ""}</div>${board}${acts}` };
+    return { sig: "final" + g.r + sc.length, html: `<div class="scr"><div class="center"><h2 class="big">${solo ? (mine?.score || 0) + " pts" : esc(sc[0]?.nick || "Nobody") + " wins"}</h2>${solo ? "" : mine ? `<p class="note" style="margin:0">You came ${ordinal(place)} · ${mine.score} pts</p>` : ""}${gameTiers.length ? `<p class="emoji">${tierLine(gameTiers, 12)}</p>` : ""}</div>
+   ${solo ? '<div class="scroll"></div>' : `<div class="scroll">${board(sc, meId)}</div>`}${foot}</div>` };
   }
-  let k = 0; const res = g.res || [], mineR = res.filter((r) => r.id === meId), rest = res.filter((r) => r.id !== meId), myPts = mineR[0]?.pts;
-  return { sig: "rev" + g.r + res.length + host + reported.size, html: `<div class="prompt" style="padding-bottom:6px"><div class="meta"><span>Round ${g.r} of ${g.R}</span><span>Best picks</span></div><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}</div>
-  ${solo ? "" : podium(g.best || [])}
-  ${myPts != null ? `<p class="center you-got${solo ? " now" : ""}">You scored <b>+${myPts}</b> this round</p>` : ""}
-  ${solo && mineR[0] ? `<div class="achs" style="margin:14px 0">${mineR[0].it.map((x) => achip(x, k++)).join("")}</div>` : ""}
-  ${notCountedCard(g)}${missedCard(g)}
-  ${solo ? "" : `<div class="stack2" style="margin:14px 0 18px"><button class="ghost" data-act="all" aria-expanded="${showAll}">${showAll ? "Hide everyone's picks" : "See everyone's picks"}</button></div>
-  <div id="allPicks" class="${showAll ? "" : "hide"}"><div class="legend">${RT.map((r) => `<span class="${r.c}">${r.n} ${r.p}</span>`).join("")}</div>
-  ${mineR.concat(rest).map((r) => `<div class="res"><div class="res-h"><div><b>${esc(r.nick)}${r.id === meId ? " (you)" : ""}</b><br><span>${r.it.length ? `${r.it.filter((x) => x[2] > 0).length} of ${r.it.length} scored` : "No answers"}</span></div><span class="pts">+${r.pts}</span></div>
-  <div class="achs">${r.it.map((x) => achip(x, k++)).join("")}</div></div>`).join("")}</div>`}
-  ${board}${acts}` };
+  let k = 0; const res = g.res || [], mineR = res.find((r) => r.id === meId), others = res.filter((r) => r.id !== meId);
+  const picks = (mineR ? [mineR] : []).concat(others).map((r) => `<div class="res"><div class="res-h"><b>${esc(r.nick)}${r.id === meId ? " (you)" : ""}</b><span class="pts">+${r.pts}</span></div><div class="achs">${r.it.filter((x) => x[3] !== "x").map((x) => achip(x, k++)).join("") || '<span class="note">Nothing scored</span>'}</div></div>`).join("");
+  const nc = notCounted(g), ms = missedList(g);
+  const tabs = solo
+    ? [["mine", "Yours", mineR ? `<div class="achs">${mineR.it.filter((x) => x[3] !== "x").map((x) => achip(x, k++)).join("") || '<span class="note">Nothing scored</span>'}</div>` : ""], ["miss", "Missed", ms], ["nc", "Didn't count", nc]]
+    : [["scores", "Scores", board(sc, meId)], ["picks", "Picks", picks], ["miss", "Missed", ms], ["nc", "Didn't count", nc]];
+  return { sig: "rev" + g.r + res.length + host + reported.size + revTab, html: `<div class="scr"><div class="prompt sm"><div class="meta"><span>${g.r}/${g.R}</span>${mineR ? `<span>You +${mineR.pts}</span>` : "<span></span>"}</div><h2>${esc(g.p)}</h2></div>
+  ${solo ? "" : podium(g.best || [])}${tabbed(tabs)}${foot}</div>` };
 }
 const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
 const tierLine = (tiers, max) => tiers.slice().sort((a, b) => b - a).slice(0, max).map((t) => RT[t].e).join("");
@@ -283,11 +286,10 @@ function dailyReveal() {
   const d = g.daily || {};
   LS.set("ebk-daily", JSON.stringify({ date: d.date, n: d.n, pts, tiers, text: g.p, beat: d.beat ?? null, players: d.players ?? null }));
   let k = 0;
-  return { sig: "dr" + d.n + (d.players || 0) + reported.size, html: `<div class="prompt" style="padding-bottom:6px"><div class="meta"><span>Daily #${d.n || ""}</span><span>${esc(d.date || "")}</span></div><h2>${esc(g.p)}</h2></div>
-  <div class="hero" style="padding-top:4px"><h2 class="big">${pts}</h2><p class="note" style="margin-top:0">${d.beat != null ? `You beat ${d.beat}% of ${d.players} players today` : d.players ? `${d.players} player${d.players === 1 ? "" : "s"} so far today` : ""}</p>${tiers.length ? `<p class="emoji">${tierLine(tiers, 30)}</p>` : ""}</div>
-  ${r ? `<div class="achs" style="margin:6px 0 16px">${r.it.map((x) => achip(x, k++)).join("")}</div>` : ""}
-  ${notCountedCard(g)}${missedCard(g)}
-  <div class="stack2"><button data-act="sharedaily">Share</button><button class="ghost" data-act="leave">Back home</button></div><p class="note center">A new question every day at midnight UTC.</p>` };
+  const tabs = [["mine", "Yours", r ? `<div class="achs">${r.it.filter((x) => x[3] !== "x").map((x) => achip(x, k++)).join("") || '<span class="note">Nothing scored</span>'}</div>` : ""], ["miss", "Missed", missedList(g)], ["nc", "Didn't count", notCounted(g)]];
+  return { sig: "dr" + d.n + (d.players || 0) + reported.size + revTab, html: `<div class="scr"><div class="prompt sm"><div class="meta"><span>Daily #${d.n || ""}</span><span>${d.beat ? `Beat ${d.beat}%` : ""}</span></div><h2>${esc(g.p)}</h2></div>
+  <div class="center"><h2 class="big">${pts}</h2>${tiers.length ? `<p class="emoji">${tierLine(tiers, 12)}</p>` : ""}</div>
+  ${tabbed(tabs)}<div class="foot"><button data-act="sharedaily">Share</button><button class="ghost sm" data-act="leave">Home</button></div></div>` };
 }
 function dailyText(d) {
   return `Elite Ball Knowledge · Daily #${d.n}\n“${d.text}”\n${tierLine(d.tiers || [], 20)} ${d.pts} pts${d.beat != null ? ` (beat ${d.beat}%)` : ""}\n${SITE}`;
@@ -301,7 +303,6 @@ async function share(text) {
 function dyn() {
   if (view !== "play") return;
   if (!C) {
-    const ht = $("[data-dyn=hometopics]"); if (ht) { const tl = topicList(); ht.textContent = !tl.length ? "" : tl.length + " topics, including " + tl.slice(0, 4).map(([n]) => n).join(", ") + "."; }
     const n = $("[data-dyn=roomnote]"); if (n) n.textContent = dbReady && !online ? "Can't reach the game server right now." : "";
     return;
   }
@@ -313,7 +314,8 @@ function dyn() {
   if (tc) {
     const tl = topicList();
     if (!pickTopics && tl.length) { pickTopics = new Set((g.tp || []).filter((t) => tl.some(([n]) => n === t))); }
-    const html = tl.length ? tl.map(([n, c]) => `<button type="button" class="chip ${pickTopics && pickTopics.has(n) ? "on" : ""}" data-topic="${esc(n)}" aria-pressed="${!!(pickTopics && pickTopics.has(n))}">${esc(n)} <small>${c}</small></button>`).join("") + `<span class="note" style="width:100%;margin:2px 0 0">${pickTopics && pickTopics.size ? pickTopics.size + " picked" : "Pick none to mix every topic"}</span>` : '<span class="note">Loading topics…</span>';
+    const none = !(pickTopics && pickTopics.size);
+    const html = tl.length ? `<button type="button" class="chip ${none ? "on" : ""}" data-topic="" aria-pressed="${none}">All topics</button>` + tl.map(([n, c]) => `<button type="button" class="chip ${pickTopics && pickTopics.has(n) ? "on" : ""}" data-topic="${esc(n)}" aria-pressed="${!!(pickTopics && pickTopics.has(n))}">${esc(n)} <small>${c}</small></button>`).join("") : '<span class="note">Loading topics…</span>';
     if (tc.innerHTML !== html) tc.innerHTML = html;
   }
   const t = $("[data-dyn=timer]"), lf = left();
@@ -369,8 +371,8 @@ $("#stage").addEventListener("click", async (e) => {
   const g = G();
   if (b.dataset.rounds) { LS.set("dc-rounds", b.dataset.rounds); document.querySelectorAll("[data-rounds]").forEach((x) => x.setAttribute("aria-pressed", x === b)); sendSettings(); return; }
   if (b.dataset.time) { LS.set("dc-time", b.dataset.time); document.querySelectorAll("[data-time]").forEach((x) => x.setAttribute("aria-pressed", x === b)); sendSettings(); return; }
-  if (b.dataset.act === "all") { showAll = !showAll; $("#allPicks").classList.toggle("hide", !showAll); b.setAttribute("aria-expanded", showAll); b.textContent = showAll ? "Hide everyone's picks" : "See everyone's picks"; if (showAll) $("#allPicks").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
-  if (b.dataset.topic) { pickTopics = pickTopics || new Set(); const n = b.dataset.topic; pickTopics.has(n) ? pickTopics.delete(n) : pickTopics.add(n); sendSettings(); dyn(); return; }
+  if (b.dataset.tab) { revTab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-pressed", x === b)); document.querySelectorAll("[data-panel]").forEach((x) => x.classList.toggle("hide", x.dataset.panel !== revTab)); return; }
+  if (b.dataset.topic != null) { pickTopics = pickTopics || new Set(); const n = b.dataset.topic; if (!n) pickTopics.clear(); else pickTopics.has(n) ? pickTopics.delete(n) : pickTopics.add(n); sendSettings(); dyn(); return; }
   if (b.dataset.report != null && g) { b.disabled = true; C.send({ t: "report", r: g.r, text: b.dataset.report }); return; }
   if (b.dataset.rm != null && g && g.ph === "answer" && !myLock) { myAns = myAns.filter((_, k) => k !== +b.dataset.rm); sendAns(); dyn(); return; }
   const a = b.dataset.act; if (!a) return;
@@ -418,15 +420,16 @@ $("#stage").addEventListener("click", async (e) => {
 
 /* ---------- make a question pack ---------- */
 function makeView() {
-  const q = (i) => `<div class="card mq" data-i="${i}"><label>Question ${i + 1}<input class="mqText" maxlength="100" placeholder="Name a bone in the human body"></label>
- <label>Answers, one per line, best known first<textarea class="mqAns" rows="7" placeholder="femur&#10;tibia&#10;humerus | upper arm bone&#10;…"></textarea></label><p class="note" style="margin-top:-6px">Order sets rarity: the first answers are Casual, the last are Elite. Add other spellings after a | sign.</p></div>`;
-  $("#makeView").innerHTML = `<div class="hero" style="padding-bottom:0"><h2>Make a question pack</h2><p class="note">Great for study groups and classes: write the questions, share the code, play.</p></div>
- <form id="makeF"><div class="card"><label>Pack name<input id="mkName" maxlength="60" placeholder="Bio 101 midterm"></label></div>
- <div id="mqs">${q(0)}</div>
- <div class="stack2"><button type="button" class="ghost" id="mkAdd">Add another question</button><button>Create pack</button><a class="note center" href="#play">Back to the game</a></div></form>
- <div id="mkDone"></div>`;
+  const q = (i) => `<div class="mq" data-i="${i}"><input class="mqText" maxlength="100" placeholder="Question ${i + 1}, e.g. Name a bone" aria-label="Question ${i + 1}">
+ <textarea class="mqAns" rows="6" aria-label="Answers for question ${i + 1}" placeholder="One answer per line, best known first&#10;femur&#10;humerus | upper arm bone"></textarea></div>`;
+  $("#makeView").innerHTML = `<form id="makeF" class="scr"><h2>New question pack</h2>
+ <input id="mkName" maxlength="60" placeholder="Pack name" aria-label="Pack name">
+ <div class="scroll" id="mqs">${q(0)}</div>
+ <p class="note" style="margin:0">First answers score least, last score most. Add spellings after |.</p>
+ <div class="foot"><button type="button" class="ghost" id="mkAdd">Add question</button><button>Create</button></div></form>
+ <div id="mkDone" class="scr mid center hide"></div>`;
   let n = 1;
-  $("#mkAdd").onclick = () => { if (n >= 50) { toast("Up to 50 questions per pack"); return; } $("#mqs").insertAdjacentHTML("beforeend", q(n++)); $("#mqs").lastElementChild.querySelector("input").focus(); };
+  $("#mkAdd").onclick = () => { if (n >= 50) { toast("Up to 50 questions per pack"); return; } $("#mqs").insertAdjacentHTML("beforeend", q(n++)); const l = $("#mqs").lastElementChild; l.scrollIntoView({ block: "start" }); l.querySelector("input").focus(); };
   $("#makeF").onsubmit = async (e) => {
     e.preventDefault();
     const questions = [...document.querySelectorAll(".mq")].map((d) => ({ text: d.querySelector(".mqText").value.trim(), answers: d.querySelector(".mqAns").value.split("\n").map((x) => x.trim()).filter(Boolean) })).filter((x) => x.text || x.answers.length);
@@ -437,9 +440,9 @@ function makeView() {
       const r = await fetch("/api/packs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: $("#mkName").value, questions }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error || "Couldn't save the pack");
       const link = location.origin + "/#pack=" + j.id;
-      $("#makeF").classList.add("hide");
-      $("#mkDone").innerHTML = `<div class="card center"><p class="label" style="margin-top:0">Pack code</p><div class="code">${[...j.id.toUpperCase()].map((c) => `<span class="tile">${esc(c)}</span>`).join("")}</div>
-   <p class="note">${j.questions} question${j.questions === 1 ? "" : "s"}. Anyone with the code or link can play it.</p><div class="stack2"><button id="mkShare">Share link</button><a class="btn ghost" href="#pack=${esc(j.id)}">Play it now</a></div></div>`;
+      $("#makeF").classList.add("hide"); $("#mkDone").classList.remove("hide");
+      $("#mkDone").innerHTML = `<div class="code">${[...j.id.toUpperCase()].map((c) => `<span class="tile">${esc(c)}</span>`).join("")}</div>
+   <p class="note">${j.questions} question${j.questions === 1 ? "" : "s"}</p><div class="stack2" style="width:100%;max-width:340px;margin:0 auto"><button id="mkShare">Share link</button><a class="btn ghost" href="#pack=${esc(j.id)}">Play it</a></div>`;
       $("#mkShare").onclick = () => share(`Play my question pack “${j.name}” on Elite Ball Knowledge: ${link}`);
     } catch (err) { toast(err.message); if (btn) btn.disabled = false; }
   };

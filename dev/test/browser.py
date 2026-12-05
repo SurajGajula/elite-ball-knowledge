@@ -36,10 +36,10 @@ with sync_playwright() as p:
         g.fill("#ans", n); g.press("#ans", "Enter"); g.wait_for_timeout(150)
     h.screenshot(path="/tmp/s-answer.png")
     h.click("#doneB"); g.click("#doneB")
-    h.wait_for_selector("text=Best picks", timeout=8000); g.wait_for_selector("text=Best picks")
+    h.wait_for_selector(".tabs", timeout=8000); g.wait_for_selector(".tabs")
     h.wait_for_timeout(3500); h.screenshot(path="/tmp/s-reveal.png", full_page=True)
-    print("missed card:", h.locator(".missed").count())
-    h.locator("[data-report]").first.click(); h.wait_for_selector("text=Thanks, we'll check it"); print("report sent")
+    h.click("[data-tab=miss]"); print("missed list:", h.locator(".mchip").count())
+    h.click("[data-tab=nc]"); h.locator("[data-report]").first.click(); h.wait_for_selector("text=Sent"); print("report sent")
     print("misses listed:", h.evaluate("fetch('/api/misses?min=3').then(r=>r.json()).then(x=>x.map(m=>m.text+':'+m.reports).join(','))"))
     # guest reloads mid-game and rejoins
     h.click("[data-act=next]"); g.wait_for_selector("#ans")
@@ -53,7 +53,7 @@ with sync_playwright() as p:
     g.wait_for_selector("[data-act=next]", timeout=30000)
     g.click("[data-act=next]"); g.wait_for_selector("#ans"); g.click("#doneB")
     g.wait_for_selector("[data-act=next]"); g.click("[data-act=next]")
-    g.wait_for_selector("text=Final scores"); g.screenshot(path="/tmp/s-final.png", full_page=True)
+    g.wait_for_selector("[data-act=again]"); g.screenshot(path="/tmp/s-final.png", full_page=True)
     # daily
     d = b.new_context(viewport={"width": 400, "height": 860}).new_page(); watch(d, "daily")
     d.goto(BASE + "/#play"); d.wait_for_selector("button.daily"); d.wait_for_timeout(600); d.click("button.daily"); d.wait_for_selector("#ans")
@@ -66,12 +66,12 @@ with sync_playwright() as p:
     # make a pack and play it solo
     d.goto(BASE + "/#make"); d.wait_for_selector("#mkName")
     d.fill("#mkName", "Bio 101"); d.fill(".mqText", "Name an organelle"); d.fill(".mqAns", "nucleus\nmitochondria | mitochondrion\nribosome\ngolgi apparatus | golgi\nlysosome\nvacuole\nchloroplast")
-    d.click("text=Create pack"); d.wait_for_selector("#mkDone .code"); d.screenshot(path="/tmp/s-pack.png")
-    d.click("text=Play it now"); d.wait_for_selector("[data-act=solopack]"); d.click("[data-act=solopack]")
+    d.click("#makeF button:not([type=button])"); d.wait_for_selector("#mkDone .code"); d.screenshot(path="/tmp/s-pack.png")
+    d.click("text=Play it"); d.wait_for_selector("[data-act=solopack]"); d.click("[data-act=solopack]")
     d.wait_for_selector("[data-act=start]"); d.click("[data-act=start]"); d.wait_for_selector("#ans")
     for n in ["golgi", "chloroplast", "nucleus"]:
         d.fill("#ans", n); d.press("#ans", "Enter"); d.wait_for_timeout(100)
-    d.click("#doneB"); d.wait_for_selector("text=You scored"); d.wait_for_timeout(400)
+    d.click("#doneB"); d.wait_for_selector(".tabs"); d.wait_for_timeout(400)
     d.screenshot(path="/tmp/s-solo-reveal.png", full_page=True)
     print("solo pack reveal ok")
     b.close()

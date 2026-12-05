@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05T00:44:32.656Z",
+ "built": "2026-12-05T01:01:40.591Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -1056,7 +1056,7 @@
    "id": "topic:mma",
    "status": "planned",
    "msg": "38 questions from mixed martial arts fighter (Q11607585, occupation, 818 items)",
-   "at": "2026-12-04"
+   "at": "2026-12-05"
   },
   {
    "topic": "NFL",
@@ -1118,7 +1118,7 @@
    "topic": "Formula 1",
    "id": "f1-p106-athlete",
    "status": "skipped",
-   "msg": "\"Name a F1 driver who was also an athlete\": only 19 answers (needs 20)",
+   "msg": "\"Name a F1 driver who was also an athlete\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-05"
   },
   {

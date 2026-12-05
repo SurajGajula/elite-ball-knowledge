@@ -281,7 +281,7 @@ async function buildWikidata(env, c) {
   return { answers, report, source: { type: "wikidata", cls: used.id, label: used.label, rel, sub: rel === "instance+sub", extra, vpattern: inner } };
 }
 
-/* ---------------- Wikipedia categories as a second source ----------------
+// ---------------- Wikipedia categories as a second source ----------------
 // Wikidata often misses a detail that Wikipedia's categories have (a UFC striker tagged "kickboxer" but not
 // "Thai boxer", or neither). For "X who was also a Y" questions the build also reads Y's Wikipedia people
 // category (e.g. Category:Muay Thai practitioners, with subcategories) and adds every page in it that
@@ -343,7 +343,7 @@ async function resolveCat(wiki, name, fuzzy = false) {
   let res = null;
   const d = await fapi(wiki, { action: "query", prop: "categoryinfo", titles: title, redirects: "1" });
   const pg = (d.query?.pages || [])[0];
-  if (pg && pg.categoryinfo && pg.categoryinfo.pages > 0) res = { title: pg.title, size: pg.categoryinfo.pages, exact: true };
+  if (pg && pg.categoryinfo && (pg.categoryinfo.pages > 0 || pg.categoryinfo.subcats > 0)) res = { title: pg.title, size: pg.categoryinfo.pages, exact: true };
   if (!res && fuzzy) {
     const s = await fapi(wiki, { action: "query", generator: "search", gsrsearch: String(name).replace(/^Category:/i, ""), gsrnamespace: "14", gsrlimit: "10", prop: "categoryinfo" });
     const c = (s.query?.pages || []).filter((p) => (p.categoryinfo?.pages || 0) >= 10).sort((a, b) => (a.index || 0) - (b.index || 0))[0];
@@ -752,8 +752,9 @@ async function planTopic(t) {
 
 // One topic question: fetch answers for its pattern, rank them, and check it has enough.
 async function buildTopicQuestion(env, spec) {
-  const rows = await patternRows(spec.inner, 1, Math.min(300, spec.max || 250));
-  const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName };
+  const wp = await wikipediaRows(spec, spec.inner, await patternRows(spec.inner, 1, Math.min(300, spec.max || 250)), 1);
+  const rows = wp.rows;
+  const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName, wp: { cats: wp.cats, added: wp.added, error: wp.error } };
   const fb = await finishBuild(env, rows, spec.text, !!spec.playtest, report);
   const answers = applyOverrides(spec.people ? addShortNames(fb) : fb, spec);
   if (answers.length < spec.need) return { skipped: `only ${answers.length} answers (needs ${spec.need})` };

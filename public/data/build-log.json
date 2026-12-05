@@ -1,11 +1,11 @@
 {
- "built": "2026-12-04T23:41:42.450Z",
+ "built": "2026-12-04T23:41:41.026Z",
  "entries": [
   {
    "topic": "Video Games",
    "id": "video-game-consoles",
    "status": "failed",
-   "msg": "only 4 answers for \"Name a video game console\" (needs 20)",
+   "msg": "wikipediaRows is not defined",
    "at": "2026-12-04"
   },
   {
@@ -19,7 +19,7 @@
    "topic": "Food",
    "id": "pasta",
    "status": "failed",
-   "msg": "only 18 answers for \"Name a type of pasta\" (needs 20)",
+   "msg": "wikipediaRows is not defined",
    "at": "2026-12-04"
   },
   {
@@ -61,7 +61,7 @@
    "topic": "Theology",
    "id": "church-fathers",
    "status": "failed",
-   "msg": "only 3 answers for \"Name a Church Father\" (needs 20)",
+   "msg": "wikipediaRows is not defined",
    "at": "2026-12-04"
   },
   {
@@ -481,7 +481,7 @@
    "topic": "Basketball",
    "id": "nba-p106-television-actor",
    "status": "skipped",
-   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20) (cached)",
+   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20)",
    "at": "2026-12-04"
   },
   {
@@ -621,7 +621,7 @@
    "topic": "Writers",
    "id": "novelists-p106-writer",
    "status": "skipped",
-   "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\" (cached)",
+   "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\"",
    "at": "2026-12-04"
   },
   {

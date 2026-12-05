@@ -1,11 +1,11 @@
 {
- "built": "2026-12-05T00:17:44.595Z",
+ "built": "2026-12-05T00:17:46.024Z",
  "entries": [
   {
    "topic": "Video Games",
    "id": "video-game-consoles",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 4 answers for \"Name a video game console\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -19,7 +19,7 @@
    "topic": "Food",
    "id": "pasta",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 18 answers for \"Name a type of pasta\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -33,7 +33,7 @@
    "topic": "Monarchs",
    "id": "french-kings",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 6 answers for \"Name a king of France\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -61,21 +61,21 @@
    "topic": "Theology",
    "id": "church-fathers",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 3 answers for \"Name a Church Father\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "War & Military",
    "id": "tanks",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 8 answers for \"Name a tank\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "War & Military",
    "id": "fighter-jets",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 4 answers for \"Name a fighter aircraft\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -89,7 +89,7 @@
    "topic": "Health & Medicine",
    "id": "vaccines",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name a vaccine\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -103,28 +103,28 @@
    "topic": "Health & Medicine",
    "id": "cancers",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name a type of cancer\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "Drinks",
    "id": "soft-drinks",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 3 answers for \"Name a soft drink\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "Drinks",
    "id": "teas",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name a type of tea\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-companies",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 15 answers for \"Name a tech company\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -138,7 +138,7 @@
    "topic": "The Human Body",
    "id": "organs",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 5 answers for \"Name an organ of the human body\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -152,42 +152,42 @@
    "topic": "The Human Body",
    "id": "glands",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name a gland\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "The Human Body",
    "id": "joints",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name a joint in the body\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "Nature",
    "id": "flowers",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 7 answers for \"Name a flower\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "Nature",
    "id": "herbs",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name an herb\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "Nature",
    "id": "spices",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name a spice\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "Ancient World",
    "id": "greek-philosophers",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name an ancient Greek philosopher\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -201,7 +201,7 @@
    "topic": "Fashion & Style",
    "id": "jewelry",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 3 answers for \"Name a type of jewelry\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -215,7 +215,7 @@
    "topic": "Math & Numbers",
    "id": "shapes",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name a geometric shape\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -229,14 +229,14 @@
    "topic": "Words & Language",
    "id": "figures-of-speech",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 14 answers for \"Name a figure of speech\" (needs 20)",
    "at": "2026-12-05"
   },
   {
    "topic": "Words & Language",
    "id": "punctuation",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 5 answers for \"Name a punctuation mark\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -481,7 +481,7 @@
    "topic": "Basketball",
    "id": "nba-p106-television-actor",
    "status": "skipped",
-   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20) (cached)",
+   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -621,7 +621,7 @@
    "topic": "Writers",
    "id": "novelists-p106-writer",
    "status": "skipped",
-   "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\" (cached)",
+   "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\"",
    "at": "2026-12-05"
   },
   {
@@ -1069,7 +1069,7 @@
    "topic": "MMA",
    "id": "mma-att",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name a fighter from American Top Team\" (needs 20)",
    "at": "2026-12-05"
   },
   {

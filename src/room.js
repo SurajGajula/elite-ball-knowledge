@@ -48,7 +48,7 @@ export class GameRoom extends DurableObject {
     this.sendTo(server, this.view());
     if (this.s.g.q && this.s.g.ph === "answer") this.sendTo(server, await this.roundMsg());
     const mine = this.ans.get(cid);
-    if (mine && mine.r === this.s.g.r) this.sendTo(server, { t: "mine", r: mine.r, l: mine.l, lock: mine.lock });
+    if (mine && mine.r === this.s.g.r) this.sendTo(server, { t: "mine", r: mine.r, l: mine.l, x: mine.x || [], lock: mine.lock });
     return new Response(null, { status: 101, webSocket: client });
   }
   idOf(ws) { return (ws.deserializeAttachment() || {}).id; }
@@ -113,7 +113,8 @@ export class GameRoom extends DurableObject {
         if (g.ph !== "answer" || d.r !== g.r || !P) return;
         if (Date.now() > g.end + LATE) return;
         const l = (Array.isArray(d.l) ? d.l : []).slice(0, MAX_ANS).map((x) => clean(x).trim().slice(0, 40)).filter(Boolean);
-        const prev = this.ans.get(cid), lock = !!d.lock, a = { r: g.r, l, lock };
+        const x = (Array.isArray(d.x) ? d.x : []).slice(0, 50).map((v) => clean(v).trim().slice(0, 40)).filter(Boolean);
+        const prev = this.ans.get(cid), lock = !!d.lock, a = { r: g.r, l, x, lock };
         this.ans.set(cid, a);
         await this.ctx.storage.put("a:" + cid, a);
         if (!prev || prev.r !== g.r || prev.lock !== lock || prev.l.length !== l.length) this.broadcast(this.view());
@@ -130,6 +131,18 @@ export class GameRoom extends DurableObject {
         Object.assign(g, { ph: "lobby", r: 0, q: null, res: [], best: [], miss: null, end: 0 });
         for (const p of Object.values(s.players)) p.score = 0;
         await this.push();
+        break;
+      }
+      case "report": { // "this should have counted": one of my own answers that wasn't on the list, after the round
+        if (!P || !["reveal", "final"].includes(g.ph) || d.r !== g.r || !g.q || g.q.startsWith("pk-")) return;
+        const text = clean(d.text).trim().slice(0, 40), mine = (g.res || []).find((r) => r.id === cid);
+        if (!text || !mine || !mine.it.some((x) => x[3] === "x" && x[0] === text)) return;
+        this.reports = this.reports && this.reports.r === g.r ? this.reports : { r: g.r, by: new Map() };
+        const k = this.reports.by.get(cid) || 0;
+        if (k >= 5) return;
+        this.reports.by.set(cid, k + 1);
+        this.ctx.waitUntil(recordMisses(this.env, g.q, [{ k: norm(text), text, n: 1, report: 1 }]).catch(() => {}));
+        this.sendTo(ws, { t: "reported", text });
         break;
       }
       case "leave": {
@@ -225,7 +238,7 @@ export class GameRoom extends DurableObject {
     if (g.ph !== "answer") return;
     g.ph = "scoring";
     const P = await this.getQ(g.q);
-    const subs = Object.entries(s.players).map(([id, p]) => { const a = this.ans.get(id); return { id, nick: p.nick, list: a && a.r === g.r ? a.l : [] }; })
+    const subs = Object.entries(s.players).map(([id, p]) => { const a = this.ans.get(id); return { id, nick: p.nick, list: a && a.r === g.r ? a.l.concat(a.x || []) : [] }; })
       .filter((x) => x.list.length || this.liveIds().has(x.id));
     const out = scoreRound(P || { answers: [] }, this.st, subs);
     for (const r of out.res) if (s.players[r.id]) s.players[r.id].score = (s.players[r.id].score || 0) + r.pts;

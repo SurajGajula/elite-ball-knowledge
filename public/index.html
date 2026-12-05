@@ -166,18 +166,7 @@ button.daily small{font-weight:600;font-size:12px;opacity:.8}
 a.btn{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}a.btn.ghost{background:var(--card);color:var(--ink);box-shadow:0 0 0 2px var(--line) inset,0 3px 0 var(--line)}
 textarea{min-height:140px;line-height:1.4;resize:vertical;margin-top:6px}
 .packpick summary{font-size:14px;color:var(--mute);margin-top:14px}
-/* lab */
-.lab{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:16px;align-items:start}
-@media(max-width:760px){.lab{grid-template-columns:minmax(0,1fr)}}
-.plist{max-height:520px;overflow:auto;margin-top:10px}
-.plist button{display:block;width:100%;text-align:left;margin:0 0 6px;border-radius:10px;background:var(--card);color:var(--ink);box-shadow:0 0 0 1px var(--line) inset;font-weight:700;font-size:15px;min-height:44px}
-.plist button[aria-current=true]{background:var(--ink);color:var(--bg)}
-.plist small{display:block;font-weight:500;opacity:.7}
-table{width:100%;border-collapse:collapse;font-size:15px}th,td{text-align:left;padding:8px 6px;border-bottom:1px solid var(--line);vertical-align:middle}
-th{font-size:13px;color:var(--mute)}td.n{text-align:right;white-space:nowrap}
-td .chip{min-height:24px;padding:2px 8px;font-size:12px;border-radius:6px}
-.q{border:1px solid var(--line);border-radius:10px;padding:10px;margin:8px 0;background:var(--soft)}
-.q .row{margin-top:8px}.q button{flex:0 1 auto;min-height:36px;padding:4px 12px;font-size:14px}
+.ncl{display:flex;flex-direction:column;gap:8px}.nc{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}.nc .chip{min-height:34px;padding:4px 12px;font-size:14px}
 a{color:var(--t2)}
 #toast{position:fixed;left:50%;top:72px;translate:-50% 0;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:8px;font-weight:700;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw;z-index:9}
 #toast.on{opacity:1}
@@ -192,10 +181,10 @@ details summary{cursor:pointer;font-weight:800;min-height:32px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 @media(max-width:560px){header h1 .full{display:none}header h1 .short{display:inline}}
 @media(max-width:600px){header h1{font-size:19px}table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:6.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:6em;margin-inline-start:-6.5em;color:var(--mute)}.stack td:empty{display:none}}
-</style><script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</style>
 </head><body>
 <header><div class="hl"><button class="icon" id="helpB" aria-label="How to play">?</button><button class="icon snd" id="sndB" aria-label="Sound" aria-pressed="true"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path class="w" d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/><path class="x" d="M16 9l5 6M21 9l-5 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div><h1><span class="full">Elite Ball Knowledge</span><span class="short" aria-hidden="true">EBK</span></h1>
-<nav><button id="tabPlay" aria-pressed="true">Play</button><button id="tabLab" aria-pressed="false">Lab</button></nav></header>
+<nav><button id="tabPlay" aria-pressed="true">Play</button><button id="tabMake" aria-pressed="false">Make</button></nav></header>
 <dialog id="help"><h2>How to play</h2><p style="margin:0">You get a question with lots of right answers. Name as many as you can before time runs out. The more obscure the answer, the more it's worth.</p>
 <div class="tiers"><div class="r0">Common<b>10</b></div><div class="r1">Uncommon<b>25</b></div><div class="r2">Rare<b>50</b></div><div class="r3">Epic<b>100</b></div><div class="r4">Legendary<b>200</b></div></div>
 <ul><li>No limit on answers, and typos are fine. The host picks the round length.</li><li>If another player says the same answer, you're jinxed: it's worth half for both of you, and halves again for each extra player (10, then 5, then 2, then 1).</li>
@@ -206,27 +195,7 @@ details summary{cursor:pointer;font-weight:800;min-height:32px}
 
 <section id="makeView" class="hide"></section>
 
-<section id="labView" class="hide">
-<div class="card"><h3>The Lab</h3>
-<p style="margin:0;max-width:70ch">Every topic and question in the game. Answers come from Wikidata and fan wikis and are ranked from best known to most obscure, then split into the five rarity tiers. Once a question has been played enough, real picks shift the tiers.</p>
-<p class="note" id="labPerm">Loading…</p></div>
-<div class="lab">
-<div>
-<div class="card"><select id="pTopic" aria-label="Topic"></select><input id="pSearch" placeholder="Search questions" aria-label="Search questions" style="margin-top:8px"><div class="plist" id="pList"></div></div>
-<div class="card"><h3>Suggest a question</h3>
-<form id="newP"><label>Question<input id="npText" maxlength="90" placeholder="Name a pasta shape"></label>
-<label>Answers (comma separated)<input id="npAns" placeholder="penne, farfalle, orecchiette"></label>
-<button>Submit</button></form></div>
-</div>
-<div>
-<div class="card" id="pDetail"><div id="pHead"><p class="note">Pick a question to see its answers.</p></div><div id="ansT"></div>
-<form id="addAns" class="hide" style="margin-top:16px"><h3 style="font-size:22px">Suggest an answer</h3>
-<div class="row"><label>Answer<input id="aaName" maxlength="40"></label><label>Other spellings (comma)<input id="aaAli" maxlength="120" placeholder="tung tung, sahur"></label></div>
-<div class="row"><button style="flex:0 1 160px">Suggest</button></div></form></div>
-<div class="card hide" id="buildCard"><h3>Build log</h3><div id="builds"></div></div>
-<div class="card"><h3>Suggestions from players</h3><div id="queue"><p class="note">Nothing waiting.</p></div></div>
-</div></div>
-</section>
+
 </main>
 <div id="toast" role="status"></div>
 <script type="module" src="/app.js"></script>

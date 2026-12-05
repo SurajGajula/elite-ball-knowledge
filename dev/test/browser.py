@@ -39,6 +39,8 @@ with sync_playwright() as p:
     h.wait_for_selector("text=Best picks", timeout=8000); g.wait_for_selector("text=Best picks")
     h.wait_for_timeout(3500); h.screenshot(path="/tmp/s-reveal.png", full_page=True)
     print("missed card:", h.locator(".missed").count())
+    h.locator("[data-report]").first.click(); h.wait_for_selector("text=Thanks, we'll check it"); print("report sent")
+    print("misses listed:", h.evaluate("fetch('/api/misses?min=3').then(r=>r.json()).then(x=>x.map(m=>m.text+':'+m.reports).join(','))"))
     # guest reloads mid-game and rejoins
     h.click("[data-act=next]"); g.wait_for_selector("#ans")
     g.fill("#ans", "something"); g.press("#ans", "Enter")

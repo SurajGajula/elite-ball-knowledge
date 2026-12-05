@@ -86,6 +86,7 @@ export class Store extends DurableObject {
       CREATE TABLE IF NOT EXISTS daily_scores(date TEXT NOT NULL, score INTEGER NOT NULL, n INTEGER NOT NULL, PRIMARY KEY(date, score));
       CREATE TABLE IF NOT EXISTS packs(id TEXT PRIMARY KEY, data TEXT NOT NULL, ts INTEGER);
       CREATE TABLE IF NOT EXISTS misses(pid TEXT NOT NULL, k TEXT NOT NULL, text TEXT, n INTEGER NOT NULL, rooms INTEGER NOT NULL, ts INTEGER, PRIMARY KEY(pid, k));`);
+    try { this.sql.exec("ALTER TABLE misses ADD COLUMN reports INTEGER NOT NULL DEFAULT 0"); } catch { /* already there */ }
     // The old in-Worker question builder kept prompts here; questions are static files now.
     try { this.sql.exec("DROP TABLE IF EXISTS prompts"); this.sql.exec("DROP TABLE IF EXISTS builds"); } catch { /* fine */ }
   }
@@ -137,12 +138,14 @@ export class Store extends DurableObject {
     for (const r of rows.slice(0, 200)) {
       const k = String(r.k || "").slice(0, 60), text = String(r.text || "").slice(0, 40), n = Math.max(1, Math.min(40, +r.n || 1));
       if (!k) continue;
+      if (r.report) { this.sql.exec("INSERT INTO misses(pid,k,text,n,rooms,ts,reports) VALUES(?,?,?,0,0,?,1) ON CONFLICT(pid,k) DO UPDATE SET reports=reports+1, ts=excluded.ts", pid, k, text, now); continue; }
       this.sql.exec("INSERT INTO misses(pid,k,text,n,rooms,ts) VALUES(?,?,?,?,1,?) ON CONFLICT(pid,k) DO UPDATE SET n=n+excluded.n, rooms=rooms+1, ts=excluded.ts", pid, k, text, n, now);
     }
     return { ok: 1 };
   }
   missList(min) {
-    return this.sql.exec("SELECT pid,k,text,n,rooms FROM misses WHERE n>=? AND rooms>=2 ORDER BY n DESC LIMIT 2000", min).toArray();
+    // Reported answers (a player said "this should count") are always listed; others once several players typed them.
+    return this.sql.exec("SELECT pid,k,text,n,rooms,reports FROM misses WHERE (n>=? AND rooms>=2) OR reports>=1 ORDER BY reports DESC, n DESC LIMIT 2000", min).toArray();
   }
 
   // Daily question and its scores (in the "daily" Store).

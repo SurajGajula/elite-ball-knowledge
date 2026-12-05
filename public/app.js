@@ -12,11 +12,10 @@ const ANS_T = 30, TIMES = [20, 30, 45, 60, 90], ROUNDS = [3, 5, 8, 10, 15], MIN_
 const SITE = location.host || "eliteballknowledge.party";
 
 /* ---------- library ---------- */
-let prompts = [], topicsIdx = [], qcache = new Map(), stats = {}, buildLog = null, sugg = [], dbReady = false, online = false;
+let prompts = [], topicsIdx = [], qcache = new Map(), stats = {}, dbReady = false, online = false;
 const topicOf = (p) => p.topic || "Other";
 const playable = () => prompts.filter((p) => (p.n ?? 0) >= MIN_A);
 function topicList() { return topicsIdx.filter((t) => t.questions >= MIN_Q).map((t) => [t.name, t.questions]).sort((a, b) => b[1] - a[1]); }
-function smallTopics() { return topicsIdx.filter((t) => t.questions < MIN_Q).map((t) => [t.name, t.questions]); }
 async function loadQ(id) {
   if (qcache.has(id)) return qcache.get(id);
   const r = await fetch("/data/q/" + encodeURIComponent(id) + ".json");
@@ -31,6 +30,8 @@ async function loadStats(ids) {
 // S = the room's latest state; C = the live connection.
 let C = null, S = null, off = 0;
 let nick = LS.get("dc-nick");
+let reported = new Set();
+let myMiss = [];
 let myAns = [], myLock = false, ansR = -1, justAdded = -1, showAll = false, pickTopics = null, hostPack = null, gameTiers = [], lastRevealR = -1;
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
 const lastGame = () => { try { const v = JSON.parse(LS.get("ebk-last") || "null"); return v && Date.now() - v.at < 3 * 3600e3 ? v : null; } catch { return null; } };
@@ -56,9 +57,10 @@ function connect(code, opts = {}) {
         let m; try { m = JSON.parse(e.data); } catch { return; }
         if (m.t === "state") { onState(m); if (!settled) { settled = true; res(conn); } }
         else if (m.t === "round") onRound(m);
-        else if (m.t === "mine") { if (m.r === G()?.r) { myAns = m.l.slice(); myLock = !!m.lock; ansR = m.r; render(); } }
+        else if (m.t === "mine") { if (m.r === G()?.r) { myAns = m.l.slice(); myMiss = (m.x || []).slice(); myLock = !!m.lock; ansR = m.r; render(); } }
         else if (m.t === "need") sendHostCopies(m.ids);
         else if (m.t === "error") toast(m.msg);
+        else if (m.t === "reported") { reported.add(G().r + "|" + m.text); sig = ""; render(); }
       };
       ws.onclose = (e) => {
         if (closed || C !== conn && settled) return;
@@ -79,7 +81,7 @@ function onState(m) {
   const before = G();
   S = m; off = m.now - Date.now();
   const g = m.g;
-  if (g.ph === "answer" && g.r !== ansR) { ansR = g.r; myAns = []; myLock = false; justAdded = -1; showAll = false; }
+  if (g.ph === "answer" && g.r !== ansR) { ansR = g.r; myAns = []; myMiss = []; myLock = false; justAdded = -1; showAll = false; }
   if (g.ph === "lobby" && before && before.ph !== "lobby") gameTiers = [];
   if (g.ph === "reveal" && g.r !== lastRevealR) {
     lastRevealR = g.r;
@@ -105,7 +107,7 @@ let pendingStart = null;
 async function enter(code, opts) {
   try {
     if (C) { C.close(); C = null; }
-    S = null; ansR = -1; myAns = []; myLock = false; lastRevealR = -1; gameTiers = []; showAll = false; render();
+    S = null; ansR = -1; myAns = []; myMiss = []; myLock = false; lastRevealR = -1; gameTiers = []; showAll = false; render();
     C = await connect(code, opts);
     render();
   } catch (e) {
@@ -234,6 +236,15 @@ function achip(x, k) {
   const tags = [bad ? "Not on the list" : RT[ti].n]; if (n > 1) tags.push(`jinxed by ${n - 1}, halved${n > 2 ? " " + (n - 1) + " times" : ""}`);
   return `<span class="ach ${bad ? "x" : RT[ti].c}" style="--i:${k || 0}"><span class="nm">${esc(c || t)}</span>${c && key(c) !== key(t) ? `<small>you said ${esc(t)}</small>` : ""}<small><span class="pv">+${pts}</span> ${esc(tags.join(", "))}</small></span>`;
 }
+// Your answers that didn't count, each with "Should count?": reports are checked automatically in the next
+// question build (against Wikidata or the fan wiki) and added for future games if they hold up.
+function notCountedCard(g) {
+  const mine = (g.res || []).find((r) => r.id === C?.cid);
+  const bad = mine ? mine.it.filter((x) => x[3] === "x").slice(0, 12) : [];
+  if (!bad.length || (g.q || "").startsWith("pk-")) return "";
+  return `<div class="card notc"><h3>Didn't count</h3><p class="note" style="margin-top:0">Think one should? Tell us and we'll check it for future games.</p>
+  <div class="ncl">${bad.map((x) => { const done = reported.has(g.r + "|" + x[0]); return `<div class="nc"><span>${esc(x[0])}</span>${done ? '<small class="note">Thanks, we\'ll check it</small>' : `<button type="button" class="chip" data-report="${esc(x[0])}">Should count?</button>`}</div>`; }).join("")}</div></div>`;
+}
 function missedCard(g) {
   const m = g.miss; if (!m || (!m.top.length && !m.deep.length)) return "";
   const chip = ([n, t]) => `<span class="mchip ${RT[t].c}">${esc(n)}</span>`;
@@ -253,11 +264,11 @@ function reveal() {
     return { sig: "final" + g.r + sc.length, html: `<div class="hero">${logo()}<h2 class="big">${solo ? (mine?.score || 0) + " points" : esc(sc[0]?.nick || "Nobody") + " wins"}</h2><p class="note">${solo ? `over ${g.R} rounds` : mine ? `You came ${ordinal(place)} with ${mine.score} points` : ""}</p>${gameTiers.length ? `<p class="emoji">${tierLine(gameTiers, 30)}</p>` : ""}</div>${board}${acts}` };
   }
   let k = 0; const res = g.res || [], mineR = res.filter((r) => r.id === meId), rest = res.filter((r) => r.id !== meId), myPts = mineR[0]?.pts;
-  return { sig: "rev" + g.r + res.length + host, html: `<div class="prompt" style="padding-bottom:6px"><div class="meta"><span>Round ${g.r} of ${g.R}</span><span>Best picks</span></div><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}</div>
+  return { sig: "rev" + g.r + res.length + host + reported.size, html: `<div class="prompt" style="padding-bottom:6px"><div class="meta"><span>Round ${g.r} of ${g.R}</span><span>Best picks</span></div><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}</div>
   ${solo ? "" : podium(g.best || [])}
   ${myPts != null ? `<p class="center you-got${solo ? " now" : ""}">You scored <b>+${myPts}</b> this round</p>` : ""}
   ${solo && mineR[0] ? `<div class="achs" style="margin:14px 0">${mineR[0].it.map((x) => achip(x, k++)).join("")}</div>` : ""}
-  ${missedCard(g)}
+  ${notCountedCard(g)}${missedCard(g)}
   ${solo ? "" : `<div class="stack2" style="margin:14px 0 18px"><button class="ghost" data-act="all" aria-expanded="${showAll}">${showAll ? "Hide everyone's picks" : "See everyone's picks"}</button></div>
   <div id="allPicks" class="${showAll ? "" : "hide"}"><div class="legend">${RT.map((r) => `<span class="${r.c}">${r.n} ${r.p}</span>`).join("")}</div>
   ${mineR.concat(rest).map((r) => `<div class="res"><div class="res-h"><div><b>${esc(r.nick)}${r.id === meId ? " (you)" : ""}</b><br><span>${r.it.length ? `${r.it.filter((x) => x[2] > 0).length} of ${r.it.length} scored` : "No answers"}</span></div><span class="pts">+${r.pts}</span></div>
@@ -272,10 +283,10 @@ function dailyReveal() {
   const d = g.daily || {};
   LS.set("ebk-daily", JSON.stringify({ date: d.date, n: d.n, pts, tiers, text: g.p, beat: d.beat ?? null, players: d.players ?? null }));
   let k = 0;
-  return { sig: "dr" + d.n + (d.players || 0), html: `<div class="prompt" style="padding-bottom:6px"><div class="meta"><span>Daily #${d.n || ""}</span><span>${esc(d.date || "")}</span></div><h2>${esc(g.p)}</h2></div>
+  return { sig: "dr" + d.n + (d.players || 0) + reported.size, html: `<div class="prompt" style="padding-bottom:6px"><div class="meta"><span>Daily #${d.n || ""}</span><span>${esc(d.date || "")}</span></div><h2>${esc(g.p)}</h2></div>
   <div class="hero" style="padding-top:4px"><h2 class="big">${pts}</h2><p class="note" style="margin-top:0">${d.beat != null ? `You beat ${d.beat}% of ${d.players} players today` : d.players ? `${d.players} player${d.players === 1 ? "" : "s"} so far today` : ""}</p>${tiers.length ? `<p class="emoji">${tierLine(tiers, 30)}</p>` : ""}</div>
   ${r ? `<div class="achs" style="margin:6px 0 16px">${r.it.map((x) => achip(x, k++)).join("")}</div>` : ""}
-  ${missedCard(g)}
+  ${notCountedCard(g)}${missedCard(g)}
   <div class="stack2"><button data-act="sharedaily">Share</button><button class="ghost" data-act="leave">Back home</button></div><p class="note center">A new question every day at midnight UTC.</p>` };
 }
 function dailyText(d) {
@@ -325,7 +336,7 @@ function dyn() {
 setInterval(() => { if (G()?.ph === "answer") dyn(); }, 250);
 
 let sendT = null;
-const sendAns = () => { clearTimeout(sendT); sendT = setTimeout(() => C && C.send({ t: "ans", r: G().r, l: myAns.slice(), lock: myLock }), 120); };
+const sendAns = () => { clearTimeout(sendT); sendT = setTimeout(() => C && C.send({ t: "ans", r: G().r, l: myAns.slice(), x: myMiss.slice(), lock: myLock }), 120); };
 function fb(msg, kind) { const e = $("#fb"); if (!e) return; e.textContent = msg; e.className = "fb " + (kind || ""); if (kind === "bad") { const i = $("#ans"); i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); } }
 function podiumSound() { const g = G(); if (!g || !g.best) return; [2, 1, 0].forEach((i, n) => { const b = g.best[i]; if (b) SND.play(+b[3] || 0, n * 0.8 + 0.3); }); }
 let soundedRound = "";
@@ -340,7 +351,9 @@ function bindStage() {
       const t = clean(i.value).trim().slice(0, 40); if (!t || myLock || left() <= 0) return;
       const P = qcache.get(G().q), m = P ? match(P, t) : null;
       const same = (x) => { const y = P && match(P, x); return m && y ? y === m : (norm(x) || x) === (norm(t) || t); };
-      if (P && !m) { if (near(P, t)) { fb(`Close! Check the spelling of “${t}”`, "near"); i.select(); return; } fb(`“${t}” isn't on the list`, "bad"); SND.play(-1); i.select(); return; }
+      if (P && !m) { if (near(P, t)) { fb(`Close! Check the spelling of “${t}”`, "near"); i.select(); return; } fb(`“${t}” isn't on the list`, "bad"); SND.play(-1); i.select();
+        if (!myMiss.some((x) => norm(x) === norm(t)) && myMiss.length < 50) { myMiss.push(t); sendAns(); } // shown after the round under "Didn't count"
+        return; }
       if (myAns.some(same)) { fb(m ? `You already have ${m.name}` : "Already added", "dup"); i.select(); return; }
       if (myAns.length >= MAX_ANS) { toast("That's enough for one round!"); return; }
       myAns = [...myAns, t]; i.value = ""; justAdded = myAns.length - 1;
@@ -358,6 +371,7 @@ $("#stage").addEventListener("click", async (e) => {
   if (b.dataset.time) { LS.set("dc-time", b.dataset.time); document.querySelectorAll("[data-time]").forEach((x) => x.setAttribute("aria-pressed", x === b)); sendSettings(); return; }
   if (b.dataset.act === "all") { showAll = !showAll; $("#allPicks").classList.toggle("hide", !showAll); b.setAttribute("aria-expanded", showAll); b.textContent = showAll ? "Hide everyone's picks" : "See everyone's picks"; if (showAll) $("#allPicks").scrollIntoView({ behavior: "smooth", block: "start" }); return; }
   if (b.dataset.topic) { pickTopics = pickTopics || new Set(); const n = b.dataset.topic; pickTopics.has(n) ? pickTopics.delete(n) : pickTopics.add(n); sendSettings(); dyn(); return; }
+  if (b.dataset.report != null && g) { b.disabled = true; C.send({ t: "report", r: g.r, text: b.dataset.report }); return; }
   if (b.dataset.rm != null && g && g.ph === "answer" && !myLock) { myAns = myAns.filter((_, k) => k !== +b.dataset.rm); sendAns(); dyn(); return; }
   const a = b.dataset.act; if (!a) return;
   if (["create", "solo", "join", "daily", "hostpack", "solopack", "rejoin"].includes(a)) {
@@ -431,65 +445,17 @@ function makeView() {
   };
 }
 
-/* ---------- lab (read-only library) ---------- */
-let sel = null, headSig = "", labTopic = "";
-function srcLine(P) {
-  const s = P.source || {};
-  if (s.type === "yc") return '<p class="note" style="margin:0 0 8px">Source: <a href="https://www.ycombinator.com/companies" target="_blank" rel="noopener">Y Combinator company directory</a> via yc-oss. Ranked by YC top-company status, then team size.</p>';
-  if (s.type === "fandom" && /^[a-z0-9-]+$/.test(s.wiki || "")) return `<p class="note" style="margin:0 0 8px">Source: <a href="https://${s.wiki}.fandom.com/wiki/${encodeURIComponent((s.cats || [])[0] || "")}" target="_blank" rel="noopener">${esc(s.wiki)}.fandom.com</a> (CC BY-SA).</p>`;
-  if (s.type === "wikidata" && /^Q\d+$/.test(s.cls || "")) return `<p class="note" style="margin:0 0 8px">Source: <a href="https://www.wikidata.org/wiki/${s.cls}" target="_blank" rel="noopener">Wikidata · ${esc(s.label || s.cls)}</a>.</p>`;
-  return '<p class="note" style="margin:0 0 8px">Hand-made list.</p>';
-}
-function permText() { return !dbReady ? "Loading…" : !prompts.length ? "The question library couldn't be loaded." : `${prompts.length} questions in ${topicsIdx.length} topic${topicsIdx.length === 1 ? "" : "s"}, ${topicList().length} playable${buildLog && buildLog.built ? ". Updated " + esc(new Date(buildLog.built).toLocaleDateString()) : ""}`; }
-function renderLab() {
-  $("#labPerm").textContent = permText();
-  const tsel = $("#pTopic"), opts = '<option value="">All topics</option>' + topicsIdx.map((t) => `<option value="${esc(t.name)}">${esc(t.name)} (${t.questions})</option>`).join("");
-  if (tsel.dataset.v !== opts) { tsel.innerHTML = opts; tsel.dataset.v = opts; tsel.value = labTopic; }
-  const q = norm($("#pSearch").value); const list = prompts.filter((p) => (!labTopic || topicOf(p) === labTopic) && (!q || norm(p.text).includes(q))).slice(0, 300);
-  $("#pList").innerHTML = list.length ? list.map((p) => `<button data-p="${esc(p.id)}" aria-current="${p.id === sel}">${esc(p.text)}<small>${esc(topicOf(p))} · ${p.n} answers</small></button>`).join("") : `<p class="note">${dbReady ? "No matching questions." : "Loading…"}</p>`;
-  const P = sel && qcache.get(sel); $("#addAns").classList.toggle("hide", !P || !online);
-  const hs = P ? P.id : "none"; if (hs !== headSig) { headSig = hs; $("#pHead").innerHTML = !P ? `<p class="note">${sel ? "Loading…" : "Pick a question to see its answers."}</p>` : `<h3>${esc(P.text)}</h3>${srcLine(P)}`; }
-  if (P) {
-    const st = stats[P.id]?.counts || {}, TM = tiersOf(P, stats[P.id]);
-    const A = (P.answers || []).map((a, i) => ({ ...a, c: st[key(a.name)] || 0, t: TM.get(P.answers[i]) })).sort((a, b) => a.t - b.t || b.c - a.c);
-    $("#ansT").innerHTML = `<table class="stack"><thead><tr><th>Answer</th><th>Tier</th><th style="text-align:right">Picks</th><th>Worth</th></tr></thead><tbody>${A.map((a) => `<tr><td><b>${esc(a.name)}</b>${/^Q\d+$/.test(a.qid || "") ? ` <a class="note" href="https://www.wikidata.org/wiki/${a.qid}" target="_blank" rel="noopener">wd</a>` : ""}${(a.aliases || []).length ? `<br><small class="note">${esc(a.aliases.join(", "))}</small>` : ""}</td><td><span class="chip ${RT[a.t].c}">${RT[a.t].n}</span></td><td class="n">${a.c}</td><td class="n">${RT[a.t].p}</td></tr>`).join("")}</tbody></table>`;
-  } else $("#ansT").innerHTML = "";
-  $("#queue").innerHTML = sugg.length ? sugg.map((s) => `<div class="q"><small class="note">${s.kind === "prompt" ? "New question" : esc(s.ptext || "")}${s.src === "player" ? " · player appeal" : ""}</small><div><b>${esc(s.text)}</b>${s.kind === "prompt" && s.answers ? `<br><small>${esc(s.answers)}</small>` : ""}</div></div>`).join("") + '<p class="note">Tell Claude which ones to add to content/topics.json.</p>' : '<p class="note">Nothing waiting.</p>';
-}
-function renderBuilds() {
-  const sm = smallTopics(), bad = (buildLog?.entries || []).filter((e) => e.status === "failed" || e.status === "skipped");
-  $("#buildCard").classList.toggle("hide", !sm.length && !bad.length);
-  $("#builds").innerHTML = (sm.length ? `<p class="note" style="margin-top:0"><b>Hidden from the lobby</b> (fewer than ${MIN_Q} questions with ${MIN_A}+ answers): ${sm.map(([n, c]) => esc(n) + " (" + c + ")").join(", ")}</p>` : "") +
-    (bad.length ? `<details><summary>${bad.filter((e) => e.status === "failed").length} failed · ${bad.filter((e) => e.status === "skipped").length} skipped</summary>${bad.slice(0, 400).map((e) => `<div class="q"><b>${esc(e.topic)}</b> · ${esc(e.status)}<br><small>${esc(e.id)}: ${esc(e.msg || "")}</small></div>`).join("")}</details>` : "");
-}
-async function addSuggestion(row) {
-  try { const r = await fetch("/api/suggestions", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(row) }); if (!r.ok) throw new Error(); loadSugg(); return true; } catch { toast("Couldn't send that, try again"); return false; }
-}
-$("#pSearch").oninput = renderLab; $("#pTopic").onchange = (e) => { labTopic = e.target.value; renderLab(); };
-$("#labView").addEventListener("click", async (e) => { const b = e.target.closest("button[data-p]"); if (!b) return; sel = b.dataset.p; renderLab();
-  try { await Promise.all([loadQ(sel), loadStats([sel])]); } catch { /* shown as loading */ } renderLab(); if (innerWidth < 760) $("#pDetail").scrollIntoView({ behavior: "smooth" }); });
-$("#addAns").onsubmit = (e) => { e.preventDefault(); const P = qcache.get(sel); const n = $("#aaName").value.trim(); if (!P || !n) return;
-  const ali = $("#aaAli").value.split(",").map((x) => x.trim()).filter(Boolean);
-  addSuggestion({ kind: "answer", pid: P.id, ptext: P.text, text: n + (ali.length ? " (" + ali.join(", ") + ")" : ""), src: "lab" }).then((ok) => ok && toast("Suggested. Thanks!"));
-  $("#aaName").value = ""; $("#aaAli").value = ""; };
-$("#newP").onsubmit = (e) => { e.preventDefault(); const t = $("#npText").value.trim(), ans = $("#npAns").value.trim(); if (!t) return;
-  addSuggestion({ kind: "prompt", text: t, answers: ans, src: "lab" }).then((ok) => ok && toast("Suggested. Thanks!"));
-  $("#npText").value = ""; $("#npAns").value = ""; };
-
 /* ---------- tabs and links ---------- */
 function show(v) {
   view = v;
-  document.querySelector("main").classList.toggle("wide", v === "lab");
-  $("#play").classList.toggle("hide", v !== "play"); $("#labView").classList.toggle("hide", v !== "lab"); $("#makeView").classList.toggle("hide", v !== "make");
-  $("#tabPlay").setAttribute("aria-pressed", v !== "lab"); $("#tabLab").setAttribute("aria-pressed", v === "lab");
-  if (v === "lab") renderLab();
+  $("#play").classList.toggle("hide", v !== "play"); $("#makeView").classList.toggle("hide", v !== "make");
+  $("#tabPlay").setAttribute("aria-pressed", v === "play"); $("#tabMake").setAttribute("aria-pressed", v === "make");
   if (v === "make") makeView();
   if (v === "play") { sig = ""; render(); }
 }
 async function route() {
   const h = location.hash;
-  if (h === "#lab") show("lab");
-  else if (h === "#make") show("make");
+  if (h === "#make") show("make");
   else {
     const pm = h.match(/^#pack=([a-z0-9]{6})$/i);
     if (pm) { try { homePack = await loadPack(pm[1].toLowerCase()); } catch (e) { toast(e.message); homePack = null; } }
@@ -497,20 +463,18 @@ async function route() {
   }
 }
 window.addEventListener("hashchange", route);
-$("#tabPlay").onclick = () => { location.hash = "#play"; }; $("#tabLab").onclick = () => { location.hash = "#lab"; }; $("#helpB").onclick = () => $("#help").showModal();
+$("#tabPlay").onclick = () => { location.hash = "#play"; }; $("#tabMake").onclick = () => { location.hash = "#make"; }; $("#helpB").onclick = () => $("#help").showModal();
 const sndB = $("#sndB"); const setSnd = () => { sndB.setAttribute("aria-pressed", SND.on); sndB.setAttribute("aria-label", SND.on ? "Sound on" : "Sound off"); }; setSnd();
 sndB.onclick = () => { SND.on = !SND.on; LS.set("ebk-sound", SND.on ? "1" : "0"); setSnd(); if (SND.on) SND.play(1); };
 
 /* ---------- boot ---------- */
 async function loadIndex() { const r = await fetch("/data/index.json", { cache: "no-cache" }); if (!r.ok) throw new Error("index " + r.status); const d = await r.json(); topicsIdx = d.topics || []; prompts = (d.questions || []).slice(); dbReady = true; }
-async function loadSugg() { try { const r = await fetch("/api/suggestions"); if (r.ok) sugg = await r.json(); } catch { /* optional */ } if (view === "lab") renderLab(); }
-async function loadLog() { try { const r = await fetch("/data/build-log.json", { cache: "no-cache" }); if (r.ok) buildLog = await r.json(); } catch { /* optional */ } renderBuilds(); if (view === "lab") renderLab(); }
 (async () => {
   route();
   try { await loadIndex(); } catch { dbReady = true; }
   try { const r = await fetch("/api/whoami"); online = r.ok; } catch { online = false; }
   try { const r = await fetch("/api/daily"); if (r.ok) dailyInfo = await r.json(); } catch { /* optional */ }
-  render(); loadLog(); loadSugg();
+  render();
   const l = lastGame(); if (l && l.mode === "party" && !C && /[?&]rejoin=1/.test(location.search)) enter(l.code, { cid: l.cid });
 })();
 window.__ebk = { get S() { return S; }, get C() { return C; } }; // for tests

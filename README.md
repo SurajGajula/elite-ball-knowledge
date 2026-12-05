@@ -17,7 +17,7 @@ Players need no account and there is no login. Prompts are managed in `content/t
 1. In Cloudflare, go to Workers & Pages → Create → Import a repository, and pick this repo.
    - Deploy command: `npx wrangler deploy`
    - Leave the build command empty.
-2. That's it. On first load the Worker builds every category, one at a time (a few seconds each). The Lab shows progress and any that failed.
+2. That's it. Questions are built by GitHub Actions into `public/data/` (see below); the build log is `public/data/build-log.json`.
 
 Every push to `main` redeploys automatically.
 
@@ -100,7 +100,7 @@ In the lobby, the host picks topics, and rounds draw only from those. Rounds nev
 
 ## Optional settings (Worker → Settings → Variables and Secrets)
 
-- `EDITOR_KEY` (secret): turns the in-site Lab editor back on, with this as the password.
+- `EDITOR_KEY` (secret): allows deleting entries from the suggestions queue (`DELETE /api/suggestions/<id>`).
 
 - `WORKERS_AI_MODEL`: switches the Workers AI model. The default is `@cf/meta/llama-3.3-70b-instruct-fp8-fast`. A smaller model, such as `@cf/meta/llama-3.1-8b-instruct-fast`, allows many more playtests per day on the free allowance.
 - `AI_API_KEY` (secret), `AI_BASE_URL`, `AI_MODEL`: use any OpenAI-compatible free tier (Groq by default) instead of Workers AI.
@@ -130,3 +130,11 @@ with the same seat, and nobody can see or change another player's answers. Scori
 Rooms hibernate between messages, so idle rooms cost nothing. Pick counts are stored per question
 (`q:<id>` Store shards) so busy questions don't queue behind each other. The daily question, its
 scores and custom question packs live in their own Stores. See `dev/README.md` to run it locally.
+
+### Answers that didn't count
+
+When a player types an answer that isn't on the list, the room logs it (`/api/misses`), and players can tap
+"Should count?" on their own misses after the round. Each Wikidata build runs `scripts/learn.mjs`: it checks
+reported answers, and answers several players typed, against the question's Wikidata definition or, for
+fan-wiki questions, that wiki's categories. Answers that fit are added for good (`build/learned.json`).
+Misses on hand-made lists go to the suggestions queue (`/api/suggestions`) for review.

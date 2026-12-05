@@ -1,5 +1,5 @@
 {
- "built": "2026-12-05T00:45:12.228Z",
+ "built": "2026-12-05T00:44:32.656Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -96,7 +96,7 @@
    "topic": "Health & Medicine",
    "id": "antidepressants",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name an antidepressant\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -131,7 +131,7 @@
    "topic": "The Human Body",
    "id": "muscles",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name a muscle\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -145,7 +145,7 @@
    "topic": "The Human Body",
    "id": "enzymes",
    "status": "failed",
-   "msg": "wikipediaRows is not defined",
+   "msg": "only 0 answers for \"Name an enzyme\" (needs 20)",
    "at": "2026-12-05"
   },
   {
@@ -481,7 +481,7 @@
    "topic": "Basketball",
    "id": "nba-p106-television-actor",
    "status": "skipped",
-   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20)",
+   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-05"
   },
   {
@@ -621,7 +621,7 @@
    "topic": "Writers",
    "id": "novelists-p106-writer",
    "status": "skipped",
-   "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\"",
+   "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\" (cached)",
    "at": "2026-12-05"
   },
   {
@@ -978,21 +978,21 @@
    "topic": "Fashion & Style",
    "id": "fashion-p106-rapper",
    "status": "skipped",
-   "msg": "\"Name a fashion designer who was also a rapper\": only 18 answers (needs 20)",
+   "msg": "\"Name a fashion designer who was also a rapper\": only 18 answers (needs 20) (cached)",
    "at": "2026-12-05"
   },
   {
    "topic": "Fashion & Style",
    "id": "fashion-p106-composer",
    "status": "skipped",
-   "msg": "\"Name a fashion designer who was also a composer\": only 19 answers (needs 20)",
+   "msg": "\"Name a fashion designer who was also a composer\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-05"
   },
   {
    "topic": "Fashion & Style",
    "id": "fashion-p106-film-producer",
    "status": "skipped",
-   "msg": "\"Name a fashion designer who was also a film producer\": only 19 answers (needs 20)",
+   "msg": "\"Name a fashion designer who was also a film producer\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-05"
   },
   {

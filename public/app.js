@@ -164,7 +164,7 @@ const SND = { on: LS.get("ebk-sound") !== "0", ctx: null,
   ac() { if (!this.ctx) { const Ctx = window.AudioContext || window.webkitAudioContext; if (!Ctx) return null; this.ctx = new Ctx(); } if (this.ctx.state === "suspended") this.ctx.resume(); return this.ctx; },
   note(f, t0, dur, vol, type = "sine") { const c = this.ac(); if (!c) return; const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.value = f;
     g.gain.setValueAtTime(0, t0); g.gain.linearRampToValueAtTime(vol, t0 + 0.008); g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur); o.connect(g).connect(c.destination); o.start(t0); o.stop(t0 + dur + 0.02); },
-  // tier 0 Common .. 4 Legendary; -1 = not on the list
+  // tier 0 Casual .. 4 Elite; -1 = not on the list
   play(tier, delay = 0) { if (!this.on) return; const c = this.ac(); if (!c) return; const t = c.currentTime + 0.01 + delay;
     if (tier < 0) { this.note(196, t, 0.18, 0.05, "triangle"); this.note(147, t + 0.07, 0.22, 0.04, "triangle"); return; }
     const Sx = [[659], [659, 880], [587, 784, 988], [523, 659, 784, 1047], [523, 659, 784, 1047, 1319]][tier], step = [0, 0.07, 0.07, 0.075, 0.08][tier];
@@ -357,7 +357,7 @@ function bindStage() {
       if (myAns.some(same)) { fb(m ? `You already have ${m.name}` : "Already added", "dup"); i.select(); return; }
       if (myAns.length >= MAX_ANS) { toast("That's enough for one round!"); return; }
       myAns = [...myAns, t]; i.value = ""; justAdded = myAns.length - 1;
-      if (m) { const ti = rarity(m, stats[P.id], P); SND.play(ti); fb(ti >= 2 ? `${["", "", "Rare", "Epic", "Legendary"][ti]} find, +${RT[ti].p}` : "", ti >= 2 ? "t" + ti : ""); } else fb("");
+      if (m) { const ti = rarity(m, stats[P.id], P); SND.play(ti); fb(ti >= 2 ? `${["", "", "Die-hard pick", "Ball Knower pick", "Elite ball knowledge"][ti]}, +${RT[ti].p}` : "", ti >= 2 ? "t" + ti : ""); } else fb("");
       sendAns(); dyn(); i.focus();
     };
   }
@@ -419,7 +419,7 @@ $("#stage").addEventListener("click", async (e) => {
 /* ---------- make a question pack ---------- */
 function makeView() {
   const q = (i) => `<div class="card mq" data-i="${i}"><label>Question ${i + 1}<input class="mqText" maxlength="100" placeholder="Name a bone in the human body"></label>
- <label>Answers, one per line, best known first<textarea class="mqAns" rows="7" placeholder="femur&#10;tibia&#10;humerus | upper arm bone&#10;…"></textarea></label><p class="note" style="margin-top:-6px">Order sets rarity: the first answers are Common, the last are Legendary. Add other spellings after a | sign.</p></div>`;
+ <label>Answers, one per line, best known first<textarea class="mqAns" rows="7" placeholder="femur&#10;tibia&#10;humerus | upper arm bone&#10;…"></textarea></label><p class="note" style="margin-top:-6px">Order sets rarity: the first answers are Casual, the last are Elite. Add other spellings after a | sign.</p></div>`;
   $("#makeView").innerHTML = `<div class="hero" style="padding-bottom:0"><h2>Make a question pack</h2><p class="note">Great for study groups and classes: write the questions, share the code, play.</p></div>
  <form id="makeF"><div class="card"><label>Pack name<input id="mkName" maxlength="60" placeholder="Bio 101 midterm"></label></div>
  <div id="mqs">${q(0)}</div>

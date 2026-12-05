@@ -6,13 +6,13 @@ export const norm = (s) => String(s || "").normalize("NFKD").replace(/[̀-ͯ]/g,
 export const key = (s) => norm(s).replace(/ /g, "");
 export const clean = (s) => String(s || "").replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g, "");
 
-// Rarity tiers: index 0 Common .. 4 Legendary.
+// Rarity tiers: index 0 Casual (best known) .. 4 Elite (deepest cut).
 export const RT = [
-  { n: "Common", p: 10, c: "r0", e: "⬜" },
-  { n: "Uncommon", p: 25, c: "r1", e: "🟩" },
-  { n: "Rare", p: 50, c: "r2", e: "🟦" },
-  { n: "Epic", p: 100, c: "r3", e: "🟪" },
-  { n: "Legendary", p: 200, c: "r4", e: "🟨" },
+  { n: "Casual", p: 10, c: "r0", e: "⬜" },
+  { n: "Fan", p: 25, c: "r1", e: "🟩" },
+  { n: "Die-hard", p: 50, c: "r2", e: "🟦" },
+  { n: "Ball Knower", p: 100, c: "r3", e: "🟪" },
+  { n: "Elite", p: 200, c: "r4", e: "🟨" },
 ];
 const R_OF_TIER = { 1: 0.05, 2: 0.45, 3: 0.8 }, CUT = [0.1, 0.3, 0.6, 0.85];
 export const MAX_ANS = 500;

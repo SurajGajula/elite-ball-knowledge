@@ -28,7 +28,7 @@ There are only two things:
 - **Topics** are what players pick in the lobby. A topic shows up once it has at least **20 playable questions**.
 - **Questions** belong to a topic. A question is playable once it has at least **20 answers**.
 
-Answers are ranked from best known to most obscure, then split into Common / Uncommon / Rare / Epic / Legendary. Every question therefore has at least one answer in every tier.
+Answers are ranked from best known to most obscure, then split into Casual / Fan / Die-hard / Ball Knower / Elite. Every question therefore has at least one answer in every tier.
 
 Everything lives in `content/topics.json`:
 
@@ -68,7 +68,7 @@ How generated questions are filtered and ranked:
 
 - **Wikidata questions:** a `class` with an optional `rel` and `filters`.
 - **Pattern questions:** a raw SPARQL `pattern` that binds `?item`, with `{{name}}` placeholders that are looked up on Wikidata. For example: `"pattern": "?item wdt:P144 ?v . ?v wdt:P136 {{visual novel}} ."`
-- **Hand-made lists:** either an ordered list (best known first) such as `"answers": ["Charizard", "Pikachu|pika", …]`, or answers by tier, from `"1"` (Common) to `"5"` (Legendary).
+- **Hand-made lists:** either an ordered list (best known first) such as `"answers": ["Charizard", "Pikachu|pika", …]`, or answers by tier, from `"1"` (Casual) to `"5"` (Elite).
 
 ### Topic options
 

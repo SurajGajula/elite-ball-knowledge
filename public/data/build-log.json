@@ -1,5 +1,5 @@
 {
- "built": "2026-12-07T21:27:27.961Z",
+ "built": "2026-12-07T21:52:47.671Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -173,7 +173,7 @@
    "topic": "Nature",
    "id": "herbs",
    "status": "failed",
-   "msg": "only 0 answers for \"Name an herb\" (needs 20)",
+   "msg": "could not find herb",
    "at": "2026-12-07"
   },
   {
@@ -188,7 +188,7 @@
    "id": "greek-philosophers",
    "status": "failed",
    "msg": "only 0 answers for \"Name an ancient Greek philosopher\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "Brands & Business",

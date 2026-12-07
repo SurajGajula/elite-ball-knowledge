@@ -1,5 +1,5 @@
 {
- "built": "2026-12-07T19:34:50.498Z",
+ "built": "2026-12-07T20:04:33.594Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -47,7 +47,7 @@
    "topic": "Theology",
    "id": "angels",
    "status": "failed",
-   "msg": "no answers found for \"angel\" (tried Angel Q665157, Ángel Q2605655, Angel Q12648436)",
+   "msg": "could not find a Wikidata class for angel",
    "at": "2026-12-07"
   },
   {
@@ -90,7 +90,7 @@
    "id": "vaccines",
    "status": "failed",
    "msg": "only 0 answers for \"Name a vaccine\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "Health & Medicine",
@@ -104,7 +104,7 @@
    "id": "cancers",
    "status": "failed",
    "msg": "only 0 answers for \"Name a type of cancer\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "Drinks",

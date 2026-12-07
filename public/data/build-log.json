@@ -1,5 +1,5 @@
 {
- "built": "2026-12-07T20:04:33.594Z",
+ "built": "2026-12-07T20:32:46.066Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -47,7 +47,7 @@
    "topic": "Theology",
    "id": "angels",
    "status": "failed",
-   "msg": "could not find a Wikidata class for angel",
+   "msg": "no answers found for \"angel\" (tried Angel Q665157, Ángel Q2605655, Angel Q12648436)",
    "at": "2026-12-07"
   },
   {
@@ -69,7 +69,7 @@
    "id": "tanks",
    "status": "failed",
    "msg": "only 8 answers for \"Name a tank\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "War & Military",
@@ -83,7 +83,7 @@
    "id": "empires",
    "status": "failed",
    "msg": "no answers found for \"empire\" (tried Empire Distribution Q18149651, Empire Interactive Q2714179, Russian Empire Q34266)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "Health & Medicine",
@@ -97,7 +97,7 @@
    "id": "antidepressants",
    "status": "failed",
    "msg": "only 0 answers for \"Name an antidepressant\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "Health & Medicine",
@@ -111,28 +111,28 @@
    "id": "soft-drinks",
    "status": "failed",
    "msg": "only 3 answers for \"Name a soft drink\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "Drinks",
    "id": "teas",
    "status": "failed",
    "msg": "only 0 answers for \"Name a type of tea\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-companies",
    "status": "failed",
    "msg": "only 15 answers for \"Name a tech company\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "The Human Body",
    "id": "muscles",
    "status": "failed",
    "msg": "only 0 answers for \"Name a muscle\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "The Human Body",
@@ -146,14 +146,14 @@
    "id": "enzymes",
    "status": "failed",
    "msg": "only 0 answers for \"Name an enzyme\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "The Human Body",
    "id": "glands",
    "status": "failed",
    "msg": "only 0 answers for \"Name a gland\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-07"
   },
   {
    "topic": "The Human Body",

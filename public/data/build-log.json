@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T02:01:28.601Z",
+ "built": "2026-12-08T02:27:01.718Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -138,7 +138,7 @@
    "topic": "The Human Body",
    "id": "organs",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "only 5 answers for \"Name an organ of the human body\" (needs 20)",
    "at": "2026-12-08"
   },
   {

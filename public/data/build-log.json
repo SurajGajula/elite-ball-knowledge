@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T00:39:19.366Z",
+ "built": "2026-12-08T01:07:41.314Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -111,21 +111,21 @@
    "id": "soft-drinks",
    "status": "failed",
    "msg": "only 3 answers for \"Name a soft drink\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Drinks",
    "id": "teas",
    "status": "failed",
    "msg": "only 0 answers for \"Name a type of tea\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-companies",
    "status": "failed",
    "msg": "only 15 answers for \"Name a tech company\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "The Human Body",
@@ -146,7 +146,7 @@
    "id": "enzymes",
    "status": "failed",
    "msg": "only 0 answers for \"Name an enzyme\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "The Human Body",
@@ -160,7 +160,7 @@
    "id": "joints",
    "status": "failed",
    "msg": "only 0 answers for \"Name a joint in the body\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Nature",
@@ -181,7 +181,7 @@
    "id": "spices",
    "status": "failed",
    "msg": "only 0 answers for \"Name a spice\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-08"
   },
   {
    "topic": "Ancient World",
@@ -223,7 +223,7 @@
    "id": "crusades",
    "status": "failed",
    "msg": "no answers found for \"crusade\" (tried Crusade Q60417659, Crusade Q66622411, Crusade Q5190141)",
-   "at": "2026-12-05"
+   "at": "2026-12-08"
   },
   {
    "topic": "Words & Language",
@@ -237,7 +237,7 @@
    "id": "punctuation",
    "status": "failed",
    "msg": "only 5 answers for \"Name a punctuation mark\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-08"
   },
   {
    "topic": "Visual Novels",

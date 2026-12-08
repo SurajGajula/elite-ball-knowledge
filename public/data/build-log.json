@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T03:22:00.492Z",
+ "built": "2026-12-08T03:49:41.113Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -173,14 +173,14 @@
    "topic": "Nature",
    "id": "herbs",
    "status": "failed",
-   "msg": "only 0 answers for \"Name an herb\" (needs 20)",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-08"
   },
   {
    "topic": "Nature",
    "id": "spices",
    "status": "failed",
-   "msg": "only 0 answers for \"Name a spice\" (needs 20)",
+   "msg": "Wikidata query failed (429)",
    "at": "2026-12-08"
   },
   {

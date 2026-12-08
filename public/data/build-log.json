@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T04:45:51.206Z",
+ "built": "2026-12-08T05:11:40.531Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -180,7 +180,7 @@
    "topic": "Nature",
    "id": "spices",
    "status": "failed",
-   "msg": "Wikidata query failed (429)",
+   "msg": "only 0 answers for \"Name a spice\" (needs 20)",
    "at": "2026-12-08"
   },
   {

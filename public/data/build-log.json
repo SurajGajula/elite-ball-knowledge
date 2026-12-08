@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T01:07:41.314Z",
+ "built": "2026-12-08T01:36:11.037Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -174,7 +174,7 @@
    "id": "herbs",
    "status": "failed",
    "msg": "only 0 answers for \"Name an herb\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Nature",

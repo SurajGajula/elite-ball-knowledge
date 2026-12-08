@@ -1,89 +1,89 @@
 {
- "built": "2026-12-07T23:44:35.461Z",
+ "built": "2026-12-08T00:10:49.294Z",
  "entries": [
   {
    "topic": "Video Games",
    "id": "video-game-consoles",
    "status": "failed",
    "msg": "only 4 answers for \"Name a video game console\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Music",
    "id": "beatles-songs",
    "status": "failed",
    "msg": "no answers found for \"song\" (tried song Q7366, poetry Q482, poem Q5185279)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Food",
    "id": "pasta",
    "status": "failed",
    "msg": "only 18 answers for \"Name a type of pasta\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Mythology & Legend",
    "id": "egyptian-gods",
    "status": "failed",
    "msg": "could not find a Wikidata class for Egyptian deity",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Monarchs",
    "id": "french-kings",
    "status": "failed",
    "msg": "only 6 answers for \"Name a king of France\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Theology",
    "id": "heresies",
    "status": "failed",
    "msg": "could not find a Wikidata class for Christian heresy",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Theology",
    "id": "angels",
    "status": "failed",
    "msg": "no answers found for \"angel\" (tried Angel Q665157, Ángel Q2605655, Angel Q12648436)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Theology",
    "id": "religious-orders",
    "status": "failed",
    "msg": "no answers found for \"Catholic religious order\" (tried Catholic Religious Orders in South Asia, 1500–1835 Q140384223, Catholic Religious Orders and the Aging Process: Research, Training, and Service Programs Q70378828)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Theology",
    "id": "church-fathers",
    "status": "failed",
    "msg": "only 3 answers for \"Name a Church Father\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "War & Military",
    "id": "tanks",
    "status": "failed",
    "msg": "only 8 answers for \"Name a tank\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "War & Military",
    "id": "fighter-jets",
    "status": "failed",
    "msg": "only 4 answers for \"Name a fighter aircraft\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "War & Military",
    "id": "empires",
    "status": "failed",
    "msg": "no answers found for \"empire\" (tried Empire Distribution Q18149651, Empire Interactive Q2714179, Russian Empire Q34266)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Health & Medicine",
@@ -244,49 +244,49 @@
    "id": "vn-main",
    "status": "skipped",
    "msg": "\"Name a visual novel\": same answers as \"Name a video game\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p123-mangagamer",
    "status": "skipped",
    "msg": "\"Name a visual novel published by MangaGamer\": only 15 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-chars-series-science-adventure",
    "status": "skipped",
    "msg": "\"Name a character from the Science Adventure series\": only 14 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-original-video-animation",
    "status": "skipped",
    "msg": "\"Name an original video animation\": only 9 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p495-people-s-republic-of-chin",
    "status": "skipped",
    "msg": "\"Name a visual novel from the People's Republic of China\": only 18 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p4969",
    "status": "skipped",
    "msg": "\"Name an adaptation of a visual novel\": same answers as \"Name something adapted from a visual novel\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-fan-disc",
    "status": "skipped",
    "msg": "\"Name a fan disc\": only 10 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Anime",
@@ -321,28 +321,28 @@
    "id": "vn-p123-entergram",
    "status": "skipped",
    "msg": "\"Name a visual novel published by Entergram\": only 16 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Anime",
    "id": "anime-p495-japan",
    "status": "skipped",
    "msg": "\"Name an anime from Japan\": same answers as \"Name an anime\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Video Games",
    "id": "games-p166-d-i-c-e-award-role-playin",
    "status": "skipped",
    "msg": "\"Name a video game that won the D.I.C.E. Award - Role-Playing Game of the Year\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "TV Shows",
    "id": "tv-chars-series-marvel-s-abc-tele",
    "status": "skipped",
    "msg": "\"Name a character from the Marvel's ABC television series series\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Music",
@@ -377,14 +377,14 @@
    "id": "books-p31-novel-genre",
    "status": "skipped",
    "msg": "\"Name a novel genre\": same answers as \"Name a novel\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Geography",
    "id": "cities-p17-italy",
    "status": "skipped",
    "msg": "\"Name a city in Italy\": same answers as \"Name a comune of italy\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Sports",
@@ -426,77 +426,77 @@
    "id": "cars-p17-france",
    "status": "skipped",
    "msg": "\"Name a car in France\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p179-marvel-cinematic-universe",
    "status": "skipped",
    "msg": "\"Name a superhero in the Marvel Cinematic Universe series\": only 13 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p272-marvel-entertainment",
    "status": "skipped",
    "msg": "\"Name a superhero from Marvel Entertainment\": only 11 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p840-los-angeles",
    "status": "skipped",
    "msg": "\"Name a superhero set in Los Angeles\": only 14 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-has-p4969",
    "status": "skipped",
    "msg": "\"Name a superhero that got an adaptation\": only 16 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p161-stan-lee",
    "status": "skipped",
    "msg": "\"Name a superhero starring Stan Lee\": only 11 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p179-the-infinity-saga",
    "status": "skipped",
    "msg": "\"Name a superhero in the The Infinity Saga series\": only 4 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Comics & Superheroes",
    "id": "heroes-p179-batman-in-film",
    "status": "skipped",
    "msg": "\"Name a superhero in the Batman in film series\": only 14 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Basketball",
    "id": "nba-p106-television-actor",
    "status": "skipped",
    "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Basketball",
    "id": "nba-p166-nba-most-valuable-player",
    "status": "skipped",
    "msg": "\"Name a basketball player who won the NBA Most Valuable Player Award\": only 15 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Basketball",
    "id": "nba-decade-p569-1930",
    "status": "skipped",
    "msg": "\"Name a basketball player born in the 1930s\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Musicals",
@@ -517,14 +517,14 @@
    "id": "musicals-chars-series-high-school-music",
    "status": "skipped",
    "msg": "\"Name a character from the High School Musical series\": only 8 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Politicians",
    "id": "politicians-based-on",
    "status": "skipped",
    "msg": "\"Name something adapted from a politician\": only 14 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Mythology & Legend",
@@ -552,35 +552,35 @@
    "id": "gods-p179-tirthankara",
    "status": "skipped",
    "msg": "\"Name a god in the Tirthankara series\": same answers as \"Name a god that's part of a series\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Mythology & Legend",
    "id": "gods-p31-norse-deity",
    "status": "skipped",
    "msg": "\"Name a norse deity\": same answers as \"Name a god from the Norse mythology\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Mythology & Legend",
    "id": "gods-p1080-journey-to-the-west-univ",
    "status": "skipped",
    "msg": "\"Name a god from the Journey to the West universe\": same answers as \"Name a god from Journey to the West\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Philosophers",
    "id": "philosophers-based-on",
    "status": "skipped",
    "msg": "\"Name something adapted from a philosopher\": only 8 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Painters",
    "id": "painters-based-on",
    "status": "skipped",
    "msg": "\"Name something adapted from a painter\": only 6 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Science",
@@ -622,56 +622,56 @@
    "id": "novelists-p106-writer",
    "status": "skipped",
    "msg": "\"Name a novelist who was also a writer\": same answers as \"Name a novelist\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Writers",
    "id": "novelists-p463-acade-mie-franc-aise",
    "status": "skipped",
    "msg": "\"Name a novelist that's a member of Académie Française\": same answers as \"Name someone who served as Member of the Académie française\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Rappers",
    "id": "rappers-p27-canada",
    "status": "skipped",
    "msg": "\"Name a rapper from Canada\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Rappers",
    "id": "rappers-p19-chicago",
    "status": "skipped",
    "msg": "\"Name a rapper born in Chicago\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Rappers",
    "id": "rappers-p19-atlanta",
    "status": "skipped",
    "msg": "\"Name a rapper born in Atlanta\": only 18 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Rappers",
    "id": "rappers-p19-the-bronx",
    "status": "skipped",
    "msg": "\"Name a rapper born in The Bronx\": only 18 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Video Game Characters",
    "id": "gamechars-p1441-digimon-story-cyber-sleu",
    "status": "skipped",
    "msg": "\"Name a video game character from Digimon Story: Cyber Sleuth\": same answers as \"Name a video game character from the Digimon universe\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Video Game Characters",
    "id": "gamechars-p1441-digimon-new-century",
    "status": "skipped",
    "msg": "\"Name a video game character from Digimon New Century\": same answers as \"Name a video game character from the Digimon universe\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Explorers",
@@ -706,7 +706,7 @@
    "id": "footballers-p54-japan-men-s-national-footb",
    "status": "skipped",
    "msg": "\"Name a soccer player who played for Japan men's national football team\": same answers as \"Name a soccer player from Japan\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Government",
@@ -720,7 +720,7 @@
    "id": "law-main",
    "status": "skipped",
    "msg": "\"Name a Supreme Court case\": same answers as \"Name a Supreme Court case in the United States\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Jujutsu Kaisen",
@@ -748,84 +748,84 @@
    "id": "countries-based-on",
    "status": "skipped",
    "msg": "\"Name something adapted from a country\": only 8 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-interpol",
    "status": "skipped",
    "msg": "\"Name a country that's a member of Interpol\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-unesco",
    "status": "skipped",
    "msg": "\"Name a country that's a member of UNESCO\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-world-health-organization",
    "status": "skipped",
    "msg": "\"Name a country that's a member of World Health Organization\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-universal-postal-union",
    "status": "skipped",
    "msg": "\"Name a country that's a member of Universal Postal Union\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-international-telecommuni",
    "status": "skipped",
    "msg": "\"Name a country that's a member of International Telecommunication Union\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-international-bank-for-re",
    "status": "skipped",
    "msg": "\"Name a country that's a member of International Bank for Reconstruction and Development\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-international-finance-cor",
    "status": "skipped",
    "msg": "\"Name a country that's a member of International Finance Corporation\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-treaty-on-the-non-prolife",
    "status": "skipped",
    "msg": "\"Name a country that's a member of Treaty on the Non-Proliferation of Nuclear Weapons\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-multilateral-investment-g",
    "status": "skipped",
    "msg": "\"Name a country that's a member of Multilateral Investment Guarantee Agency\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-world-meteorological-orga",
    "status": "skipped",
    "msg": "\"Name a country that's a member of World Meteorological Organization\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Space & Astronomy",
    "id": "space-based-on",
    "status": "skipped",
    "msg": "\"Name something adapted from an astronaut\": only 11 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Tech & Internet",
@@ -839,49 +839,49 @@
    "id": "countries-p463-organisation-for-the-proh",
    "status": "skipped",
    "msg": "\"Name a country that's a member of Organisation for the Prohibition of Chemical Weapons\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Countries of the World",
    "id": "countries-p463-united-nations",
    "status": "skipped",
    "msg": "\"Name a country that's a member of United Nations\": same answers as \"Name a country\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Computer Science",
    "id": "compsci-p3966-concurrent-computing",
    "status": "skipped",
    "msg": "\"Name a programming language that supports concurrent computing\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-characters",
    "status": "skipped",
    "msg": "\"Name a website character\": only 11 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-p400-android",
    "status": "skipped",
    "msg": "\"Name a website on Android\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-chars-polandball",
    "status": "skipped",
    "msg": "\"Name a character from Polandball\": only 5 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Tech & Internet",
    "id": "tech-decade-p571-2010",
    "status": "skipped",
    "msg": "\"Name a website founded in the 2010s\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Nature",
@@ -909,42 +909,42 @@
    "id": "nature-p166-tree-of-the-year-hungary",
    "status": "skipped",
    "msg": "\"Name a plant that won the Tree of the Year (Hungary)\": only 16 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Nature",
    "id": "nature-p166-tree-of-the-year-austria",
    "status": "skipped",
    "msg": "\"Name a plant that won the Tree of the Year (Austria)\": only 17 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Horror & Halloween",
    "id": "horror-p136-horror-film",
    "status": "skipped",
    "msg": "\"Name a horror film horror movie\": same answers as \"Name a horror movie\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Art & Architecture",
    "id": "art-main",
    "status": "skipped",
    "msg": "\"Name a painting\": same answers as \"Name a painting made with oil paint\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Art & Architecture",
    "id": "art-chars-mona-lisa",
    "status": "skipped",
    "msg": "\"Name a character from Mona Lisa\": only 17 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Art & Architecture",
    "id": "art-p276-muse-e-d-orsay",
    "status": "skipped",
    "msg": "\"Name a painting in Musée d'Orsay\": same answers as \"Name a painting in the collection of Musée d'Orsay\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Brands & Business",
@@ -972,56 +972,56 @@
    "id": "fashion-p166-knight-of-the-legion-of-h",
    "status": "skipped",
    "msg": "\"Name a fashion designer who won the Knight of the Legion of Honour\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Fashion & Style",
    "id": "fashion-p106-rapper",
    "status": "skipped",
    "msg": "\"Name a fashion designer who was also a rapper\": only 18 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Fashion & Style",
    "id": "fashion-p106-composer",
    "status": "skipped",
    "msg": "\"Name a fashion designer who was also a composer\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Fashion & Style",
    "id": "fashion-p106-film-producer",
    "status": "skipped",
    "msg": "\"Name a fashion designer who was also a film producer\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Famous People",
    "id": "famous-p463-royal-prussian-academy-of",
    "status": "skipped",
    "msg": "\"Name a famous person that's a member of Royal Prussian Academy of Sciences\": only 18 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Famous People",
    "id": "famous-p166-fellow-of-the-royal-socie",
    "status": "skipped",
    "msg": "\"Name a famous person who won the Fellow of the Royal Society\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Famous People",
    "id": "famous-p166-nobel-prize-in-literature",
    "status": "skipped",
    "msg": "\"Name a famous person who won the Nobel Prize in Literature\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "History",
    "id": "history-p31-egyptian-dynasty",
    "status": "skipped",
    "msg": "\"Name an egyptian dynasty\": same answers as \"Name a dynasty in Ancient Egypt\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Math & Numbers",
@@ -1042,7 +1042,7 @@
    "id": "famous-p166-grand-cross-of-the-legion",
    "status": "skipped",
    "msg": "\"Name a famous person who won the Grand Cross of the Legion of Honour\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Words & Language",
@@ -1077,14 +1077,14 @@
    "id": "nfl-p175",
    "status": "skipped",
    "msg": "\"Name a football player performer\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "NFL",
    "id": "nfl-p27-united-states",
    "status": "skipped",
    "msg": "\"Name a football player from the United States\": same answers as \"Name a football player\" (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Computer Science",
@@ -1105,28 +1105,28 @@
    "id": "topic:body",
    "status": "failed",
    "msg": "not enough Wikidata items for \"organ\" (best: organ Q1444 any = 6)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Formula 1",
    "id": "f1-p54-mclaren",
    "status": "skipped",
    "msg": "\"Name a F1 driver who played for McLaren\": only 18 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Formula 1",
    "id": "f1-p106-athlete",
    "status": "skipped",
    "msg": "\"Name a F1 driver who was also an athlete\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Jujutsu Kaisen",
    "id": "topic:jujutsu-kaisen",
    "status": "hidden",
    "msg": "13 questions (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   }
  ]
 }

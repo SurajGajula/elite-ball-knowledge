@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T00:10:49.294Z",
+ "built": "2026-12-08T00:39:19.366Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -90,21 +90,21 @@
    "id": "vaccines",
    "status": "failed",
    "msg": "only 0 answers for \"Name a vaccine\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Health & Medicine",
    "id": "antidepressants",
    "status": "failed",
    "msg": "only 0 answers for \"Name an antidepressant\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Health & Medicine",
    "id": "cancers",
    "status": "failed",
    "msg": "only 0 answers for \"Name a type of cancer\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Drinks",
@@ -132,14 +132,14 @@
    "id": "muscles",
    "status": "failed",
    "msg": "only 0 answers for \"Name a muscle\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "The Human Body",
    "id": "organs",
    "status": "failed",
    "msg": "only 5 answers for \"Name an organ of the human body\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "The Human Body",
@@ -153,7 +153,7 @@
    "id": "glands",
    "status": "failed",
    "msg": "only 0 answers for \"Name a gland\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "The Human Body",
@@ -167,7 +167,7 @@
    "id": "flowers",
    "status": "failed",
    "msg": "only 7 answers for \"Name a flower\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Nature",
@@ -188,35 +188,35 @@
    "id": "greek-philosophers",
    "status": "failed",
    "msg": "only 0 answers for \"Name an ancient Greek philosopher\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "Brands & Business",
    "id": "clothing-brands",
    "status": "failed",
    "msg": "no answers found for \"clothing brand\" (tried Starlit Q132144208, Starlitla Q130906649, clothing brand Q133459332)",
-   "at": "2026-12-05"
+   "at": "2026-12-08"
   },
   {
    "topic": "Fashion & Style",
    "id": "jewelry",
    "status": "failed",
    "msg": "only 3 answers for \"Name a type of jewelry\" (needs 20)",
-   "at": "2026-12-07"
+   "at": "2026-12-08"
   },
   {
    "topic": "History",
    "id": "revolutions",
    "status": "failed",
    "msg": "no answers found for \"revolution\" (tried Wii Q8079, Revolution Q3933966, Revolution Q60696841)",
-   "at": "2026-12-05"
+   "at": "2026-12-08"
   },
   {
    "topic": "Math & Numbers",
    "id": "shapes",
    "status": "failed",
    "msg": "only 0 answers for \"Name a geometric shape\" (needs 20)",
-   "at": "2026-12-05"
+   "at": "2026-12-08"
   },
   {
    "topic": "Middle Ages",

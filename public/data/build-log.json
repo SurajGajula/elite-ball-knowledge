@@ -1,5 +1,5 @@
 {
- "built": "2026-12-08T02:52:34.599Z",
+ "built": "2026-12-08T03:22:00.492Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -166,7 +166,7 @@
    "topic": "Nature",
    "id": "flowers",
    "status": "failed",
-   "msg": "Wikidata query failed (504)",
+   "msg": "only 7 answers for \"Name a flower\" (needs 20)",
    "at": "2026-12-08"
   },
   {

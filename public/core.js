@@ -34,7 +34,8 @@ export function tiersOf(P, st) {
     return [i, p];
   }).sort((x, y) => x[1] - y[1] || x[0] - y[0]);
   const m = new Map();
-  sc.forEach(([i], k) => { const q = n > 1 ? k / (n - 1) : 0; m.set(A[i], q < CUT[0] ? 0 : q < CUT[1] ? 1 : q < CUT[2] ? 2 : q < CUT[3] ? 3 : 4); });
+  const rn = Math.min(n, 300); // past the best-known 300, everything is top rarity
+  sc.forEach(([i], k) => { const q = rn > 1 ? Math.min(1, k / (rn - 1)) : 0; m.set(A[i], q < CUT[0] ? 0 : q < CUT[1] ? 1 : q < CUT[2] ? 2 : q < CUT[3] ? 3 : 4); });
   TCACHE.set(P, { total, m });
   return m;
 }

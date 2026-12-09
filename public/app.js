@@ -191,7 +191,12 @@ let view = "play", homePack = null, dailyInfo = null;
 const dailyDone = () => { try { const d = JSON.parse(LS.get("ebk-daily") || "null"); return d && dailyInfo && d.date === dailyInfo.date ? d : null; } catch { return null; } };
 
 let sig = "";
-function render() { if (view !== "play") return; const s = screen(); if (s.sig !== sig) { sig = s.sig; $("#stage").innerHTML = s.html; bindStage(); } dyn(); }
+function render() { if (view !== "play") return; const s = screen(); if (s.sig !== sig) {
+  // Hot potato redraws every turn: keep what's typed and the keyboard up across redraws of the same question.
+  const o = $("#potF #ans"), keep = o && sig.startsWith("pot") && s.sig.split("|")[0] === sig.split("|")[0] ? o.value : null, foc = o && document.activeElement === o;
+  sig = s.sig; $("#stage").innerHTML = s.html;
+  const n = $("#potF #ans"); if (n && keep != null) { n.value = keep; if (foc) n.focus(); }
+  bindStage(); } dyn(); }
 
 function screen() {
   if (!C) return home();
@@ -314,7 +319,7 @@ function potScreen() {
    ${potPlayers(g)}
    <div class="center"><div class="turnline">${mine ? "Your turn!" : who(p.turn) + "'s turn"}</div><div class="bar fuse" data-dyn="fuse"><i style="width:100%"></i></div></div>
    ${last}
-   <div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${mine ? "Type an answer" : "Wait for your turn"}" aria-label="Your answer" ${mine ? "" : "disabled"}><button id="addB" ${mine ? "" : "disabled"}>Go</button></div>
+   <div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${mine ? "Type an answer" : "Get one ready…"}" aria-label="Your answer"><button id="addB" ${mine ? "" : "disabled"}>Go</button></div>
    <p class="fb" id="fb" role="status" aria-live="polite"></p>
    <div class="foot"><button type="button" class="ghost sm" data-act="leave">Leave</button></div></div>
    <div class="side"><div class="scroll"><div class="mchips">${used}</div></div></div></form>` };
@@ -368,7 +373,9 @@ function dyn() {
   const lk = $("[data-dyn=locks]"); if (lk) { const on = ps.filter((p) => p.on); lk.textContent = on.length > 1 ? on.filter((p) => p.done).length + " of " + on.length + " done" : ""; }
   if (g.ph === "answer") {
     const i = $("#ans"), b = $("#addB"), d = $("#doneB");
-    if (i && b && d) { i.disabled = myLock || myAns.length >= MAX_ANS || lf <= 0; b.disabled = i.disabled; d.textContent = myLock ? "Wait, add more" : "I'm done"; }
+    if (i && b && d) { i.disabled = myLock || myAns.length >= MAX_ANS; b.disabled = i.disabled;
+      // At the buzzer, whatever is still in the box gets sent (the server accepts it for a moment after).
+      if (lf <= 0 && buzzR !== g.r) { buzzR = g.r; if (clean(i.value).trim() && !i.disabled) { $("#ansF").requestSubmit(); } else fb("Time's up", ""); } d.textContent = myLock ? "Wait, add more" : "I'm done"; }
     const mn = $("[data-dyn=mine]");
     if (mn) {
       const P = qcache.get(g.q), st = stats[g.q]; let tot = 0;
@@ -380,16 +387,17 @@ function dyn() {
 }
 setInterval(() => { const ph = G()?.ph; if (ph === "answer" || ph === "pot") dyn(); }, 100);
 
-let sendT = null;
-const sendAns = () => { clearTimeout(sendT); sendT = setTimeout(() => C && C.send({ t: "ans", r: G().r, l: myAns.slice(), x: myMiss.slice(), lock: myLock }), 120); };
+let sendT = null, buzzR = -1;
+const graceLeft = () => { const g = G(); return g && g.ph === "answer" ? g.end + 1200 - (Date.now() + off) : 0; };
+const sendAns = () => { clearTimeout(sendT); const go = () => C && C.send({ t: "ans", r: G().r, l: myAns.slice(), x: myMiss.slice(), lock: myLock }); if (left() <= 0) go(); else sendT = setTimeout(go, 120); };
 function fb(msg, kind) { const e = $("#fb"); if (!e) return; e.textContent = msg; e.className = "fb " + (kind || ""); if (kind === "bad") { const i = $("#ans"); i.classList.remove("shake"); void i.offsetWidth; i.classList.add("shake"); } }
 function podiumSound() { const g = G(); if (!g || !g.best) return; [2, 1, 0].forEach((i, n) => { const b = g.best[i]; if (b) SND.play(+b[3] || 0, n * 0.8 + 0.3); }); }
 let soundedRound = "";
 function bindStage() {
   const pf = $("#potF");
   if (pf) {
-    const i = $("#ans"); if (!i.disabled) i.focus();
-    pf.onsubmit = (e) => { e.preventDefault(); const t = clean(i.value).trim().slice(0, 40); if (!t) return; C.send({ t: "guess", text: t }); i.value = ""; };
+    const i = $("#ans"); if (G().pot.turn === C.cid) i.focus();
+    pf.onsubmit = (e) => { e.preventDefault(); const t = clean(i.value).trim().slice(0, 40); if (!t) return; const p = G().pot; if (G().ph !== "pot" || p.turn !== C.cid) { fb("Wait for your turn", ""); return; } C.send({ t: "guess", text: t }); i.value = ""; };
   }
   const g = G();
   if (g && g.ph === "reveal" && S.mode === "party" && soundedRound !== g.r + "|" + (g.res || []).length) { soundedRound = g.r + "|" + (g.res || []).length; podiumSound(); }
@@ -398,7 +406,8 @@ function bindStage() {
     const i = $("#ans"); if (!myLock) i.focus();
     f.onsubmit = (e) => {
       e.preventDefault();
-      const t = clean(i.value).trim().slice(0, 40); if (!t || myLock || left() <= 0) return;
+      const t = clean(i.value).trim().slice(0, 40); if (!t || myLock) return;
+      if (graceLeft() <= 0) { fb("Time's up", ""); return; }
       const P = qcache.get(G().q), m = P ? match(P, t) : null;
       const same = (x) => { const y = P && match(P, x); return m && y ? y === m : (norm(x) || x) === (norm(t) || t); };
       if (P && !m) { if (near(P, t)) { fb(`Close! Check the spelling of “${t}”`, "near"); i.select(); return; } fb(`“${t}” isn't on the list`, "bad"); SND.play(-1); i.select();

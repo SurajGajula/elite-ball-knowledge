@@ -153,6 +153,8 @@ const PATHS = { instance: "wdt:P31", genre: "wdt:P136", subclass: "wdt:P279", "i
 const qidOf = (u) => String(u).split("/").pop();
 
 // Fetch candidate answers for a SPARQL pattern that binds ?item (best known first).
+// Up to this many answers per question; past the best-known RANK_N, every answer is top rarity.
+const ANSWER_CAP = 1500, RANK_N = 300;
 async function patternRows(inner, min, max) {
   return sparql(`SELECT ?item ?label ?links (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) (SAMPLE(?t) AS ?title) WHERE {
  { SELECT DISTINCT ?item ?links WHERE { ${inner} ?item wikibase:sitelinks ?links . FILTER(?links >= ${min}) } ORDER BY DESC(?links) LIMIT ${max} }
@@ -194,8 +196,10 @@ async function finishBuild(env, rows, text, playtestOn, report) {
     A.push(a);
   }
   const withT = A.filter((a) => a.title);
-  for (let i = 0; i < withT.length; i += 50) {
-    const b = withT.slice(i, i + 50);
+  // Views only for the best-known (rows come most-linked first); the long tail ranks by links and is top rarity anyway.
+  const viewed = withT.slice(0, 400);
+  for (let i = 0; i < viewed.length; i += 50) {
+    const b = viewed.slice(i, i + 50);
     try {
       const r = await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageviews&pvipdays=60&titles=" + encodeURIComponent(b.map((a) => a.title).join("|")), { headers: { "User-Agent": UA } });
       const q = (await r.json()).query || {};
@@ -222,13 +226,14 @@ async function finishBuild(env, rows, text, playtestOn, report) {
   }
   const mP = Math.max(0, ...A.map((a) => a.pv || 0)), mL = Math.max(0, ...A.map((a) => a.links || 0)), mB = Math.max(0, ...A.map((a) => a.bot || 0));
   const score = (a) => {
-    const s = [a.title && mP > 0 ? Math.log10((a.pv || 0) + 1) / Math.log10(mP + 1) : (mL > 0 ? 0.6 * Math.log10((a.links || 0) + 1) / Math.log10(mL + 1) : 0)];
+    const lk = mL > 0 ? Math.log10((a.links || 0) + 1) / Math.log10(mL + 1) : 0;
+    const s = [a.pv != null && mP > 0 ? Math.log10(a.pv + 1) / Math.log10(mP + 1) : (a.title && mP > 0 ? 0.2 : 0.6) * lk];
     if (report.bots && mB > 0) s.push(Math.sqrt((a.bot || 0) / mB));
     return s.reduce((x, y) => x + y) / s.length;
   };
   const ranked = A.map((a) => [a, score(a)]).sort((x, y) => y[1] - x[1]), n = ranked.length;
   // r = popularity percentile (0 = best known); the game maps it to Common/Uncommon/Rare/Epic/Legendary.
-  ranked.forEach(([a], i) => { a.tier = i < Math.max(1, Math.round(n * 0.15)) ? 1 : i < Math.round(n * 0.5) ? 2 : 3; a.r = n > 1 ? +(i / (n - 1)).toFixed(3) : 0; });
+  ranked.forEach(([a], i) => { a.tier = i < Math.max(1, Math.round(n * 0.15)) ? 1 : i < Math.round(n * 0.5) ? 2 : 3; a.r = n > 1 ? +Math.min(1, i / (Math.min(n, RANK_N) - 1)).toFixed(3) : 0; });
   report.ranked = n;
   return A;
 }
@@ -236,7 +241,7 @@ async function finishBuild(env, rows, text, playtestOn, report) {
 // Single categories from content/categories.json.
 async function buildWikidata(env, c) {
   const w = c.wikidata || {};
-  const max = Math.min(500, Math.max(10, +(c.max || w.max) || 200)), min = Math.max(0, +(c.min ?? w.min ?? 3));
+  const max = Math.min(ANSWER_CAP, Math.max(10, +(c.max || w.max) || ANSWER_CAP)), min = Math.max(0, +(c.min ?? w.min ?? 1));
   let extra = "";
   for (const f of Array.isArray(w.filters) ? w.filters : []) {
     const [prop, val] = f;
@@ -757,7 +762,10 @@ async function planTopic(t) {
 
 // One topic question: fetch answers for its pattern, rank them, and check it has enough.
 async function buildTopicQuestion(env, spec) {
-  const wp = await wikipediaRows(spec, spec.inner, await patternRows(spec.inner, 1, Math.min(600, spec.max || 500)), 1);
+  // The topic's "well-known" bar decides which questions exist, not which answers count: any matching item
+  // with a Wikipedia article is accepted (best known first, up to ANSWER_CAP).
+  const open = String(spec.inner).replace(/ \?(\w+) wikibase:sitelinks \?sl_\1 \. FILTER\(\?sl_\1 >= \d+\)/g, "");
+  const wp = await wikipediaRows(spec, open, await patternRows(open, 1, Math.min(ANSWER_CAP, spec.max || ANSWER_CAP)), 1);
   const rows = wp.rows;
   const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName, wp: { cats: wp.cats, added: wp.added, error: wp.error } };
   const fb = await finishBuild(env, rows, spec.text, !!spec.playtest, report);

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T04:50:45.498Z",
+ "built": "2026-12-09T05:16:58.446Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -345,13 +345,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Geography",
-   "id": "cities-p17-italy",
-   "status": "skipped",
-   "msg": "\"Name a city in Italy\": same answers as \"Name a comune of italy\" (cached)",
-   "at": "2026-12-08"
-  },
-  {
    "topic": "Sports",
    "id": "topic:soccer",
    "status": "planned",
@@ -573,20 +566,6 @@
    "id": "rappers-p19-the-bronx",
    "status": "skipped",
    "msg": "\"Name a rapper born in The Bronx\": only 18 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "gamechars-p1441-digimon-story-cyber-sleu",
-   "status": "skipped",
-   "msg": "\"Name a video game character from Digimon Story: Cyber Sleuth\": same answers as \"Name a video game character from the Digimon universe\" (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "gamechars-p1441-digimon-new-century",
-   "status": "skipped",
-   "msg": "\"Name a video game character from Digimon New Century\": same answers as \"Name a video game character from the Digimon universe\" (cached)",
    "at": "2026-12-08"
   },
   {
@@ -937,6 +916,13 @@
    "id": "games-chars-fire-emblem-heroes",
    "status": "skipped",
    "msg": "\"Name a character from Fire Emblem Heroes\": same answers as \"Name a character from the Fire Emblem series\" (cached)",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Geography",
+   "id": "cities-p17-poland",
+   "status": "skipped",
+   "msg": "\"Name a city in Poland\": same answers as \"Name a city in Europe\"",
    "at": "2026-12-09"
   },
   {

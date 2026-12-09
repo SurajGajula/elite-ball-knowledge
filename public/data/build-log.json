@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T12:56:00.012Z",
+ "built": "2026-12-09T13:23:37.790Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -103,7 +103,7 @@
    "topic": "Health & Medicine",
    "id": "cancers",
    "status": "failed",
-   "msg": "only 0 answers for \"Name a type of cancer\" (needs 20)",
+   "msg": "could not find cancer",
    "at": "2026-12-09"
   },
   {

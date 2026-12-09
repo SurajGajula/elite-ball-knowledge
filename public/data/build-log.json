@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T06:36:03.678Z",
+ "built": "2026-12-09T07:01:56.510Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -404,14 +404,14 @@
    "topic": "Mythology & Legend",
    "id": "gods-p31-norse-deity",
    "status": "skipped",
-   "msg": "\"Name a norse deity\": same answers as \"Name a Norse god or goddess\"",
+   "msg": "\"Name a norse deity\": same answers as \"Name a Norse god or goddess\" (cached)",
    "at": "2026-12-09"
   },
   {
    "topic": "Mythology & Legend",
    "id": "gods-p1080-journey-to-the-west-univ",
    "status": "skipped",
-   "msg": "\"Name a god from the Journey to the West universe\": same answers as \"Name a god from Journey to the West\"",
+   "msg": "\"Name a god from the Journey to the West universe\": same answers as \"Name a god from Journey to the West\" (cached)",
    "at": "2026-12-09"
   },
   {
@@ -866,7 +866,7 @@
    "topic": "Mythology & Legend",
    "id": "gods-p31-hindu-deity",
    "status": "skipped",
-   "msg": "\"Name a hindu deity\": same answers as \"Name a Hindu god or goddess\"",
+   "msg": "\"Name a hindu deity\": same answers as \"Name a Hindu god or goddess\" (cached)",
    "at": "2026-12-09"
   },
   {

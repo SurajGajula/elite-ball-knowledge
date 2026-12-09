@@ -15339,6 +15339,327 @@
       "cat": "Zenin Family"
      },
      "note": "e.g. Maki, Naoya"
+    },
+    {
+     "id": "jjk-zero",
+     "text": "Name a character from Jujutsu Kaisen 0",
+     "note": "The prequel, e.g. Yuta, Rika",
+     "answers": {
+      "1": [
+       "Yuta Okkotsu|Yuta|Okkotsu",
+       "Rika Orimoto|Rika",
+       "Satoru Gojo|Gojo",
+       "Suguru Geto|Geto",
+       "Maki Zenin|Maki",
+       "Toge Inumaki|Inumaki|Toge",
+       "Panda"
+      ],
+      "2": [
+       "Miguel Oduol|Miguel",
+       "Mimiko Hasaba|Mimiko",
+       "Nanako Hasaba|Nanako",
+       "Kiyotaka Ijichi|Ijichi",
+       "Masamichi Yaga|Yaga",
+       "Kento Nanami|Nanami",
+       "Mei Mei",
+       "Shoko Ieiri|Shoko"
+      ],
+      "3": [
+       "Larue",
+       "Manami Suda",
+       "Ui Ui",
+       "Atsuya Kusakabe|Kusakabe",
+       "Megumi Fushiguro|Megumi",
+       "Tamamo-no-Mae|Tamamo-no-Mae Incarnate",
+       "Rainbow Dragon",
+       "Kuchisake-Onna|Kuchisake Onna",
+       "Michizane Sugawara|Sugawara no Michizane"
+      ]
+     }
+    },
+    {
+     "id": "jjk-modulo",
+     "text": "Name a Jujutsu Kaisen Modulo character",
+     "note": "The sequel manga, e.g. Yuka, Maru",
+     "answers": {
+      "1": [
+       "Yuka Okkotsu|Yuka",
+       "Tsurugi Okkotsu|Tsurugi",
+       "Marulu Val Vol Yelvori|Maru|Marulu",
+       "Yuji Itadori|Yuji|Itadori"
+      ],
+      "2": [
+       "Cross Val Vol Yelvori|Cross",
+       "Dabura Karaba|Dabura",
+       "Yuta Okkotsu|Yuta",
+       "Maki Zenin|Maki",
+       "Panda",
+       "Rika"
+      ],
+      "3": [
+       "Kou Usami|Usami",
+       "Masaki Takeda",
+       "Dura Val Bobbidi Mechika|Dura",
+       "Spejo",
+       "Nobara Kugisaki|Nobara",
+       "Megumi Fushiguro|Megumi",
+       "Satoru Gojo|Gojo",
+       "Sukuna",
+       "Mahito",
+       "Mahoraga",
+       "Kyoko Tomoe",
+       "Aoi Todo|Todo",
+       "Choso"
+      ],
+      "4": [
+       "Iori Okkotsu|Iori",
+       "Mifuyu Okkotsu|Mifuyu",
+       "Dapa",
+       "Osada",
+       "Ui Ui",
+       "Yuki Tsukumo",
+       "Tengen",
+       "Kazuya Mino",
+       "Chiharu Miyaguni",
+       "Hana Kurusu|Angel",
+       "Mai Zenin"
+      ]
+     }
+    },
+    {
+     "id": "jjk-villains",
+     "text": "Name a Jujutsu Kaisen villain",
+     "note": "e.g. Sukuna, Mahito",
+     "answers": {
+      "1": [
+       "Sukuna|Ryomen Sukuna",
+       "Mahito",
+       "Kenjaku",
+       "Jogo",
+       "Suguru Geto|Geto",
+       "Toji Fushiguro|Toji"
+      ],
+      "2": [
+       "Hanami",
+       "Dagon",
+       "Choso",
+       "Uraume",
+       "Naoya Zenin|Naoya",
+       "Eso",
+       "Kechizu"
+      ],
+      "3": [
+       "Haruta Shigemo|Haruta",
+       "Juzo Kumiya",
+       "Ogami|Granny Ogami",
+       "Jiro Awasaka|Awasaka",
+       "Miguel Oduol|Miguel",
+       "Larue",
+       "Mimiko Hasaba|Mimiko",
+       "Nanako Hasaba|Nanako",
+       "Manami Suda",
+       "Yorozu",
+       "Ogi Zenin|Ogi",
+       "Yoshinobu Gakuganji|Gakuganji"
+      ],
+      "4": [
+       "Takako Uro|Uro",
+       "Reggie Star|Reggie",
+       "Rozetsu",
+       "Kurourushi",
+       "Smallpox Deity",
+       "Finger Bearer",
+       "Noritoshi Kamo (Ancestor)|Noritoshi Kamo|Kamo Noritoshi",
+       "Hanako of the Toilet|Toilet Hanako"
+      ]
+     }
+    },
+    {
+     "id": "jjk-deaths",
+     "text": "Name a Jujutsu Kaisen character who died",
+     "note": "Spoilers! e.g. Nanami",
+     "answers": {
+      "1": [
+       "Kento Nanami|Nanami",
+       "Satoru Gojo|Gojo",
+       "Suguru Geto|Geto",
+       "Mahito",
+       "Toji Fushiguro|Toji",
+       "Junpei Yoshino|Junpei",
+       "Sukuna|Ryomen Sukuna"
+      ],
+      "2": [
+       "Jogo",
+       "Hanami",
+       "Dagon",
+       "Kenjaku",
+       "Choso",
+       "Mai Zenin|Mai",
+       "Yu Haibara|Haibara",
+       "Riko Amanai|Riko",
+       "Yuki Tsukumo|Yuki",
+       "Masamichi Yaga|Yaga",
+       "Naoya Zenin|Naoya",
+       "Hajime Kashimo|Kashimo"
+      ],
+      "3": [
+       "Kokichi Muta|Mechamaru|Muta",
+       "Nagi Yoshino",
+       "Eso",
+       "Kechizu",
+       "Naobito Zenin|Naobito",
+       "Ogi Zenin|Ogi",
+       "Jinichi Zenin|Jinichi",
+       "Ranta Zenin|Ranta",
+       "Wasuke Itadori|Wasuke",
+       "Rika Orimoto",
+       "Hiromi Higuruma|Higuruma",
+       "Yorozu",
+       "Kurourushi"
+      ],
+      "4": [
+       "Kaori Itadori|Kaori",
+       "Haruta Shigemo|Haruta"
+      ]
+     }
+    },
+    {
+     "id": "jjk-shibuya",
+     "text": "Name a character in the Shibuya Incident",
+     "note": "The Shibuya arc, e.g. Nanami, Choso",
+     "answers": {
+      "1": [
+       "Yuji Itadori|Yuji|Itadori",
+       "Satoru Gojo|Gojo",
+       "Sukuna|Ryomen Sukuna",
+       "Kento Nanami|Nanami",
+       "Mahito",
+       "Megumi Fushiguro|Megumi",
+       "Nobara Kugisaki|Nobara"
+      ],
+      "2": [
+       "Jogo",
+       "Choso",
+       "Kenjaku|Pseudo-Geto|Suguru Geto|Geto",
+       "Toji Fushiguro|Toji",
+       "Hanami",
+       "Dagon",
+       "Aoi Todo|Todo",
+       "Mei Mei",
+       "Naobito Zenin|Naobito",
+       "Maki Zenin|Maki",
+       "Mahoraga",
+       "Uraume"
+      ],
+      "3": [
+       "Ui Ui",
+       "Atsuya Kusakabe|Kusakabe",
+       "Panda",
+       "Toge Inumaki|Inumaki",
+       "Kiyotaka Ijichi|Ijichi",
+       "Akari Nitta",
+       "Arata Nitta",
+       "Masamichi Yaga|Yaga",
+       "Takuma Ino|Ino",
+       "Noritoshi Kamo|Kamo",
+       "Kasumi Miwa|Miwa",
+       "Momo Nishimiya|Momo",
+       "Jinichi Zenin|Jinichi",
+       "Haruta Shigemo|Haruta",
+       "Juzo Kumiya",
+       "Ogami|Granny Ogami",
+       "Jiro Awasaka|Awasaka",
+       "Yuki Tsukumo|Yuki",
+       "Miguel Oduol|Miguel",
+       "Larue",
+       "Mimiko Hasaba|Mimiko",
+       "Nanako Hasaba|Nanako",
+       "Shoko Ieiri|Shoko",
+       "Utahime Iori|Utahime"
+      ]
+     }
+    },
+    {
+     "id": "jjk-gojo-sukuna",
+     "text": "Name a technique Gojo or Sukuna used",
+     "note": "e.g. Hollow Purple, Dismantle",
+     "answers": {
+      "1": [
+       "Hollow Purple|Purple|Hollow Technique: Purple",
+       "Unlimited Void",
+       "Malevolent Shrine",
+       "Dismantle",
+       "Cleave",
+       "Infinity",
+       "Black Flash"
+      ],
+      "2": [
+       "Cursed Technique Lapse: Blue|Blue|Lapse Blue|Maximum Output Blue",
+       "Cursed Technique Reversal: Red|Red|Reversal Red",
+       "Limitless",
+       "Domain Expansion",
+       "Fuga|Divine Flame|Open",
+       "Reverse Cursed Technique|RCT",
+       "World Cutting Slash|World-Cutting Slash"
+      ],
+      "3": [
+       "Simple Domain",
+       "Domain Amplification",
+       "Hollow Wicker Basket",
+       "Falling Blossom Emotion",
+       "Shrine",
+       "Spiderweb",
+       "Ten Shadows Technique|Ten Shadows",
+       "Mahoraga",
+       "Curtain",
+       "Six Eyes",
+       "Domain Expansion: Unlimited Void"
+      ],
+      "4": [
+       "Hollow Purple 200%|200% Hollow Purple",
+       "Cursed Technique Amplification: Blue",
+       "Divine Dog",
+       "Nue",
+       "Agito|Merged Beast Agito",
+       "Max Elephant"
+      ]
+     }
+    },
+    {
+     "id": "jjk-clans",
+     "text": "Name a member of a jujutsu sorcerer clan",
+     "note": "Zenin, Gojo, Kamo, Inumaki, Okkotsu…",
+     "answers": {
+      "1": [
+       "Satoru Gojo|Gojo",
+       "Maki Zenin|Maki",
+       "Megumi Fushiguro|Megumi",
+       "Toji Fushiguro|Toji",
+       "Mai Zenin|Mai",
+       "Naoya Zenin|Naoya",
+       "Noritoshi Kamo|Kamo"
+      ],
+      "2": [
+       "Yuta Okkotsu|Yuta",
+       "Toge Inumaki|Inumaki",
+       "Naobito Zenin|Naobito",
+       "Ogi Zenin|Ogi",
+       "Jinichi Zenin|Jinichi",
+       "Kenjaku|Noritoshi Kamo (Ancestor)"
+      ],
+      "3": [
+       "Ranta Zenin|Ranta",
+       "Chojuro Zenin|Chojuro",
+       "Nobuaki Zenin|Nobuaki",
+       "Yuka Okkotsu|Yuka",
+       "Tsurugi Okkotsu|Tsurugi",
+       "Iori Okkotsu|Iori",
+       "Mifuyu Okkotsu|Mifuyu",
+       "Choso",
+       "Michizane Sugawara|Sugawara no Michizane",
+       "Tsumiki Fushiguro|Tsumiki"
+      ]
+     }
     }
    ]
   },

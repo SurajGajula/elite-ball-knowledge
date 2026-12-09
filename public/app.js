@@ -146,15 +146,15 @@ const prefT = () => (TIMES.includes(+LS.get("dc-time")) ? +LS.get("dc-time") : A
 const POT_T = [8, 10, 15];
 const prefGame = () => (LS.get("ebk-game") === "potato" ? "potato" : "classic");
 const prefTT = () => (POT_T.includes(+LS.get("ebk-tt")) ? +LS.get("ebk-tt") : 10);
-function sendSettings() { if (!C || !amHost()) return; C.send({ t: "set", R: prefR(), T: prefT(), tp: pickTopics ? [...pickTopics] : [], pack: hostPack ? { id: hostPack.id, name: hostPack.name } : null, game: S && S.mode === "party" ? prefGame() : "classic", tt: prefTT() }); }
+function sendSettings() { if (!C || !amHost()) return; C.send({ t: "set", R: prefR(), T: prefT(), tp: pickTopics ? [...pickTopics] : [], pack: hostPack ? { id: hostPack.id, name: hostPack.name } : null, game: S && S.mode !== "daily" ? prefGame() : "classic", tt: prefTT() }); }
 async function startGame(btn) {
   let ids;
-  if (hostPack) ids = shuffle(hostPack.questions.map((_, i) => "pk-" + hostPack.id + "-" + i)).slice(0, S.mode === "party" && prefGame() === "potato" ? 15 : prefR());
+  if (hostPack) ids = shuffle(hostPack.questions.map((_, i) => "pk-" + hostPack.id + "-" + i)).slice(0, S.mode !== "daily" && prefGame() === "potato" ? 15 : prefR());
   else {
     const sel = pickTopics && pickTopics.size ? pickTopics : null;
     const pool = playable().filter((p) => !sel || sel.has(topicOf(p)));
     if (!pool.length) { toast(sel ? "No questions in those topics yet." : "Still loading questions…"); return; }
-    ids = pickRounds(pool, S.mode === "party" && prefGame() === "potato" ? 15 : prefR()).map((p) => p.id);
+    ids = pickRounds(pool, S.mode !== "daily" && prefGame() === "potato" ? 15 : prefR()).map((p) => p.id);
   }
   btn.disabled = true;
   sendSettings();
@@ -222,8 +222,8 @@ function screen() {
 }
 
 function lobbySettings() {
-  const party = S.mode === "party", pot = party && prefGame() === "potato";
-  const mode = party ? `<div class="seg" aria-label="Game mode"><button type="button" data-game="classic" aria-pressed="${!pot}">Classic</button><button type="button" data-game="potato" aria-pressed="${pot}">Hot potato</button></div>` : "";
+  const canPot = S.mode !== "daily", pot = canPot && prefGame() === "potato";
+  const mode = canPot ? `<div class="seg" aria-label="Game mode"><button type="button" data-game="classic" aria-pressed="${!pot}">Classic</button><button type="button" data-game="potato" aria-pressed="${pot}">Hot potato</button></div>` : "";
   if (pot) return mode + `<div class="seg" aria-label="Seconds per turn">${POT_T.map((n) => `<button type="button" data-tt="${n}" aria-pressed="${n === prefTT()}">${n}s turns</button>`).join("")}</div>`;
   return mode + `<div class="seg" aria-label="Rounds">${ROUNDS.map((n) => `<button type="button" data-rounds="${n}" aria-pressed="${n === prefR()}">${n} rds</button>`).join("")}</div>
  <div class="seg" aria-label="Time per round">${TIMES.map((n) => `<button type="button" data-time="${n}" aria-pressed="${n === prefT()}">${n}s</button>`).join("")}</div>`;
@@ -300,7 +300,7 @@ function potScreen() {
   if (g.ph === "final") {
     // Winner first, then in reverse order of being knocked out.
     const outs = p.outs || [], rank = [p.winner, ...outs.slice().reverse().filter((id) => id !== p.winner), ...p.order.filter((id) => id !== p.winner && !outs.includes(id))];
-    return { sig: "potf" + p.winner, html: `<div class="scr two"><div class="main mid"><div class="center"><p class="label" style="margin:0">${esc(g.p)}</p><h2 class="big">${who(p.winner)} wins</h2></div>${potPlayers(g)}
+    return { sig: "potf" + p.winner, html: `<div class="scr two"><div class="main mid"><div class="center"><p class="label" style="margin:0">${esc(g.p)}</p><h2 class="big">${p.order.length === 1 ? `${p.qn} question${p.qn === 1 ? "" : "s"} · ${S.players[0]?.score || 0} pts` : who(p.winner) + " wins"}</h2></div>${potPlayers(g)}
      <div class="foot">${amHost() ? '<button data-act="again">Play again</button>' : '<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>'}<button class="ghost sm" data-act="leave">Leave</button></div></div>
      <div class="side"><div class="scroll"><ol class="board">${rank.map((id, i) => `<li class="${id === C.cid ? "me" : ""}"><span class="n">${i + 1}</span><span>${who(id)}</span><b>${S.players.find((x) => x.id === id)?.score || 0}</b></li>`).join("")}</ol></div></div></div>` };
   }

@@ -206,7 +206,7 @@ export class GameRoom extends DurableObject {
       if (!ok.length) { this.broadcast({ t: "error", msg: "Couldn't load the questions. Try again." }); return; }
       s.order = ok; g.R = ok.length; g.r = 0;
       for (const p of Object.values(s.players)) p.score = 0;
-      if (g.game === "potato" && s.mode === "party") await this.potStart();
+      if (g.game === "potato" && s.mode !== "daily") await this.potStart();
       else await this.nextRound();
     } finally { this.starting = false; }
   }
@@ -283,7 +283,7 @@ export class GameRoom extends DurableObject {
   async potStart() {
     const s = this.s, g = s.g, live = this.liveIds();
     const order = Object.entries(s.players).filter(([id]) => live.has(id)).sort((a, b) => a[1].j - b[1].j).map(([id]) => id);
-    if (order.length < 2) { this.broadcast({ t: "error", msg: "Hot potato needs at least 2 players" }); g.ph = "lobby"; await this.push(); return; }
+    if (!order.length) { g.ph = "lobby"; await this.push(); return; }
     g.tt = POT.turns.includes(g.tt) ? g.tt : 10;
     g.pot = { order, lives: Object.fromEntries(order.map((id) => [id, POT.lives])), bar: Object.fromEntries(order.map((id) => [id, 0])), barMax: POT.bar, used: [], turn: order[Math.floor(Math.random() * order.length)], end: 0, last: null, boom: null, qn: 0 };
     g.r = 0;
@@ -332,10 +332,11 @@ export class GameRoom extends DurableObject {
     const left = (P?.answers || []).filter((a) => !said.has(key(a.name))).map((a) => [a.name, rarity(a, this.st, P)]).sort((a, b) => a[1] - b[1]).slice(0, 5);
     p.boom = { id: who, out: p.lives[who] === 0, left };
     if (p.boom.out) (p.outs = p.outs || []).push(who);
+    // Alone, you play until your lives run out; with others, until one player is left.
     const al = this.alive();
-    if (al.length <= 1) {
+    if (p.order.length === 1 ? !al.length : al.length <= 1) {
       p.winner = al[0] || who;
-      if (s.players[p.winner]) s.players[p.winner].score = (s.players[p.winner].score || 0) + 500;
+      if (p.order.length > 1 && s.players[p.winner]) s.players[p.winner].score = (s.players[p.winner].score || 0) + 500;
       g.ph = "final"; p.end = 0;
       await this.push(); await this.schedule(); return;
     }

@@ -13,6 +13,19 @@ function client(code, cid, nick, q = "") {
     ws.on("open", () => { c.send({ t: "hello", nick }); res(c); }); ws.on("error", rej);
   });
 }
+// Solo: plays alone until out of lives (8s turns, so three misses ≈ 40s).
+{
+  const code = "s" + Math.random().toString(36).slice(2, 13).padEnd(11, "x");
+  const s1 = await client(code, "potatosolo01", "Sol", "&create=1&mode=solo&code=" + code);
+  s1.send({ t: "set", game: "potato", tt: 8 });
+  await s1.wait((s) => s.g.game === "potato");
+  s1.send({ t: "start", ids: ["desserts", "cheeses", "breads"] });
+  await s1.wait((s) => s.g.ph === "pot");
+  ok(s1.st.g.pot.turn === s1.cid, "solo hot potato starts on your turn");
+  await s1.wait((s) => s.g.ph === "final", 60000);
+  ok(s1.st.g.pot.lives[s1.cid] === 0 && s1.st.g.pot.qn === 3, "solo ends when your lives run out");
+  s1.ws.close();
+}
 const room = "pqrs".split("").sort(() => Math.random() - 0.5).join("");
 const a = await client(room, "potatohost01", "Ann", "&create=1&mode=party&code=" + room.toUpperCase());
 const b = await client(room, "potatoguest1", "Ben");

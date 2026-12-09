@@ -866,7 +866,9 @@ async function planTopic(t) {
 async function buildTopicQuestion(env, spec) {
   // The topic's "well-known" bar decides which questions exist, not which answers count: any matching item
   // with a Wikipedia article is accepted (best known first, up to ANSWER_CAP).
-  const open = String(spec.inner).replace(/ \?(\w+) wikibase:sitelinks \?sl_\1 \. FILTER\(\?sl_\1 >= \d+\)/g, "");
+  // A floor of 3 Wikipedia language editions keeps the lookup quick enough for the shared query service
+  // (with no floor, big classes like "actor" time out) while still counting far more than the topic's bar.
+  const open = String(spec.inner).replace(/ \?(\w+) wikibase:sitelinks \?sl_\1 \. FILTER\(\?sl_\1 >= (\d+)\)/g, (m, v, n) => ` ?${v} wikibase:sitelinks ?sl_${v} . FILTER(?sl_${v} >= ${Math.min(3, +n)})`);
   const wp = await wikipediaRows(spec, open, await patternRows(open, 1, Math.min(ANSWER_CAP, spec.max || ANSWER_CAP)), 1);
   const rows = wp.rows;
   const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName, wp: { cats: wp.cats, added: wp.added, error: wp.error } };

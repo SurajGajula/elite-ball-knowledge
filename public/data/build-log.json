@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T05:16:58.446Z",
+ "built": "2026-12-09T05:42:54.122Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -366,76 +366,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Cars",
-   "id": "cars-p17-france",
-   "status": "skipped",
-   "msg": "\"Name a car in France\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "heroes-p179-marvel-cinematic-universe",
-   "status": "skipped",
-   "msg": "\"Name a superhero in the Marvel Cinematic Universe series\": only 13 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "heroes-p272-marvel-entertainment",
-   "status": "skipped",
-   "msg": "\"Name a superhero from Marvel Entertainment\": only 11 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "heroes-p840-los-angeles",
-   "status": "skipped",
-   "msg": "\"Name a superhero set in Los Angeles\": only 14 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "heroes-p161-stan-lee",
-   "status": "skipped",
-   "msg": "\"Name a superhero starring Stan Lee\": only 11 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "heroes-p179-the-infinity-saga",
-   "status": "skipped",
-   "msg": "\"Name a superhero in the The Infinity Saga series\": only 4 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "heroes-p179-batman-in-film",
-   "status": "skipped",
-   "msg": "\"Name a superhero in the Batman in film series\": only 14 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Basketball",
-   "id": "nba-p106-television-actor",
-   "status": "skipped",
-   "msg": "\"Name a basketball player who was also a television actor\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Basketball",
-   "id": "nba-p166-nba-most-valuable-player",
-   "status": "skipped",
-   "msg": "\"Name a basketball player who won the NBA Most Valuable Player Award\": only 15 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Basketball",
-   "id": "nba-decade-p569-1930",
-   "status": "skipped",
-   "msg": "\"Name a basketball player born in the 1930s\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
    "topic": "Musicals",
    "id": "topic:musicals",
    "status": "planned",
@@ -448,13 +378,6 @@
    "status": "planned",
    "msg": "40 questions from politician (Q82955, occupation, 4073 items)",
    "at": "2026-12-04"
-  },
-  {
-   "topic": "Musicals",
-   "id": "musicals-chars-series-high-school-music",
-   "status": "skipped",
-   "msg": "\"Name a character from the High School Musical series\": only 8 answers (needs 20) (cached)",
-   "at": "2026-12-08"
   },
   {
    "topic": "Mythology & Legend",
@@ -922,7 +845,21 @@
    "topic": "Geography",
    "id": "cities-p17-poland",
    "status": "skipped",
-   "msg": "\"Name a city in Poland\": same answers as \"Name a city in Europe\"",
+   "msg": "\"Name a city in Poland\": same answers as \"Name a city in Europe\" (cached)",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Basketball",
+   "id": "nba-p166-nba-rookie-of-the-year-aw",
+   "status": "skipped",
+   "msg": "\"Name a basketball player who won the NBA Rookie of the Year Award\": same answers as \"Name an NBA Rookie of the Year\"",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "gamechars-p1441-digimon-new-century",
+   "status": "skipped",
+   "msg": "\"Name a video game character from Digimon New Century\": same answers as \"Name a video game character from the Digimon universe\"",
    "at": "2026-12-09"
   },
   {

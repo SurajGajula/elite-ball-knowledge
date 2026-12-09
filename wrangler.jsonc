@@ -3,7 +3,8 @@
   "name": "elite-ball-knowledge",
   "main": "src/worker.js",
   "compatibility_date": "2026-06-01",
-  "assets": { "directory": "./public", "binding": "ASSETS" },
+  // /data/* (the question library) is answered by the Worker from storage, never from these static files.
+  "assets": { "directory": "./public", "binding": "ASSETS", "run_worker_first": ["/data/*"] },
   "durable_objects": {
     "bindings": [
       { "name": "ROOMS", "class_name": "GameRoom" },

@@ -4,3 +4,4 @@ node_modules/
 dev/.build/
 dev/.state/
 build/raw-cache/
+public/data/

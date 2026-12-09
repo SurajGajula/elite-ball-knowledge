@@ -11,6 +11,8 @@ if git diff --cached --quiet; then
 else
   git commit -qm "${1:-Build notes}"
 fi
+# Anything else the build touched (nothing else is committed) would block the rebase below.
+git reset -q --hard HEAD
 for i in 1 2 3 4 5; do
   git pull -q --rebase -X theirs origin main || { git rebase --abort || true; sleep 3; continue; }
   git push -q origin HEAD:main && exit 0

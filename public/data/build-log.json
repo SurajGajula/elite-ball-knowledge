@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T04:24:12.986Z",
+ "built": "2026-12-09T04:50:45.498Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -20,7 +20,7 @@
    "id": "pasta",
    "status": "failed",
    "msg": "only 18 answers for \"Name a type of pasta\" (needs 20)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Mythology & Legend",
@@ -313,7 +313,7 @@
    "topic": "TV Shows",
    "id": "tv-chars-series-marvel-s-abc-tele",
    "status": "skipped",
-   "msg": "\"Name a character from the Marvel's ABC television series series\": only 19 answers (needs 20)",
+   "msg": "\"Name a character from the Marvel's ABC television series series\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-09"
   },
   {
@@ -929,14 +929,14 @@
    "topic": "Video Games",
    "id": "games-chars-poke-mon-platinum",
    "status": "skipped",
-   "msg": "\"Name a character from Pokémon Platinum\": same answers as \"Name a character from Pokémon Emerald\"",
+   "msg": "\"Name a character from Pokémon Platinum\": same answers as \"Name a character from Pokémon Emerald\" (cached)",
    "at": "2026-12-09"
   },
   {
    "topic": "Video Games",
    "id": "games-chars-fire-emblem-heroes",
    "status": "skipped",
-   "msg": "\"Name a character from Fire Emblem Heroes\": same answers as \"Name a character from the Fire Emblem series\"",
+   "msg": "\"Name a character from Fire Emblem Heroes\": same answers as \"Name a character from the Fire Emblem series\" (cached)",
    "at": "2026-12-09"
   },
   {

@@ -30,7 +30,7 @@ async function loadStats(ids) {
 // S = the room's latest state; C = the live connection.
 let C = null, S = null, off = 0;
 let nick = LS.get("dc-nick");
-let reported = new Set(), revTab = "";
+let reported = new Set(), revTab = "", potSeen = {};
 let myMiss = [];
 let myAns = [], myLock = false, ansR = -1, justAdded = -1, showAll = false, pickTopics = null, hostPack = null, gameTiers = [], lastRevealR = -1;
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
@@ -39,6 +39,7 @@ const me = () => S && S.players.find((p) => p.id === C?.cid);
 const amHost = () => !!me()?.host;
 const G = () => S && S.g;
 const left = () => { const g = G(); return g && g.ph === "answer" ? Math.max(0, Math.ceil((g.end - (Date.now() + off)) / 1000)) : 0; };
+const potLeft = () => { const g = G(); return g && g.pot && g.ph === "pot" ? Math.max(0, (g.pot.end - (Date.now() + off)) / 1000) : 0; };
 
 function connect(code, opts = {}) {
   return new Promise((res, rej) => {
@@ -60,6 +61,7 @@ function connect(code, opts = {}) {
         else if (m.t === "mine") { if (m.r === G()?.r) { myAns = m.l.slice(); myMiss = (m.x || []).slice(); myLock = !!m.lock; ansR = m.r; render(); } }
         else if (m.t === "need") sendHostCopies(m.ids);
         else if (m.t === "error") toast(m.msg);
+        else if (m.t === "nope") { fb(m.why === "used" ? `${m.name} was already said` : `“${m.text}” isn't on the list`, m.why === "used" ? "dup" : "bad"); if (m.why !== "used") SND.play(-1); const i = $("#ans"); if (i) i.select(); }
         else if (m.t === "reported") { reported.add(G().r + "|" + m.text); sig = ""; render(); }
       };
       ws.onclose = (e) => {
@@ -88,6 +90,11 @@ function onState(m) {
     lastRevealR = g.r; revTab = "";
     const mine = (g.res || []).find((r) => r.id === C?.cid);
     gameTiers.push(...(mine ? mine.it.filter((x) => x[2] > 0).map((x) => +x[3][0]) : []));
+  }
+  if (g.pot) {
+    const lk = g.pot.last ? g.pot.qn + "|" + g.pot.used.length : "", bk = g.ph === "boom" || (g.ph === "final" && g.pot.boom) ? "b" + g.pot.qn + g.pot.boom?.id : "";
+    if (lk && lk !== potSeen.last) { potSeen.last = lk; SND.play(g.pot.last.tier); }
+    if (bk && bk !== potSeen.boom) { potSeen.boom = bk; SND.play(-1); }
   }
   if (C) LS.set("ebk-last", JSON.stringify({ code: C.code, cid: C.cid, mode: C.mode, at: Date.now() }));
   if (g.q && !qcache.has(g.q) && !g.q.startsWith("pk-")) loadQ(g.q).then(() => render()).catch(() => {});
@@ -136,15 +143,18 @@ function pickRounds(pool, n) {
 }
 const prefR = () => (ROUNDS.includes(+LS.get("dc-rounds")) ? +LS.get("dc-rounds") : 5);
 const prefT = () => (TIMES.includes(+LS.get("dc-time")) ? +LS.get("dc-time") : ANS_T);
-function sendSettings() { if (!C || !amHost()) return; C.send({ t: "set", R: prefR(), T: prefT(), tp: pickTopics ? [...pickTopics] : [], pack: hostPack ? { id: hostPack.id, name: hostPack.name } : null }); }
+const POT_T = [8, 10, 15];
+const prefGame = () => (LS.get("ebk-game") === "potato" ? "potato" : "classic");
+const prefTT = () => (POT_T.includes(+LS.get("ebk-tt")) ? +LS.get("ebk-tt") : 10);
+function sendSettings() { if (!C || !amHost()) return; C.send({ t: "set", R: prefR(), T: prefT(), tp: pickTopics ? [...pickTopics] : [], pack: hostPack ? { id: hostPack.id, name: hostPack.name } : null, game: S && S.mode === "party" ? prefGame() : "classic", tt: prefTT() }); }
 async function startGame(btn) {
   let ids;
-  if (hostPack) ids = shuffle(hostPack.questions.map((_, i) => "pk-" + hostPack.id + "-" + i)).slice(0, prefR());
+  if (hostPack) ids = shuffle(hostPack.questions.map((_, i) => "pk-" + hostPack.id + "-" + i)).slice(0, S.mode === "party" && prefGame() === "potato" ? 15 : prefR());
   else {
     const sel = pickTopics && pickTopics.size ? pickTopics : null;
     const pool = playable().filter((p) => !sel || sel.has(topicOf(p)));
     if (!pool.length) { toast(sel ? "No questions in those topics yet." : "Still loading questions…"); return; }
-    ids = pickRounds(pool, prefR()).map((p) => p.id);
+    ids = pickRounds(pool, S.mode === "party" && prefGame() === "potato" ? 15 : prefR()).map((p) => p.id);
   }
   btn.disabled = true;
   sendSettings();
@@ -190,8 +200,8 @@ function screen() {
   const host = amHost(), solo = S.mode !== "party";
   if (g.ph === "lobby") {
     if (S.mode === "daily") return { sig: "dl", html: `<div class="scr mid center"><h2>Today's question</h2></div>` };
-    const topics = host ? "" : (g.pack ? `<div class="chips"><span class="chip on">${esc(g.pack.name)}</span></div>` : `<div class="chips">${(g.tp && g.tp.length ? g.tp : ["All topics"]).map((t) => `<span class="chip on">${esc(t)}</span>`).join("")}</div>`);
-    return { sig: "lobby" + host + (host ? (hostPack ? hostPack.id : "") : JSON.stringify([g.tp, g.pack])), html: `<div class="scr">
+    const topics = host ? "" : (g.game === "potato" ? '<p class="label" style="margin:0 0 6px">Hot potato</p>' : "") + (g.pack ? `<div class="chips"><span class="chip on">${esc(g.pack.name)}</span></div>` : `<div class="chips">${(g.tp && g.tp.length ? g.tp : ["All topics"]).map((t) => `<span class="chip on">${esc(t)}</span>`).join("")}</div>`);
+    return { sig: "lobby" + host + (host ? (hostPack ? hostPack.id : "") + prefGame() : JSON.stringify([g.tp, g.pack, g.game])), html: `<div class="scr">
  ${solo ? `<h2 class="center">Solo practice</h2>` : `<div class="center"><div class="code" aria-label="Game code ${esc(S.code)}">${[...S.code].map((c) => `<span class="tile">${esc(c)}</span>`).join("")}</div><p class="note" style="margin:0">Join at ${esc(SITE)}</p></div>
  <div class="who-list" data-dyn="players"></div>`}
  ${host ? lobbySettings() : ""}
@@ -205,13 +215,17 @@ function screen() {
  <div class="scroll"><div class="mine" data-dyn="mine"></div></div>
  <div class="foot"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div></form>` };
   if (g.ph === "scoring") return { sig: "scoring" + g.r, html: `<div class="scr mid center"><h2>${esc(g.p)}</h2><p class="note">Scoring…</p></div>` };
+  if (g.pot && (g.ph === "pot" || g.ph === "boom" || g.ph === "final")) return potScreen();
   if (g.ph === "reveal" && S.mode === "daily") return dailyReveal();
   if (g.ph === "reveal" || g.ph === "final") return reveal();
   return { sig: "x", html: "" };
 }
 
 function lobbySettings() {
-  return `<div class="seg" aria-label="Rounds">${ROUNDS.map((n) => `<button type="button" data-rounds="${n}" aria-pressed="${n === prefR()}">${n} rds</button>`).join("")}</div>
+  const party = S.mode === "party", pot = party && prefGame() === "potato";
+  const mode = party ? `<div class="seg" aria-label="Game mode"><button type="button" data-game="classic" aria-pressed="${!pot}">Classic</button><button type="button" data-game="potato" aria-pressed="${pot}">Hot potato</button></div>` : "";
+  if (pot) return mode + `<div class="seg" aria-label="Seconds per turn">${POT_T.map((n) => `<button type="button" data-tt="${n}" aria-pressed="${n === prefTT()}">${n}s turns</button>`).join("")}</div>`;
+  return mode + `<div class="seg" aria-label="Rounds">${ROUNDS.map((n) => `<button type="button" data-rounds="${n}" aria-pressed="${n === prefR()}">${n} rds</button>`).join("")}</div>
  <div class="seg" aria-label="Time per round">${TIMES.map((n) => `<button type="button" data-time="${n}" aria-pressed="${n === prefT()}">${n}s</button>`).join("")}</div>`;
 }
 
@@ -278,6 +292,39 @@ function reveal() {
   return { sig: "rev" + g.r + res.length + host + reported.size + revTab, html: `<div class="scr"><div class="prompt sm"><div class="meta"><span>${g.r}/${g.R}</span>${mineR ? `<span>You +${mineR.pts}</span>` : "<span></span>"}</div><h2>${esc(g.p)}</h2></div>
   ${solo ? "" : podium(g.best || [])}${tabbed(tabs)}${foot}</div>` };
 }
+// Hot potato: one question, players take turns; whoever can't answer in time loses a life.
+function hearts(n) { return "♥".repeat(Math.max(0, n)) || "✕"; }
+function potPlayers(g) {
+  const p = g.pot;
+  return `<div class="potps">${p.order.map((id) => { const pl = S.players.find((x) => x.id === id); if (!pl) return ""; const out = !(p.lives[id] > 0);
+    return `<div class="potp${id === p.turn && g.ph === "pot" ? " turn" : ""}${out ? " out" : ""}${id === C.cid ? " me" : ""}"><b>${esc(pl.nick)}</b><span class="hearts" aria-label="${p.lives[id]} lives">${hearts(p.lives[id])}</span><span class="pbar" aria-label="extra life bar"><i style="width:${Math.min(100, (100 * (p.bar[id] || 0)) / p.barMax)}%"></i></span></div>`; }).join("")}</div>`;
+}
+function potScreen() {
+  const g = G(), p = g.pot, mine = p.turn === C.cid && g.ph === "pot", who = (id) => esc(S.players.find((x) => x.id === id)?.nick || "?");
+  const used = p.used.slice().reverse().map((u, i) => `<span class="mchip ${RT[u[2]].c}${i === 0 ? " new" : ""}">${esc(u[1])}</span>`).join("");
+  if (g.ph === "final") {
+    // Winner first, then in reverse order of being knocked out.
+    const outs = p.outs || [], rank = [p.winner, ...outs.slice().reverse().filter((id) => id !== p.winner), ...p.order.filter((id) => id !== p.winner && !outs.includes(id))];
+    return { sig: "potf" + p.winner, html: `<div class="scr"><div class="center"><p class="label" style="margin:0">${esc(g.p)}</p><h2 class="big">${who(p.winner)} wins</h2></div>${potPlayers(g)}
+     <div class="scroll"><ol class="board">${rank.map((id, i) => `<li class="${id === C.cid ? "me" : ""}"><span class="n">${i + 1}</span><span>${who(id)}</span><b>${S.players.find((x) => x.id === id)?.score || 0}</b></li>`).join("")}</ol></div>
+     <div class="foot">${amHost() ? '<button data-act="again">Play again</button>' : '<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>'}<button class="ghost sm" data-act="leave">Leave</button></div></div>` };
+  }
+  if (g.ph === "boom") {
+    const b = p.boom;
+    return { sig: "boom" + p.qn, html: `<div class="scr"><div class="center boomhead"><div class="bomb">💥</div><h2>${who(b.id)} ${b.out ? "is out" : "lost a life"}</h2><p class="note" style="margin:0">${esc(g.p)}</p></div>${potPlayers(g)}
+     <div class="scroll">${b.left.length ? `<p class="label" style="margin:0 0 6px">Still out there</p><div class="mchips">${b.left.map(([n, t]) => `<span class="mchip ${RT[t].c}">${esc(n)}</span>`).join("")}</div>` : ""}</div>
+     <div class="foot"><p class="note center" style="margin:0;align-self:center">Next question…</p><button class="ghost sm" data-act="leave">Leave</button></div></div>` };
+  }
+  const last = p.last ? `<p class="potlast">${who(p.last.id)}: <b>${esc(p.last.name)}</b> <span class="mchip ${RT[p.last.tier].c}">+${p.last.pts}</span>${p.last.life ? " <b>+1 ♥</b>" : ""}</p>` : '<p class="potlast note">First answer starts the clock</p>';
+  return { sig: "pot" + p.qn + "|" + p.used.length + "|" + p.turn, html: `<form id="potF" class="scr"><div class="prompt sm"><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}</div>
+   ${potPlayers(g)}
+   <div class="center"><div class="turnline">${mine ? "Your turn!" : who(p.turn) + "'s turn"}</div><div class="bar fuse" data-dyn="fuse"><i style="width:100%"></i></div></div>
+   ${last}
+   <div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${mine ? "Type an answer" : "Wait for your turn"}" aria-label="Your answer" ${mine ? "" : "disabled"}><button id="addB" ${mine ? "" : "disabled"}>Go</button></div>
+   <p class="fb" id="fb" role="status" aria-live="polite"></p>
+   <div class="scroll"><div class="mchips">${used}</div></div>
+   <div class="foot"><button type="button" class="ghost sm" data-act="leave">Leave</button></div></form>` };
+}
 const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
 const tierLine = (tiers, max) => tiers.slice().sort((a, b) => b - a).slice(0, max).map((t) => RT[t].e).join("");
 
@@ -318,6 +365,8 @@ function dyn() {
     const html = tl.length ? `<button type="button" class="chip ${none ? "on" : ""}" data-topic="" aria-pressed="${none}">All topics</button>` + tl.map(([n, c]) => `<button type="button" class="chip ${pickTopics && pickTopics.has(n) ? "on" : ""}" data-topic="${esc(n)}" aria-pressed="${!!(pickTopics && pickTopics.has(n))}">${esc(n)} <small>${c}</small></button>`).join("") : '<span class="note">Loading topics…</span>';
     if (tc.innerHTML !== html) tc.innerHTML = html;
   }
+  const fz = $("[data-dyn=fuse]");
+  if (fz && g.pot) { const tot = (g.pot.used.length ? g.tt : g.tt + 4) || 10, w = Math.max(0, Math.min(1, potLeft() / tot)); fz.firstElementChild.style.width = w * 100 + "%"; fz.classList.toggle("low", potLeft() <= 3); }
   const t = $("[data-dyn=timer]"), lf = left();
   if (t) t.textContent = lf > 0 ? Math.floor(lf / 60) + ":" + String(lf % 60).padStart(2, "0") : "";
   const bar = $("[data-dyn=bar]");
@@ -335,7 +384,7 @@ function dyn() {
     }
   }
 }
-setInterval(() => { if (G()?.ph === "answer") dyn(); }, 250);
+setInterval(() => { const ph = G()?.ph; if (ph === "answer" || ph === "pot") dyn(); }, 100);
 
 let sendT = null;
 const sendAns = () => { clearTimeout(sendT); sendT = setTimeout(() => C && C.send({ t: "ans", r: G().r, l: myAns.slice(), x: myMiss.slice(), lock: myLock }), 120); };
@@ -343,6 +392,11 @@ function fb(msg, kind) { const e = $("#fb"); if (!e) return; e.textContent = msg
 function podiumSound() { const g = G(); if (!g || !g.best) return; [2, 1, 0].forEach((i, n) => { const b = g.best[i]; if (b) SND.play(+b[3] || 0, n * 0.8 + 0.3); }); }
 let soundedRound = "";
 function bindStage() {
+  const pf = $("#potF");
+  if (pf) {
+    const i = $("#ans"); if (!i.disabled) i.focus();
+    pf.onsubmit = (e) => { e.preventDefault(); const t = clean(i.value).trim().slice(0, 40); if (!t) return; C.send({ t: "guess", text: t }); i.value = ""; };
+  }
   const g = G();
   if (g && g.ph === "reveal" && S.mode === "party" && soundedRound !== g.r + "|" + (g.res || []).length) { soundedRound = g.r + "|" + (g.res || []).length; podiumSound(); }
   const f = $("#ansF");
@@ -370,6 +424,8 @@ $("#stage").addEventListener("click", async (e) => {
   const b = e.target.closest("button"); if (!b) return;
   const g = G();
   if (b.dataset.rounds) { LS.set("dc-rounds", b.dataset.rounds); document.querySelectorAll("[data-rounds]").forEach((x) => x.setAttribute("aria-pressed", x === b)); sendSettings(); return; }
+  if (b.dataset.game) { LS.set("ebk-game", b.dataset.game); sendSettings(); sig = ""; render(); return; }
+  if (b.dataset.tt) { LS.set("ebk-tt", b.dataset.tt); document.querySelectorAll("[data-tt]").forEach((x) => x.setAttribute("aria-pressed", x === b)); sendSettings(); return; }
   if (b.dataset.time) { LS.set("dc-time", b.dataset.time); document.querySelectorAll("[data-time]").forEach((x) => x.setAttribute("aria-pressed", x === b)); sendSettings(); return; }
   if (b.dataset.tab) { revTab = b.dataset.tab; document.querySelectorAll("[data-tab]").forEach((x) => x.setAttribute("aria-pressed", x === b)); document.querySelectorAll("[data-panel]").forEach((x) => x.classList.toggle("hide", x.dataset.panel !== revTab)); return; }
   if (b.dataset.topic != null) { pickTopics = pickTopics || new Set(); const n = b.dataset.topic; if (!n) pickTopics.clear(); else pickTopics.has(n) ? pickTopics.delete(n) : pickTopics.add(n); sendSettings(); dyn(); return; }

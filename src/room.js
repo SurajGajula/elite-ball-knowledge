@@ -4,7 +4,7 @@
 // role passes on), nobody can see or forge other players' answers, and every player sees the same scores.
 // Uses WebSocket hibernation and alarms, so a room costs nothing while nobody is typing.
 import { DurableObject } from "cloudflare:workers";
-import { scoreRound, packQuestion, MAX_ANS, clean, norm } from "../public/core.js";
+import { scoreRound, packQuestion, MAX_ANS, clean, norm, key, match, rarity, RT } from "../public/core.js";
 import { getStats, bumpStats, asset, getDaily, dailySubmit, getPack, today, recordMisses } from "./stats.js";
 
 const TIMES = [20, 30, 45, 60, 90];
@@ -12,6 +12,10 @@ const HOST_GRACE = 20e3;       // a host who drops keeps the role this long befo
 const IDLE_CLEAR = 30 * 60e3;  // a room with nobody connected is cleared after this long
 const LATE = 1500;             // answers sent this soon after the buzzer still count (network delay)
 const QID = /^[a-z0-9-]{1,48}$/;
+// Hot potato: players take turns naming answers to one question. Whoever can't answer before their turn timer
+// runs out loses a life, and a new question starts. Each answer's points fill the answerer's bar; a full bar
+// is an extra life.
+const POT = { lives: 3, maxLives: 5, bar: 250, turns: [8, 10, 15], boom: 3500 };
 
 export class GameRoom extends DurableObject {
   constructor(ctx, env) {
@@ -96,6 +100,8 @@ export class GameRoom extends DurableObject {
         if (TIMES.includes(d.T)) g.T = d.T;
         if (Array.isArray(d.tp)) g.tp = d.tp.slice(0, 80).map((x) => String(x).slice(0, 60));
         if (d.pack === null || (d.pack && /^[a-z0-9]{6}$/.test(d.pack.id || ""))) g.pack = d.pack ? { id: d.pack.id, name: clean(d.pack.name).slice(0, 60) } : null;
+        if (d.game === "potato" || d.game === "classic") g.game = d.game;
+        if (POT.turns.includes(d.tt)) g.tt = d.tt;
         await this.push();
         break;
       }
@@ -126,9 +132,14 @@ export class GameRoom extends DurableObject {
         if (g.r >= g.R) { g.ph = "final"; await this.push(); } else await this.nextRound();
         break;
       }
+      case "guess": {
+        if (g.ph !== "pot" || !g.pot || g.pot.turn !== cid) return;
+        await this.potGuess(ws, cid, clean(d.text).trim().slice(0, 40));
+        break;
+      }
       case "again": {
         if (!isHost || g.ph !== "final") return;
-        Object.assign(g, { ph: "lobby", r: 0, q: null, res: [], best: [], miss: null, end: 0 });
+        Object.assign(g, { ph: "lobby", r: 0, q: null, res: [], best: [], miss: null, end: 0, pot: null });
         for (const p of Object.values(s.players)) p.score = 0;
         await this.push();
         break;
@@ -195,7 +206,8 @@ export class GameRoom extends DurableObject {
       if (!ok.length) { this.broadcast({ t: "error", msg: "Couldn't load the questions. Try again." }); return; }
       s.order = ok; g.R = ok.length; g.r = 0;
       for (const p of Object.values(s.players)) p.score = 0;
-      await this.nextRound();
+      if (g.game === "potato" && s.mode === "party") await this.potStart();
+      else await this.nextRound();
     } finally { this.starting = false; }
   }
   async startDaily() {
@@ -259,10 +271,88 @@ export class GameRoom extends DurableObject {
     await this.schedule();
   }
 
+  /* ---------- hot potato ---------- */
+  alive() { const p = this.s.g.pot; return p.order.filter((id) => p.lives[id] > 0 && this.s.players[id]); }
+  nextAlive(from) {
+    const p = this.s.g.pot, al = this.alive();
+    if (!al.length) return null;
+    const i = p.order.indexOf(from);
+    for (let k = 1; k <= p.order.length; k++) { const id = p.order[(i + k) % p.order.length]; if (al.includes(id)) return id; }
+    return al[0];
+  }
+  async potStart() {
+    const s = this.s, g = s.g, live = this.liveIds();
+    const order = Object.entries(s.players).filter(([id]) => live.has(id)).sort((a, b) => a[1].j - b[1].j).map(([id]) => id);
+    if (order.length < 2) { this.broadcast({ t: "error", msg: "Hot potato needs at least 2 players" }); g.ph = "lobby"; await this.push(); return; }
+    g.tt = POT.turns.includes(g.tt) ? g.tt : 10;
+    g.pot = { order, lives: Object.fromEntries(order.map((id) => [id, POT.lives])), bar: Object.fromEntries(order.map((id) => [id, 0])), barMax: POT.bar, used: [], turn: order[Math.floor(Math.random() * order.length)], end: 0, last: null, boom: null, qn: 0 };
+    g.r = 0;
+    await this.potQuestion(g.pot.turn);
+  }
+  async potQuestion(first) {
+    const s = this.s, g = s.g, p = g.pot;
+    if (g.r >= s.order.length) { g.r = 0; }
+    const id = s.order[g.r++];
+    const P = await this.getQ(id);
+    if (!P) { g.ph = "final"; await this.push(); return; }
+    this.st = (await getStats(this.env, [id]))[id] || null;
+    await this.ctx.storage.put("st", this.st);
+    Object.assign(g, { q: id, p: P.text, note: P.note || "", ph: "pot" });
+    Object.assign(p, { used: [], turn: first, end: Date.now() + (g.tt + 4) * 1000, last: null, boom: null, qn: p.qn + 1 });
+    await this.save();
+    this.broadcast(this.view());
+    this.broadcast(await this.roundMsg());
+    await this.schedule();
+  }
+  async potGuess(ws, cid, text) {
+    const s = this.s, g = s.g, p = g.pot;
+    if (!text) return;
+    const P = await this.getQ(g.q), m = P && match(P, text);
+    if (!m) { this.sendTo(ws, { t: "nope", text, why: "not" }); return; }
+    if (p.used.some((u) => u[0] === key(m.name))) { this.sendTo(ws, { t: "nope", text, why: "used", name: m.name }); return; }
+    const tier = rarity(m, this.st, P), pts = RT[tier].p;
+    p.used.push([key(m.name), m.name, tier, cid]);
+    if (p.used.length > 400) p.used.shift();
+    let bar = (p.bar[cid] || 0) + pts, gained = 0;
+    while (bar >= POT.bar) { bar -= POT.bar; if (p.lives[cid] < POT.maxLives) { p.lives[cid]++; gained++; } }
+    p.bar[cid] = bar;
+    if (s.players[cid]) s.players[cid].score = (s.players[cid].score || 0) + pts;
+    p.last = { id: cid, name: m.name, tier, pts, life: gained };
+    p.turn = this.nextAlive(cid);
+    p.end = Date.now() + g.tt * 1000;
+    await this.save();
+    this.broadcast(this.view());
+    await this.schedule();
+  }
+  async potBoom() {
+    const s = this.s, g = s.g, p = g.pot, who = p.turn;
+    p.lives[who] = Math.max(0, (p.lives[who] || 0) - 1);
+    p.bar[who] = 0;
+    const P = await this.getQ(g.q), said = new Set(p.used.map((u) => u[0]));
+    const left = (P?.answers || []).filter((a) => !said.has(key(a.name))).map((a) => [a.name, rarity(a, this.st, P)]).sort((a, b) => a[1] - b[1]).slice(0, 5);
+    p.boom = { id: who, out: p.lives[who] === 0, left };
+    if (p.boom.out) (p.outs = p.outs || []).push(who);
+    const al = this.alive();
+    if (al.length <= 1) {
+      p.winner = al[0] || who;
+      if (s.players[p.winner]) s.players[p.winner].score = (s.players[p.winner].score || 0) + 500;
+      g.ph = "final"; p.end = 0;
+      await this.push(); await this.schedule(); return;
+    }
+    g.ph = "boom"; p.end = Date.now() + POT.boom;
+    await this.push(); await this.schedule();
+  }
+  async potNextQuestion() {
+    const p = this.s.g.pot, from = p.boom?.id;
+    const first = p.lives[from] > 0 ? from : this.nextAlive(from);
+    await this.potQuestion(first);
+  }
+
   /* ---------- time ---------- */
   async schedule() {
     const s = this.s, g = s.g, t = [];
     if (g.ph === "answer" && g.end) t.push(g.end + LATE);
+    if ((g.ph === "pot" || g.ph === "boom") && g.pot?.end) t.push(g.pot.end + (g.ph === "pot" ? 400 : 0));
     if (s.hostGone) t.push(s.hostGone + HOST_GRACE);
     if (s.idleSince) t.push(s.idleSince + IDLE_CLEAR);
     if (t.length) await this.ctx.storage.setAlarm(Math.min(...t));
@@ -274,6 +364,8 @@ export class GameRoom extends DurableObject {
     if (s.idleSince && now >= s.idleSince + IDLE_CLEAR && !this.liveIds().size) { await this.ctx.storage.deleteAll(); this.s = null; return; }
     if (s.hostGone && now >= s.hostGone + HOST_GRACE && !this.liveIds().has(s.host)) { this.passHost(); await this.push(); }
     if (s.g.ph === "answer" && now >= s.g.end + LATE - 50) await this.close();
+    if (s.g.ph === "pot" && s.g.pot && now >= s.g.pot.end + 350) await this.potBoom();
+    else if (s.g.ph === "boom" && s.g.pot && now >= s.g.pot.end - 50) await this.potNextQuestion();
     await this.schedule();
   }
   async gone(ws) {

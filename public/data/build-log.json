@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T14:51:16.944Z",
+ "built": "2026-12-09T15:17:15.217Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -110,15 +110,15 @@
    "topic": "Drinks",
    "id": "soft-drinks",
    "status": "failed",
-   "msg": "only 3 answers for \"Name a soft drink\" (needs 20)",
-   "at": "2026-12-08"
+   "msg": "only 4 answers for \"Name a soft drink\" (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Drinks",
    "id": "teas",
    "status": "failed",
    "msg": "only 0 answers for \"Name a type of tea\" (needs 20)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Tech & Internet",

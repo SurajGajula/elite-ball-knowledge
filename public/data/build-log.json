@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T03:14:09.018Z",
+ "built": "2026-12-09T03:23:41.437Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -241,65 +241,44 @@
   },
   {
    "topic": "Visual Novels",
-   "id": "vn-main",
-   "status": "skipped",
-   "msg": "\"Name a visual novel\": same answers as \"Name a video game\" (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Visual Novels",
    "id": "vn-p123-mangagamer",
    "status": "skipped",
-   "msg": "\"Name a visual novel published by MangaGamer\": only 15 answers (needs 20) (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name a visual novel published by MangaGamer\": only 15 answers (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-chars-series-science-adventure",
    "status": "skipped",
-   "msg": "\"Name a character from the Science Adventure series\": only 14 answers (needs 20) (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name a character from the Science Adventure series\": only 14 answers (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-original-video-animation",
    "status": "skipped",
-   "msg": "\"Name an original video animation\": only 9 answers (needs 20) (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name an original video animation\": only 9 answers (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p495-people-s-republic-of-chin",
    "status": "skipped",
-   "msg": "\"Name a visual novel from the People's Republic of China\": only 18 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Visual Novels",
-   "id": "vn-p4969",
-   "status": "skipped",
-   "msg": "\"Name an adaptation of a visual novel\": same answers as \"Name something adapted from a visual novel\" (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name a visual novel from the People's Republic of China\": only 18 answers (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-fan-disc",
    "status": "skipped",
-   "msg": "\"Name a fan disc\": only 10 answers (needs 20) (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name a fan disc\": only 10 answers (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Anime",
    "id": "topic:anime",
    "status": "planned",
    "msg": "40 questions from anime television series (Q63952888, instance, 1103 items)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Video Games",
-   "id": "topic:games",
-   "status": "planned",
-   "msg": "40 questions from video game (Q7889, instance, 2827 items)",
    "at": "2026-12-04"
   },
   {
@@ -320,22 +299,15 @@
    "topic": "Visual Novels",
    "id": "vn-p123-entergram",
    "status": "skipped",
-   "msg": "\"Name a visual novel published by Entergram\": only 16 answers (needs 20) (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name a visual novel published by Entergram\": only 16 answers (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Anime",
    "id": "anime-p495-japan",
    "status": "skipped",
-   "msg": "\"Name an anime from Japan\": same answers as \"Name an anime\" (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Video Games",
-   "id": "games-p166-d-i-c-e-award-role-playin",
-   "status": "skipped",
-   "msg": "\"Name a video game that won the D.I.C.E. Award - Role-Playing Game of the Year\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name an anime from Japan\": same answers as \"Name an anime\"",
+   "at": "2026-12-09"
   },
   {
    "topic": "TV Shows",
@@ -980,6 +952,20 @@
    "status": "skipped",
    "msg": "\"Name a F1 driver who was also an athlete\": only 19 answers (needs 20) (cached)",
    "at": "2026-12-08"
+  },
+  {
+   "topic": "Visual Novels",
+   "id": "vn-p31-video-game",
+   "status": "skipped",
+   "msg": "\"Name a video game\": same answers as \"Name a visual novel\"",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Video Games",
+   "id": "topic:games",
+   "status": "hidden",
+   "msg": "11 questions (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Jujutsu Kaisen",

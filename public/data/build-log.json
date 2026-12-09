@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T11:06:45.723Z",
+ "built": "2026-12-09T11:33:25.077Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -69,21 +69,21 @@
    "id": "tanks",
    "status": "failed",
    "msg": "only 8 answers for \"Name a tank\" (needs 20)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "War & Military",
    "id": "fighter-jets",
    "status": "failed",
    "msg": "only 4 answers for \"Name a fighter aircraft\" (needs 20)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "War & Military",
    "id": "empires",
    "status": "failed",
    "msg": "no answers found for \"empire\" (tried Empire Distribution Q18149651, Empire Interactive Q2714179, Russian Empire Q34266)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Health & Medicine",

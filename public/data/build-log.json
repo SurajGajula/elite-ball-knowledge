@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T03:36:18.097Z",
+ "built": "2026-12-09T03:54:49.696Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -366,24 +366,10 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Video Game Characters",
-   "id": "topic:gamechars",
-   "status": "planned",
-   "msg": "40 questions from video game character (Q1569167, any, 2408 items)",
-   "at": "2026-12-04"
-  },
-  {
    "topic": "Cars",
    "id": "topic:cars",
    "status": "planned",
    "msg": "40 questions from car model (Q3231690, instance, 4077 items)",
-   "at": "2026-12-04"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "topic:heroes",
-   "status": "planned",
-   "msg": "40 questions from superhero film (Q1535153, genre, 365 items)",
    "at": "2026-12-04"
   },
   {
@@ -906,13 +892,6 @@
   },
   {
    "topic": "NFL",
-   "id": "nfl-p175",
-   "status": "skipped",
-   "msg": "\"Name a football player performer\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "NFL",
    "id": "nfl-p27-united-states",
    "status": "skipped",
    "msg": "\"Name a football player from the United States\": same answers as \"Name a football player\" (cached)",
@@ -954,17 +933,38 @@
    "at": "2026-12-08"
   },
   {
-   "topic": "Visual Novels",
-   "id": "vn-p31-video-game",
-   "status": "skipped",
-   "msg": "\"Name a video game\": same answers as \"Name a visual novel\"",
-   "at": "2026-12-09"
-  },
-  {
    "topic": "Video Games",
    "id": "topic:games",
    "status": "hidden",
-   "msg": "11 questions (needs 20)",
+   "msg": "10 questions (needs 20)",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Video Game Characters",
+   "id": "topic:gamechars",
+   "status": "hidden",
+   "msg": "18 questions (needs 20)",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Comics & Superheroes",
+   "id": "topic:heroes",
+   "status": "hidden",
+   "msg": "18 questions (needs 20)",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Drinks",
+   "id": "topic:drinks",
+   "status": "hidden",
+   "msg": "19 questions (needs 20)",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Middle Ages",
+   "id": "topic:middleages",
+   "status": "hidden",
+   "msg": "19 questions (needs 20)",
    "at": "2026-12-09"
   },
   {

@@ -84,7 +84,15 @@ const considered = new Set(); // every question/topic id in the current content,
 
 // Generated questions that read badly or are too vague to play, dropped for every topic.
 const JUNK_FAM = new Set(["inverse", "has", "membership"]);
-const JUNK_TEXT = /\b(conflation|trademark|comune of italy|municipality|unitary state|group of humans|macrolanguage|intractable|symptom or sign|served as professor|made with (canvas|oil paint|panel|paper|wood)|politician before the emergence|in sporting activities|a business$)\b|Name an? (pop music|pop rock|rock music|western|hip hop music|jazz|country music) (actor|actress)|actor signed to|(football|basketball|soccer) player from the (Democratic|Republican) Party|actor from the (Democratic|Republican) Party/i;
+// Hand-picked generated questions to leave out: "text" anywhere, or "text|Topic name" for one topic.
+const DROPPED = new Set(JSON.parse(fs.readFileSync(new URL("../content/dropped-questions.json", import.meta.url), "utf8")).texts);
+const isDropped = (text, topic) => DROPPED.has(text) || DROPPED.has(text + "|" + topic);
+// Wording fixes for generated questions ("Name a drama film movie" -> "Name a drama movie").
+const fixText = (t) => String(t)
+  .replace(/ (?:film|television series) (movie|musical|horror movie|TV show)$/, " $1")
+  .replace(/ painting painter$/, " painter").replace(/ Series series$/, " series").replace(/\bthe The\b/, "The")
+  .replace(/ made with (\w+(?: \w+)?) as food$/, " made with $1");
+const JUNK_TEXT = /\b(conflation|trademark|comune of italy|municipality|unitary state|group of humans|macrolanguage|intractable|symptom or sign|served as professor|made with (canvas|oil paint|panel|paper|wood)|politician before the emergence|in sporting activities|a business$)\b|Name an? (pop music|pop rock|rock music|western|hip hop music|jazz|country music) (actor|actress)|actor signed to|(football|basketball|soccer) player from the (Democratic|Republican) Party|actor from the (Democratic|Republican) Party|\b\w+ performer$|^Name an? adaptation of|^Name someone who served as (president|director|chairperson|rector|cardinal)$|who was also an? (artist|ruler|sovereign)$|^Name an? (film|animated film|television film|short film)$|from the (Democratic|Republican) Party$(?<!politician from the (Democratic|Republican) Party)(?<!famous person from the (Democratic|Republican) Party)|from the Communist Party of the Soviet Union$(?<!politician from the Communist Party of the Soviet Union)/i;
 // Every question shows a hint: hand-written notes win, otherwise two of its best-known answers as examples.
 function exampleNote(q) {
   const A = (q.answers || []).slice().sort((a, b) => (a.r ?? 0.5) - (b.r ?? 0.5)).map((a) => a.name).filter((n) => n.length <= 28);
@@ -150,7 +158,7 @@ for (const t of buildOrder) {
     if (t.people && q.people === undefined && q.wikidata) q = { ...q, people: true };
     considered.add(q.id);
     // RANK_V: bump when the way answers are ranked changes, so those questions rebuild.
-    const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links3" : "") + (q.yc ? "|yc:famous1" : "") + (q.wp || (JSON.stringify(q).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + (q.wikidata ? "|all2" : ""))), old = prevQ.get(q.id);
+    const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links4" : "") + (q.yc ? "|yc:famous1" : "") + (q.wp || (JSON.stringify(q).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + (q.wikidata ? "|all3" : ""))), old = prevQ.get(q.id);
     if (skipTopic || (FAST && !q.answers && !q.fandom && !q.yc)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
@@ -200,13 +208,14 @@ for (const t of buildOrder) {
       const skipG = (t.skipGenerated || []).map(String);
       for (const sp of plan.specs) {
         if (skipG.some((k) => slug(sp.key).startsWith(k) || sp.key.startsWith(k))) continue;
-        if (JUNK_FAM.has(sp.fam) || JUNK_TEXT.test(sp.text || "")) continue;
+        sp.text = fixText(sp.text || "");
+        if (JUNK_FAM.has(sp.fam) || JUNK_TEXT.test(sp.text) || isDropped(sp.text, t.name)) continue;
         const id = (t.id + "-" + slug(sp.key)).slice(0, 48).replace(/-$/, "");
         if (seen.has(id)) continue;
         seen.add(id);
         considered.add(id);
         const spec = { ...sp, ...(t.people ? { people: true } : {}), ...(t.remove ? { remove: t.remove } : {}), topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
-        const h = String(hash(JSON.stringify(spec) + ((JSON.stringify(spec).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + "|all2")), old = prevQ.get(id);
+        const h = String(hash(JSON.stringify(spec) + ((JSON.stringify(spec).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + "|all3")), old = prevQ.get(id);
         if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;
         if (reuseSkip(t.name, id, h)) continue;

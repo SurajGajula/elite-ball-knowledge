@@ -2232,6 +2232,244 @@
     "p31-comics-character",
     "p31-film-character",
     "p31-television-character"
+   ],
+   "questions": [
+    {
+     "id": "gamechars-mario",
+     "text": "Name a Super Mario character",
+     "note": "e.g. Luigi, Bowser",
+     "answers": {
+      "1": [
+       "Mario",
+       "Luigi",
+       "Princess Peach|Peach",
+       "Bowser",
+       "Yoshi",
+       "Toad",
+       "Donkey Kong|DK"
+      ],
+      "2": [
+       "Wario",
+       "Waluigi",
+       "Princess Daisy|Daisy",
+       "Rosalina",
+       "Bowser Jr.",
+       "Koopa Troopa",
+       "Goomba",
+       "Boo",
+       "Shy Guy",
+       "Diddy Kong",
+       "Toadette"
+      ],
+      "3": [
+       "Birdo",
+       "King Boo",
+       "Lakitu",
+       "Kamek",
+       "Dry Bones",
+       "Hammer Bro",
+       "Piranha Plant",
+       "Chain Chomp",
+       "Bullet Bill",
+       "Cappy",
+       "Pauline",
+       "Funky Kong",
+       "Cranky Kong",
+       "Dixie Kong",
+       "Nabbit",
+       "Petey Piranha",
+       "Professor E. Gadd|E. Gadd"
+      ],
+      "4": [
+       "Larry Koopa",
+       "Morton Koopa",
+       "Wendy O. Koopa|Wendy Koopa",
+       "Iggy Koopa",
+       "Roy Koopa",
+       "Lemmy Koopa",
+       "Ludwig von Koopa|Ludwig",
+       "Toadsworth",
+       "Captain Toad",
+       "Pom Pom",
+       "Boom Boom",
+       "Fawful",
+       "Dimentio",
+       "Count Bleck",
+       "Paper Mario",
+       "Spike",
+       "Monty Mole",
+       "Blooper",
+       "Thwomp",
+       "Wiggler",
+       "Kooper",
+       "Goombella"
+      ]
+     }
+    },
+    {
+     "id": "gamechars-sf",
+     "text": "Name a Street Fighter character",
+     "note": "e.g. Ryu, Chun-Li",
+     "answers": {
+      "1": [
+       "Ryu",
+       "Ken|Ken Masters",
+       "Chun-Li",
+       "Guile",
+       "M. Bison|Bison",
+       "Blanka",
+       "Zangief",
+       "Dhalsim"
+      ],
+      "2": [
+       "E. Honda|Honda",
+       "Akuma|Gouki",
+       "Cammy",
+       "Sagat",
+       "Vega",
+       "Balrog",
+       "Fei Long",
+       "Dee Jay",
+       "T. Hawk"
+      ],
+      "3": [
+       "Juri",
+       "Sakura",
+       "Dan",
+       "Rose",
+       "Guy",
+       "Cody",
+       "Rolento",
+       "Gen",
+       "Ibuki",
+       "Makoto",
+       "Dudley",
+       "Alex",
+       "Urien",
+       "Gill",
+       "Rufus",
+       "Abel",
+       "El Fuerte",
+       "C. Viper|Viper",
+       "Seth",
+       "Gouken",
+       "Evil Ryu"
+      ],
+      "4": [
+       "Luke",
+       "Jamie",
+       "Kimberly",
+       "Lily",
+       "Manon",
+       "JP",
+       "Marisa",
+       "Rashid",
+       "Laura",
+       "Necalli",
+       "Kolin",
+       "Ed",
+       "Menat",
+       "Zeku",
+       "Falke",
+       "Karin",
+       "R. Mika|Rainbow Mika",
+       "Nash|Charlie Nash",
+       "Birdie",
+       "Oro",
+       "Twelve",
+       "Q",
+       "Remy",
+       "Hugo",
+       "Poison",
+       "Elena",
+       "Sean"
+      ]
+     }
+    },
+    {
+     "id": "gamechars-mk",
+     "text": "Name a Mortal Kombat character",
+     "note": "e.g. Scorpion, Sub-Zero",
+     "answers": {
+      "1": [
+       "Scorpion",
+       "Sub-Zero",
+       "Liu Kang",
+       "Raiden",
+       "Sonya Blade|Sonya",
+       "Johnny Cage",
+       "Kitana"
+      ],
+      "2": [
+       "Shang Tsung",
+       "Kung Lao",
+       "Jax",
+       "Mileena",
+       "Shao Kahn",
+       "Goro",
+       "Baraka",
+       "Reptile",
+       "Kano"
+      ],
+      "3": [
+       "Noob Saibot",
+       "Smoke",
+       "Ermac",
+       "Jade",
+       "Kabal",
+       "Cyrax",
+       "Sektor",
+       "Nightwolf",
+       "Quan Chi",
+       "Shinnok",
+       "Sindel",
+       "Kenshi",
+       "Kotal Kahn",
+       "D'Vorah",
+       "Cassie Cage",
+       "Jacqui Briggs",
+       "Takeda",
+       "Kung Jin",
+       "Erron Black",
+       "Frost",
+       "Skarlet",
+       "Stryker",
+       "Sheeva",
+       "Motaro",
+       "Kintaro"
+      ],
+      "4": [
+       "Rain",
+       "Tanya",
+       "Li Mei",
+       "Bo' Rai Cho",
+       "Havik",
+       "Nitara",
+       "Hotaru",
+       "Dairou",
+       "Darrius",
+       "Mavado",
+       "Hsu Hao",
+       "Kira",
+       "Kobra",
+       "Ashrah",
+       "Fujin",
+       "Taven",
+       "Daegon",
+       "Kollector",
+       "Geras",
+       "Cetrion",
+       "Kronika",
+       "Ferra",
+       "Torr",
+       "Reiko",
+       "Sareena",
+       "Tremor",
+       "Shujinko",
+       "Onaga"
+      ]
+     }
+    }
    ]
   },
   {
@@ -2260,7 +2498,288 @@
     "class": "superhero"
    },
    "noun": "superhero",
-   "minLinks": 5
+   "minLinks": 5,
+   "questions": [
+    {
+     "id": "heroes-marvel",
+     "text": "Name a Marvel superhero",
+     "note": "e.g. Spider-Man, Iron Man",
+     "answers": {
+      "1": [
+       "Spider-Man|Spiderman|Peter Parker",
+       "Iron Man|Tony Stark",
+       "Captain America|Steve Rogers",
+       "Thor",
+       "Hulk|Bruce Banner",
+       "Black Widow|Natasha Romanoff",
+       "Wolverine|Logan"
+      ],
+      "2": [
+       "Black Panther|T'Challa",
+       "Doctor Strange|Dr Strange",
+       "Captain Marvel|Carol Danvers",
+       "Hawkeye|Clint Barton",
+       "Ant-Man|Scott Lang",
+       "Scarlet Witch|Wanda Maximoff",
+       "Deadpool",
+       "Daredevil",
+       "Vision",
+       "Falcon|Sam Wilson",
+       "Star-Lord|Peter Quill",
+       "Groot",
+       "Rocket Raccoon|Rocket",
+       "Gamora"
+      ],
+      "3": [
+       "Storm",
+       "Cyclops",
+       "Jean Grey|Phoenix",
+       "Professor X|Charles Xavier",
+       "Mister Fantastic|Reed Richards",
+       "Invisible Woman|Sue Storm",
+       "Human Torch|Johnny Storm",
+       "The Thing|Ben Grimm",
+       "Silver Surfer",
+       "Ghost Rider",
+       "Moon Knight",
+       "Shang-Chi",
+       "Ms. Marvel|Kamala Khan",
+       "She-Hulk",
+       "Winter Soldier|Bucky Barnes",
+       "War Machine|James Rhodes",
+       "Wasp|Janet van Dyne",
+       "Nick Fury",
+       "Blade",
+       "Punisher",
+       "Luke Cage",
+       "Iron Fist",
+       "Jessica Jones",
+       "Gambit",
+       "Rogue",
+       "Beast",
+       "Nightcrawler",
+       "Colossus",
+       "Iceman",
+       "Psylocke",
+       "Cable",
+       "Domino"
+      ],
+      "4": [
+       "Squirrel Girl",
+       "Nova",
+       "Quicksilver",
+       "Spider-Gwen|Ghost-Spider|Gwen Stacy",
+       "Miles Morales",
+       "Elektra",
+       "Black Cat",
+       "Mantis",
+       "Drax|Drax the Destroyer",
+       "Echo",
+       "Kate Bishop",
+       "America Chavez",
+       "Yelena Belova",
+       "Sentry",
+       "Namor",
+       "Adam Warlock",
+       "Black Bolt",
+       "Medusa",
+       "Hercules",
+       "Valkyrie",
+       "Sif",
+       "Blue Marvel",
+       "Captain Britain",
+       "Jubilee",
+       "Kitty Pryde|Shadowcat",
+       "Emma Frost",
+       "X-23|Laura Kinney",
+       "Deathlok",
+       "Spectrum|Monica Rambeau"
+      ]
+     }
+    },
+    {
+     "id": "heroes-dc",
+     "text": "Name a DC superhero",
+     "note": "e.g. Batman, Wonder Woman",
+     "answers": {
+      "1": [
+       "Batman|Bruce Wayne",
+       "Superman|Clark Kent",
+       "Wonder Woman|Diana Prince",
+       "The Flash|Flash|Barry Allen",
+       "Aquaman",
+       "Green Lantern|Hal Jordan",
+       "Robin"
+      ],
+      "2": [
+       "Cyborg",
+       "Supergirl",
+       "Batgirl",
+       "Green Arrow|Oliver Queen",
+       "Martian Manhunter",
+       "Shazam|Captain Marvel",
+       "Nightwing|Dick Grayson",
+       "Catwoman",
+       "Black Canary",
+       "Hawkman",
+       "Hawkgirl"
+      ],
+      "3": [
+       "Zatanna",
+       "Blue Beetle",
+       "Booster Gold",
+       "Raven",
+       "Starfire",
+       "Beast Boy",
+       "Constantine|John Constantine",
+       "Swamp Thing",
+       "Batwoman",
+       "Red Hood|Jason Todd",
+       "Huntress",
+       "Atom",
+       "Firestorm",
+       "Plastic Man",
+       "Static|Static Shock",
+       "Black Adam",
+       "Kid Flash",
+       "Wally West",
+       "Doctor Fate",
+       "Power Girl",
+       "Stargirl",
+       "Mister Miracle",
+       "Big Barda"
+      ],
+      "4": [
+       "Jessica Cruz",
+       "John Stewart",
+       "Guy Gardner",
+       "Kyle Rayner",
+       "Vixen",
+       "Animal Man",
+       "Spectre",
+       "Hawk and Dove",
+       "Red Tornado",
+       "Orion",
+       "Wildcat",
+       "Question|The Question",
+       "Rorschach",
+       "Doctor Manhattan",
+       "Nite Owl",
+       "Blue Lantern",
+       "Damian Wayne",
+       "Tim Drake",
+       "Cassandra Cain",
+       "Spoiler",
+       "Signal",
+       "Jon Kent",
+       "Superboy|Conner Kent",
+       "Wonder Girl",
+       "Aqualad",
+       "Arsenal|Roy Harper",
+       "Katana",
+       "Black Lightning",
+       "Mera"
+      ]
+     }
+    },
+    {
+     "id": "heroes-villains",
+     "text": "Name a comic book supervillain",
+     "note": "e.g. Joker, Thanos",
+     "answers": {
+      "1": [
+       "Joker|The Joker",
+       "Thanos",
+       "Lex Luthor",
+       "Magneto",
+       "Venom",
+       "Loki",
+       "Green Goblin|Norman Osborn",
+       "Harley Quinn"
+      ],
+      "2": [
+       "Doctor Doom|Dr Doom",
+       "Darkseid",
+       "Doctor Octopus|Doc Ock",
+       "Bane",
+       "Penguin",
+       "Riddler",
+       "Two-Face",
+       "Scarecrow",
+       "Poison Ivy",
+       "Red Skull",
+       "Ultron",
+       "Galactus",
+       "Kingpin",
+       "Mystique",
+       "Catwoman"
+      ],
+      "3": [
+       "Sinestro",
+       "Brainiac",
+       "Deathstroke",
+       "Ra's al Ghul",
+       "Mr. Freeze",
+       "Killer Croc",
+       "Black Manta",
+       "Reverse-Flash|Professor Zoom",
+       "Cheetah",
+       "Doomsday",
+       "Zod|General Zod",
+       "Carnage",
+       "Sandman",
+       "Electro",
+       "Vulture",
+       "Mysterio",
+       "Rhino",
+       "Kraven|Kraven the Hunter",
+       "Lizard",
+       "Apocalypse",
+       "Sabretooth",
+       "Juggernaut",
+       "Dormammu",
+       "Hela",
+       "MODOK",
+       "Kang|Kang the Conqueror",
+       "Bullseye"
+      ],
+      "4": [
+       "Black Adam",
+       "Gorilla Grodd",
+       "Captain Cold",
+       "Mongul",
+       "Parallax",
+       "Trigon",
+       "Hush",
+       "Mad Hatter",
+       "Clayface",
+       "Deadshot",
+       "Killer Frost",
+       "Solomon Grundy",
+       "Ares",
+       "Circe",
+       "Bizarro",
+       "Metallo",
+       "Parasite",
+       "Toyman",
+       "Mister Sinister",
+       "Onslaught",
+       "Annihilus",
+       "Mephisto",
+       "Baron Zemo",
+       "Taskmaster",
+       "Abomination",
+       "Leader",
+       "Sentinels",
+       "Shocker",
+       "Scorpion",
+       "Morbius",
+       "Absorbing Man",
+       "Enchantress"
+      ]
+     }
+    }
+   ]
   },
   {
    "id": "nba",
@@ -5662,6 +6181,163 @@
        "Go Fast"
       ]
      }
+    },
+    {
+     "id": "drinks-whiskey",
+     "text": "Name a whiskey brand",
+     "note": "e.g. Jack Daniel's, Jameson",
+     "answers": {
+      "1": [
+       "Jack Daniel's|Jack Daniels",
+       "Jameson",
+       "Johnnie Walker",
+       "Jim Beam",
+       "Crown Royal",
+       "Maker's Mark|Makers Mark",
+       "Fireball"
+      ],
+      "2": [
+       "Wild Turkey",
+       "Glenfiddich",
+       "Macallan|The Macallan",
+       "Glenlivet|The Glenlivet",
+       "Buffalo Trace",
+       "Woodford Reserve",
+       "Bulleit",
+       "Chivas Regal|Chivas",
+       "Canadian Club",
+       "Evan Williams",
+       "Knob Creek",
+       "Seagram's|Seagrams"
+      ],
+      "3": [
+       "Laphroaig",
+       "Lagavulin",
+       "Talisker",
+       "Ardbeg",
+       "Dewar's|Dewars",
+       "Famous Grouse",
+       "Bushmills",
+       "Tullamore D.E.W.|Tullamore Dew",
+       "Pappy Van Winkle",
+       "Four Roses",
+       "Elijah Craig",
+       "Basil Hayden's|Basil Haydens",
+       "Old Forester",
+       "Blanton's|Blantons",
+       "Suntory",
+       "Hibiki",
+       "Yamazaki",
+       "Nikka",
+       "Highland Park",
+       "Balvenie|The Balvenie",
+       "Glenmorangie",
+       "Redbreast",
+       "Teeling"
+      ],
+      "4": [
+       "Oban",
+       "Dalmore|The Dalmore",
+       "Bruichladdich",
+       "Bowmore",
+       "Caol Ila",
+       "Springbank",
+       "Aberlour",
+       "Monkey Shoulder",
+       "Old Grand-Dad",
+       "Heaven Hill",
+       "Rittenhouse",
+       "Sazerac Rye",
+       "Michter's",
+       "Angel's Envy",
+       "Eagle Rare",
+       "Weller",
+       "E.H. Taylor",
+       "Hakushu",
+       "Kavalan",
+       "Amrut",
+       "Writers' Tears",
+       "Powers",
+       "Kilbeggan",
+       "Slane"
+      ]
+     }
+    },
+    {
+     "id": "drinks-wine-regions",
+     "text": "Name a famous wine region",
+     "note": "e.g. Napa Valley, Bordeaux",
+     "answers": {
+      "1": [
+       "Napa Valley|Napa",
+       "Bordeaux",
+       "Champagne",
+       "Tuscany",
+       "Burgundy|Bourgogne",
+       "Sonoma|Sonoma County"
+      ],
+      "2": [
+       "Rioja",
+       "Barossa Valley|Barossa",
+       "Mendoza",
+       "Douro|Douro Valley",
+       "Willamette Valley",
+       "Mosel",
+       "Rhône|Rhone|Rhone Valley",
+       "Loire Valley|Loire",
+       "Piedmont",
+       "Chianti",
+       "Marlborough",
+       "Alsace"
+      ],
+      "3": [
+       "Provence",
+       "Beaujolais",
+       "Priorat",
+       "Ribera del Duero",
+       "Veneto",
+       "Sicily",
+       "Prosecco",
+       "Porto|Port",
+       "Sherry|Jerez",
+       "Tokaj",
+       "Rheingau",
+       "Stellenbosch",
+       "Maipo Valley",
+       "Colchagua Valley",
+       "Hunter Valley",
+       "Margaret River",
+       "Yarra Valley",
+       "Paso Robles",
+       "Finger Lakes",
+       "Columbia Valley",
+       "Okanagan Valley",
+       "Niagara"
+      ],
+      "4": [
+       "Languedoc",
+       "Cahors",
+       "Sancerre",
+       "Chablis",
+       "Médoc|Medoc",
+       "Saint-Émilion|Saint Emilion",
+       "Pomerol",
+       "Barolo",
+       "Barbaresco",
+       "Montalcino|Brunello di Montalcino",
+       "Valpolicella",
+       "Etna",
+       "Rías Baixas|Rias Baixas",
+       "Jura",
+       "Santorini",
+       "Napa Carneros|Carneros",
+       "Central Otago",
+       "Hawke's Bay",
+       "Coonawarra",
+       "McLaren Vale",
+       "Swartland"
+      ]
+     }
     }
    ]
   },
@@ -7018,6 +7694,146 @@
       "rel": "taxon"
      },
      "min": 15
+    },
+    {
+     "id": "nature-disasters",
+     "text": "Name a natural disaster",
+     "note": "e.g. earthquake, tsunami",
+     "answers": {
+      "1": [
+       "Earthquake",
+       "Tsunami",
+       "Hurricane",
+       "Tornado",
+       "Flood",
+       "Volcanic eruption|Volcano|Eruption",
+       "Wildfire|Forest fire"
+      ],
+      "2": [
+       "Avalanche",
+       "Landslide|Mudslide",
+       "Drought",
+       "Blizzard",
+       "Typhoon",
+       "Cyclone",
+       "Heat wave|Heatwave",
+       "Hailstorm|Hail",
+       "Sinkhole"
+      ],
+      "3": [
+       "Lahar",
+       "Dust storm|Sandstorm",
+       "Ice storm",
+       "Storm surge",
+       "Famine",
+       "Pandemic|Epidemic",
+       "Lightning strike|Lightning",
+       "Thunderstorm",
+       "Monsoon",
+       "Flash flood",
+       "Rockfall",
+       "Pyroclastic flow",
+       "Mudflow",
+       "Derecho",
+       "Cold wave|Cold snap"
+      ],
+      "4": [
+       "Meteor strike|Asteroid impact|Meteorite",
+       "Solar flare|Geomagnetic storm",
+       "Waterspout",
+       "Limnic eruption",
+       "Seiche",
+       "Megadrought",
+       "Bushfire",
+       "Firestorm",
+       "Glacial lake outburst flood|Jokulhlaup",
+       "Snowstorm",
+       "Whiteout",
+       "Haboob",
+       "Supercell",
+       "Tidal wave",
+       "Debris flow",
+       "Liquefaction"
+      ]
+     }
+    },
+    {
+     "id": "nature-parks",
+     "text": "Name a US national park",
+     "note": "e.g. Yellowstone, Yosemite",
+     "answers": {
+      "1": [
+       "Yellowstone",
+       "Yosemite",
+       "Grand Canyon",
+       "Zion",
+       "Great Smoky Mountains|Smoky Mountains",
+       "Rocky Mountain",
+       "Glacier"
+      ],
+      "2": [
+       "Arches",
+       "Acadia",
+       "Grand Teton",
+       "Olympic",
+       "Bryce Canyon",
+       "Joshua Tree",
+       "Everglades",
+       "Sequoia",
+       "Death Valley",
+       "Mount Rainier",
+       "Denali"
+      ],
+      "3": [
+       "Shenandoah",
+       "Canyonlands",
+       "Capitol Reef",
+       "Badlands",
+       "Hawaii Volcanoes",
+       "Haleakala",
+       "Redwood",
+       "Crater Lake",
+       "Kings Canyon",
+       "Big Bend",
+       "Carlsbad Caverns",
+       "Mammoth Cave",
+       "Petrified Forest",
+       "Saguaro",
+       "White Sands",
+       "Glacier Bay",
+       "Mesa Verde",
+       "Grand Basin|Great Basin",
+       "Lassen Volcanic",
+       "North Cascades"
+      ],
+      "4": [
+       "Biscayne",
+       "Dry Tortugas",
+       "Congaree",
+       "Cuyahoga Valley",
+       "Indiana Dunes",
+       "Isle Royale",
+       "Voyageurs",
+       "Theodore Roosevelt",
+       "Wind Cave",
+       "Great Sand Dunes",
+       "Black Canyon of the Gunnison",
+       "Guadalupe Mountains",
+       "Hot Springs",
+       "Gateway Arch",
+       "New River Gorge",
+       "Pinnacles",
+       "Channel Islands",
+       "Katmai",
+       "Kenai Fjords",
+       "Wrangell-St. Elias",
+       "Gates of the Arctic",
+       "Kobuk Valley",
+       "Lake Clark",
+       "Virgin Islands",
+       "American Samoa"
+      ]
+     }
     }
    ]
   },
@@ -9528,6 +10344,136 @@
        "Battle of Mühldorf|Muhldorf",
        "Battle of Halidon Hill|Halidon Hill",
        "Battle of Nájera|Najera"
+      ]
+     }
+    },
+    {
+     "id": "ma-hre",
+     "text": "Name a Holy Roman Emperor",
+     "note": "e.g. Charlemagne, Frederick Barbarossa",
+     "answers": {
+      "1": [
+       "Charlemagne|Charles the Great",
+       "Frederick Barbarossa|Frederick I|Barbarossa",
+       "Otto the Great|Otto I",
+       "Charles V"
+      ],
+      "2": [
+       "Frederick II",
+       "Henry IV",
+       "Maximilian I",
+       "Louis the Pious",
+       "Rudolf I|Rudolf of Habsburg",
+       "Sigismund",
+       "Charles IV",
+       "Otto III",
+       "Henry VI"
+      ],
+      "3": [
+       "Conrad II",
+       "Henry II",
+       "Henry III",
+       "Henry V",
+       "Otto II",
+       "Lothair I",
+       "Lothair III",
+       "Conrad III",
+       "Otto IV",
+       "Louis IV|Louis the Bavarian",
+       "Henry VII",
+       "Frederick III",
+       "Ferdinand I",
+       "Rudolf II",
+       "Leopold I",
+       "Joseph II",
+       "Francis II",
+       "Charles VI",
+       "Matthias"
+      ],
+      "4": [
+       "Arnulf of Carinthia",
+       "Charles the Fat|Charles III",
+       "Berengar",
+       "Guy of Spoleto",
+       "Lambert",
+       "Louis the Blind",
+       "Wenceslaus",
+       "Rupert",
+       "Albert II",
+       "Maximilian II",
+       "Ferdinand II",
+       "Ferdinand III",
+       "Joseph I",
+       "Charles VII",
+       "Francis I",
+       "Leopold II",
+       "Philip of Swabia",
+       "Richard of Cornwall",
+       "Adolf of Nassau",
+       "Albert I"
+      ]
+     }
+    },
+    {
+     "id": "ma-queens",
+     "text": "Name a medieval queen",
+     "note": "e.g. Eleanor of Aquitaine",
+     "answers": {
+      "1": [
+       "Eleanor of Aquitaine",
+       "Isabella of Castile|Isabella I",
+       "Matilda|Empress Matilda",
+       "Margaret of Anjou"
+      ],
+      "2": [
+       "Isabella of France",
+       "Eleanor of Castile",
+       "Blanche of Castile",
+       "Tamar of Georgia|Queen Tamar",
+       "Margaret I of Denmark|Margaret I",
+       "Joan of Navarre",
+       "Anne of Bohemia",
+       "Philippa of Hainault",
+       "Elizabeth Woodville"
+      ],
+      "3": [
+       "Catherine of Valois",
+       "Berengaria of Navarre",
+       "Isabella of Angoulême",
+       "Eleanor of Provence",
+       "Margaret of France",
+       "Matilda of Flanders",
+       "Edith of Wessex",
+       "Emma of Normandy",
+       "Theodora",
+       "Brunhilda|Brunhild",
+       "Fredegund",
+       "Jadwiga of Poland|Jadwiga",
+       "Urraca of León and Castile|Urraca",
+       "Melisende",
+       "Sibylla of Jerusalem|Sibylla",
+       "Joanna I of Naples",
+       "Petronilla of Aragon",
+       "Constance of Sicily"
+      ],
+      "4": [
+       "Adelaide of Italy",
+       "Theophanu",
+       "Kunigunde",
+       "Anne of Kiev",
+       "Ingeborg of Denmark",
+       "Elizabeth of York",
+       "Anne Neville",
+       "Cecily Neville",
+       "Mary of Hungary",
+       "Blanche of Navarre",
+       "Bona of Luxembourg",
+       "Jeanne d'Évreux",
+       "Isabeau of Bavaria",
+       "Marie of Anjou",
+       "Charlotte of Savoy",
+       "Æthelflæd|Aethelflaed",
+       "Olga of Kiev|Olga"
       ]
      }
     }
@@ -24319,8 +25265,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "Any witch or wizard, e.g. Hermione, Snape",
      "remove": [
@@ -24345,8 +25290,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Neville Longbottom"
     },
@@ -24365,8 +25309,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Draco Malfoy"
     },
@@ -24385,8 +25328,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Luna Lovegood"
     },
@@ -24405,8 +25347,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Cedric Diggory"
     },
@@ -24425,8 +25366,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Dobby, Sirius Black"
     },
@@ -24448,7 +25388,6 @@
        "Unidentified non-magic people",
        "Unnamed family members"
       ],
-      "max": 250,
       "deep": 1
      },
      "note": "e.g. Bellatrix Lestrange",
@@ -24493,8 +25432,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Remus Lupin",
      "remove": [
@@ -24538,8 +25476,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Cornelius Fudge, Arthur Weasley"
     },
@@ -24558,7 +25495,6 @@
        "Unidentified non-magic people",
        "Unnamed family members"
       ],
-      "max": 250,
       "any": [
        "Quidditch players",
        "Seekers",
@@ -24587,8 +25523,7 @@
        "Healing magic",
        "Protective spells"
       ],
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "Spell name or incantation, e.g. Expelliarmus, Disarming Charm",
      "remove": [
@@ -24610,8 +25545,7 @@
      "fandom": {
       "wiki": "harrypotter",
       "cat": "Potions",
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "e.g. Polyjuice Potion, Felix Felicis",
      "remove": [
@@ -24631,8 +25565,7 @@
       "wiki": "harrypotter",
       "cat": "Beasts",
       "deep": 1,
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "e.g. Hippogriff, Niffler",
      "remove": [
@@ -24659,8 +25592,7 @@
      "fandom": {
       "wiki": "harrypotter",
       "cat": "Magical objects",
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "e.g. the Marauder's Map, Sorting Hat"
     },
@@ -24670,8 +25602,7 @@
      "fandom": {
       "wiki": "harrypotter",
       "cat": "Hogwarts locations",
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "e.g. the Great Hall, Room of Requirement"
     },
@@ -24684,8 +25615,7 @@
        "Shops",
        "Businesses"
       ],
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "e.g. Ollivanders, Honeydukes"
     },
@@ -24695,8 +25625,7 @@
      "fandom": {
       "wiki": "harrypotter",
       "cat": "Sweets",
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "e.g. Chocolate Frogs, Pumpkin Pasties"
     },
@@ -24706,8 +25635,7 @@
      "fandom": {
       "wiki": "harrypotter",
       "cat": "Plants",
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "e.g. Mandrake, Devil's Snare"
     },
@@ -24729,8 +25657,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Albus Dumbledore"
     },
@@ -24740,8 +25667,7 @@
      "fandom": {
       "wiki": "harrypotter",
       "cat": "Bertie Bott's Every Flavour Beans flavours",
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "e.g. earwax, vomit"
     },
@@ -24759,8 +25685,7 @@
        "Harry Potter and the Half-Blood Prince actors",
        "Harry Potter and the Deathly Hallows: Part 1 actors",
        "Harry Potter and the Deathly Hallows: Part 2 actors"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Daniel Radcliffe, Alan Rickman",
      "remove": [
@@ -24788,8 +25713,7 @@
        "Unidentified Hogwarts employees",
        "Unidentified non-magic people",
        "Unnamed family members"
-      ],
-      "max": 250
+      ]
      },
      "note": "e.g. Draco Malfoy, Ron Weasley"
     },
@@ -24799,8 +25723,7 @@
      "fandom": {
       "wiki": "harrypotter",
       "cat": "Patronus forms",
-      "people": false,
-      "max": 250
+      "people": false
      },
      "note": "e.g. stag, otter"
     }

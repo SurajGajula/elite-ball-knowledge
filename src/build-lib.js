@@ -462,6 +462,45 @@ async function addRedirects(wiki, titles, A) {
   } catch { /* keep what we have */ }
   return A;
 }
+// The fan wiki for a work, guessed from its name ("One Piece" -> onepiece.fandom.com) and checked by the wiki's own name.
+const wikiCache = new Map();
+async function findWiki(label) {
+  const base = String(label).normalize("NFKD").replace(/[\u0300-\u036f]/g, "").replace(/\s*[:(].*$/, "").trim();
+  if (wikiCache.has(base)) return wikiCache.get(base);
+  const w = norm(base).split(" ").filter(Boolean), want = nkey(base);
+  // Whole name, hyphenated, without "the", then shorter and shorter ("Dragon Ball Z" -> dragonball).
+  const pre = w.map((_, i) => w.slice(0, w.length - i).join(""));
+  const cands = [...new Set([w.join(""), w.join("-"), w.filter((x) => !["the", "a", "an"].includes(x)).join(""), ...pre].filter((x) => x && FANDOM_OK.test(x)))];
+  let found = null;
+  for (const c of cands) {
+    try {
+      const d = await fapi(c, { action: "query", meta: "siteinfo", siprop: "general" });
+      const name = nkey(String(d.query?.general?.sitename || "").replace(/\b(wiki|fandom)\b/gi, ""));
+      if (name && (name.includes(want) || want.includes(name)) && Math.min(name.length, want.length) >= 4) { found = c; break; }
+    } catch { /* no such wiki */ }
+  }
+  wikiCache.set(base, found);
+  return found;
+}
+// Characters of a work from its fan wiki's Characters category (one level of subcategories), longest pages first.
+// Canon-only where the wiki marks non-canon pages.
+async function fandomCharacters(label, max) {
+  const wiki = await findWiki(label);
+  if (!wiki) return null;
+  // "Characters" (and one level below), plus by-gender lists, which some wikis use instead (One Piece).
+  const m = new Map();
+  for (const n of ["Characters", "Male Characters", "Female Characters", "Male characters", "Female characters"]) {
+    const r = await resolveCat(wiki, n).catch(() => null);
+    if (r) for (const [t, l] of await catMembers(wiki, r.title, n === "Characters" ? 1 : 0)) m.set(t, l);
+  }
+  if (!m.size) return null;
+  for (const n of ["Non-Canon Characters", "Non-canon characters", "Anime Only", "Filler characters", "Unnamed Characters"]) {
+    const x = await resolveCat(wiki, n).catch(() => null);
+    if (x) for (const t of (await catMembers(wiki, x.title)).keys()) m.delete(t);
+  }
+  const titles = [...m].filter(([t]) => !JUNK_TITLE.test(t) && !/^(characters|list)\b/i.test(t)).sort((a, b) => b[1] - a[1]).slice(0, max).map(([t, len]) => [t, len, 0]);
+  return { wiki, answers: await addRedirects(wiki, titles, fandomAnswers(titles, true)) };
+}
 const JUNK_TITLE = /\/|^(list|lists|timeline|gallery|history) of\b|\b(episode|chapter|volume) \d/i;
 const SMALL = new Set(["d", "no", "of", "the", "von", "de", "el", "la", "jr", "sr", "san", "sama", "kun", "chan"]);
 function fandomAnswers(titles, people = true) {
@@ -530,7 +569,7 @@ async function buildFandom(env, c) {
     const m = await catMembers(wiki, r.title); // exclusions never include subcategories
     for (const t of m.keys()) set.delete(t);
   }
-  const max = Math.min(400, Math.max(20, +f.max || 250));
+  const max = Math.min(ANSWER_CAP, Math.max(20, +f.max || ANSWER_CAP));
   // Overview pages filed in their own category ("Kidō" in Category:Kidō, "Miscellaneous Quincy") aren't answers.
   const own = new Set(used.map((c) => nkey(c.replace(/^Category:/, "")).replace(/s$/, "")));
   const cand = [...set].filter(([t, len]) => !JUNK_TITLE.test(t) && !/^miscellaneous\b/i.test(t) && !own.has(nkey(t).replace(/s$/, "")) && len >= (+f.minBytes || 0));
@@ -797,10 +836,31 @@ async function buildTopicQuestion(env, spec) {
   const wp = await wikipediaRows(spec, open, await patternRows(open, 1, Math.min(ANSWER_CAP, spec.max || ANSWER_CAP)), 1);
   const rows = wp.rows;
   const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName, wp: { cats: wp.cats, added: wp.added, error: wp.error } };
-  const fb = await finishBuild(env, rows, spec.text, !!spec.playtest, report);
+  let fb = await finishBuild(env, rows, spec.text, !!spec.playtest, report);
+  // "Name a character from X": Wikidata lists only a work's best-known characters, so add the rest from X's fan wiki.
+  // Characters Wikidata knows stay first; the wiki's others follow, longest article first.
+  const work = spec.fam === "characters" && String(spec.text).match(/^Name a character from (?:the )?(.+?)(?: series)?$/);
+  if (work) {
+    try {
+      const fc = await fandomCharacters(work[1], ANSWER_CAP);
+      if (fc) {
+        const have = new Map(); for (const a of fb) for (const n of [a.name, ...(a.aliases || [])]) have.set(nkey(n), a);
+        let added = 0;
+        for (const x of fc.answers) {
+          const hit = [x.name, ...(x.aliases || [])].map((n) => have.get(nkey(n))).find(Boolean);
+          if (hit) { hit.aliases = [...new Set([...(hit.aliases || []), ...(x.aliases || []), x.name].filter((n) => nkey(n) !== nkey(hit.name)))].slice(0, 20); continue; }
+          if (fb.length >= ANSWER_CAP) break;
+          fb.push({ name: x.name, aliases: x.aliases || [], tier: 3 }); added++;
+        }
+        const n = fb.length;
+        fb.forEach((a, i) => { a.r = n > 1 ? +Math.min(1, i / (Math.min(n, RANK_N) - 1)).toFixed(3) : 0; a.tier = i < Math.max(1, Math.round(Math.min(n, RANK_N) * 0.15)) ? 1 : i < Math.round(Math.min(n, RANK_N) * 0.5) ? 2 : 3; });
+        report.fandom = { wiki: fc.wiki, added };
+      }
+    } catch (e) { report.fandomError = String(e.message || e).slice(0, 200); }
+  }
   const answers = applyOverrides(spec.people ? addShortNames(fb) : fb, spec);
   if (answers.length < spec.need) return { skipped: `only ${answers.length} answers (needs ${spec.need})` };
-  return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
+  return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner, ...(report.fandom ? { wiki: report.fandom.wiki } : {}) } };
 }
 
-export { sparql, addRedirects, addShortNames, MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };
+export { sparql, addRedirects, findWiki, fandomCharacters, addShortNames, MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };

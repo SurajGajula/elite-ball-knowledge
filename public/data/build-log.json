@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T03:54:49.696Z",
+ "built": "2026-12-09T04:06:19.863Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -937,34 +937,6 @@
    "id": "topic:games",
    "status": "hidden",
    "msg": "10 questions (needs 20)",
-   "at": "2026-12-09"
-  },
-  {
-   "topic": "Video Game Characters",
-   "id": "topic:gamechars",
-   "status": "hidden",
-   "msg": "18 questions (needs 20)",
-   "at": "2026-12-09"
-  },
-  {
-   "topic": "Comics & Superheroes",
-   "id": "topic:heroes",
-   "status": "hidden",
-   "msg": "18 questions (needs 20)",
-   "at": "2026-12-09"
-  },
-  {
-   "topic": "Drinks",
-   "id": "topic:drinks",
-   "status": "hidden",
-   "msg": "19 questions (needs 20)",
-   "at": "2026-12-09"
-  },
-  {
-   "topic": "Middle Ages",
-   "id": "topic:middleages",
-   "status": "hidden",
-   "msg": "19 questions (needs 20)",
    "at": "2026-12-09"
   },
   {

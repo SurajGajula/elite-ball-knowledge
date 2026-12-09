@@ -1,19 +1,19 @@
 {
- "built": "2026-12-09T04:06:19.863Z",
+ "built": "2026-12-09T04:24:12.986Z",
  "entries": [
   {
    "topic": "Video Games",
    "id": "video-game-consoles",
    "status": "failed",
-   "msg": "only 4 answers for \"Name a video game console\" (needs 20)",
-   "at": "2026-12-08"
+   "msg": "only 14 answers for \"Name a video game console\" (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Music",
    "id": "beatles-songs",
    "status": "failed",
    "msg": "no answers found for \"song\" (tried song Q7366, poetry Q482, poem Q5185279)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Food",
@@ -243,35 +243,35 @@
    "topic": "Visual Novels",
    "id": "vn-p123-mangagamer",
    "status": "skipped",
-   "msg": "\"Name a visual novel published by MangaGamer\": only 15 answers (needs 20)",
+   "msg": "\"Name a visual novel published by MangaGamer\": only 15 answers (needs 20) (cached)",
    "at": "2026-12-09"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-chars-series-science-adventure",
    "status": "skipped",
-   "msg": "\"Name a character from the Science Adventure series\": only 14 answers (needs 20)",
+   "msg": "\"Name a character from the Science Adventure series\": only 14 answers (needs 20) (cached)",
    "at": "2026-12-09"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-original-video-animation",
    "status": "skipped",
-   "msg": "\"Name an original video animation\": only 9 answers (needs 20)",
+   "msg": "\"Name an original video animation\": only 9 answers (needs 20) (cached)",
    "at": "2026-12-09"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p495-people-s-republic-of-chin",
    "status": "skipped",
-   "msg": "\"Name a visual novel from the People's Republic of China\": only 18 answers (needs 20)",
+   "msg": "\"Name a visual novel from the People's Republic of China\": only 18 answers (needs 20) (cached)",
    "at": "2026-12-09"
   },
   {
    "topic": "Visual Novels",
    "id": "vn-p31-fan-disc",
    "status": "skipped",
-   "msg": "\"Name a fan disc\": only 10 answers (needs 20)",
+   "msg": "\"Name a fan disc\": only 10 answers (needs 20) (cached)",
    "at": "2026-12-09"
   },
   {
@@ -299,22 +299,22 @@
    "topic": "Visual Novels",
    "id": "vn-p123-entergram",
    "status": "skipped",
-   "msg": "\"Name a visual novel published by Entergram\": only 16 answers (needs 20)",
+   "msg": "\"Name a visual novel published by Entergram\": only 16 answers (needs 20) (cached)",
    "at": "2026-12-09"
   },
   {
    "topic": "Anime",
    "id": "anime-p495-japan",
    "status": "skipped",
-   "msg": "\"Name an anime from Japan\": same answers as \"Name an anime\"",
+   "msg": "\"Name an anime from Japan\": same answers as \"Name an anime\" (cached)",
    "at": "2026-12-09"
   },
   {
    "topic": "TV Shows",
    "id": "tv-chars-series-marvel-s-abc-tele",
    "status": "skipped",
-   "msg": "\"Name a character from the Marvel's ABC television series series\": only 19 answers (needs 20) (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name a character from the Marvel's ABC television series series\": only 19 answers (needs 20)",
+   "at": "2026-12-09"
   },
   {
    "topic": "Music",
@@ -343,13 +343,6 @@
    "status": "planned",
    "msg": "40 questions from city (Q515, instance, 3347 items)",
    "at": "2026-12-04"
-  },
-  {
-   "topic": "Books & Literature",
-   "id": "books-p31-novel-genre",
-   "status": "skipped",
-   "msg": "\"Name a novel genre\": same answers as \"Name a novel\" (cached)",
-   "at": "2026-12-08"
   },
   {
    "topic": "Geography",
@@ -934,9 +927,16 @@
   },
   {
    "topic": "Video Games",
-   "id": "topic:games",
-   "status": "hidden",
-   "msg": "10 questions (needs 20)",
+   "id": "games-chars-poke-mon-platinum",
+   "status": "skipped",
+   "msg": "\"Name a character from Pokémon Platinum\": same answers as \"Name a character from Pokémon Emerald\"",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Video Games",
+   "id": "games-chars-fire-emblem-heroes",
+   "status": "skipped",
+   "msg": "\"Name a character from Fire Emblem Heroes\": same answers as \"Name a character from the Fire Emblem series\"",
    "at": "2026-12-09"
   },
   {

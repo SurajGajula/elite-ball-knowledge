@@ -410,7 +410,7 @@ function bindStage() {
       if (graceLeft() <= 0) { fb("Time's up", ""); return; }
       const P = qcache.get(G().q), m = P ? match(P, t) : null;
       const same = (x) => { const y = P && match(P, x); return m && y ? y === m : (norm(x) || x) === (norm(t) || t); };
-      if (P && !m) { if (near(P, t)) { fb(`Close! Check the spelling of “${t}”`, "near"); i.select(); return; } fb(`“${t}” isn't on the list`, "bad"); SND.play(-1); i.select();
+      if (P && !m) { fb(`“${t}” isn't on the list`, "bad"); SND.play(-1); i.select();
         if (!myMiss.some((x) => norm(x) === norm(t)) && myMiss.length < 50) { myMiss.push(t); sendAns(); } // shown after the round under "Didn't count"
         return; }
       if (myAns.some(same)) { fb(m ? `You already have ${m.name}` : "Already added", "dup"); i.select(); return; }

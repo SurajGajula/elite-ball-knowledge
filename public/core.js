@@ -74,7 +74,7 @@ export function match(P, text) {
   const k = key(text);
   if (!k) { const raw = String(text || "").trim(); return raw ? (P.answers || []).find((a) => names(a).includes(raw)) || null : null; }
   const w = norm(text).split(" "), r = w.length === 2 ? key(w[1] + " " + w[0]) : null;
-  return exact(P, k) || (r && exact(P, r)) || fuzzy(P, text, k) || (r && fuzzy(P, text, r)) || partial(P, text) || null;
+  return exact(P, k) || (r && exact(P, r)) || fuzzy(P, text, k) || (r && fuzzy(P, text, r)) || partial(P, text) || close(P, text) || null;
 }
 // Part of a longer name counts as that name: "Naruto" is Naruto Uzumaki, "Madden" is a Madden NFL game.
 // When several answers contain it, the best-known one wins. Generic words on their own ("The", "King") don't count.
@@ -111,21 +111,32 @@ function fuzzy(P, text, k) {
   }
   return best;
 }
-// "Close!": not a match, but within a couple more slips of a real answer (or the start of a long one).
-// Used only to nudge a player to fix their spelling; it never reveals the answer.
-export function near(P, text) {
+// Last resort: a couple more slips than the typo allowance (first letter right), or the start of a long name.
+// Close enough counts; the best-known closest answer wins.
+function close(P, text) {
   const k = key(text);
-  if (k.length < 4 || sq(k).length < 4) return false;
-  const sk = sq(k);
+  if (k.length < 4 || sq(k).length < 4) return null;
+  const sk = sq(k), n = nums(text);
+  let best = null, bd = 99, br = 9;
+  const one = !norm(text).includes(" ");
   for (const a of P.answers || []) for (const raw of names(a)) {
-    const x = key(raw);
-    if (x.length < 4 || x[0] !== k[0]) continue;
-    if (x.length >= 8 && k.length >= 5 && x.startsWith(k)) return true;
+    // The whole name, or (for a one-word guess) any single long word of it: "Schwarzeneger".
+    const full = key(raw), parts = one ? norm(raw).split(" ").filter((w) => w.length >= 6 && w !== full) : [];
+    for (const x of [full, ...parts]) {
+    if (x.length < 4 || x[0] !== k[0] || (x === full && nums(raw) !== n)) continue;
+    let d = x === full ? 0 : 0.5;
+    let e = 99;
+    if (x.length >= 8 && k.length >= 5 && x.startsWith(k)) e = 2.5;
     const t = tolOf(x) + 1;
-    if (Math.abs(x.length - k.length) <= t && lev(sk, sq(x), t) <= t) return true;
+    if (Math.abs(x.length - k.length) <= t) { const l = lev(sk, sq(x), t); if (l <= t) e = Math.min(e, l); }
+    d += e;
+    const r = typeof a.r === "number" ? a.r : 0.5;
+    if (e < 99 && (d < bd || (d === bd && r < br))) { bd = d; br = r; best = a; }
+    }
   }
-  return false;
+  return best;
 }
+export const near = (P, text) => !!close(P, text);
 
 // Score one round. subs: [{id, nick, list: [typed strings]}]. Each answer earns its rarity points, halved for each
 // other player who said it too (jinxed). Returns per-player results, the round's best picks, and answers nobody said.

@@ -28,10 +28,10 @@ with sync_playwright() as p:
     names = [a["name"] for a in P["answers"]]
     for n in names[:3] + [names[-1], "zzzzqq"]:
         h.fill("#ans", n); h.press("#ans", "Enter"); h.wait_for_timeout(150)
-    # near miss
+    # a close misspelling just counts
     nm = names[1]
     if len(nm) >= 6:
-        h.fill("#ans", nm[:-1] + "qx"); h.press("#ans", "Enter"); h.wait_for_timeout(100); print("near fb:", h.inner_text("#fb"))
+        h.fill("#ans", nm[:-1] + "qx"); h.press("#ans", "Enter"); h.wait_for_timeout(100); print("typo fb:", h.inner_text("#fb"))
     for n in names[:2] + [names[len(names)//2]]:
         g.fill("#ans", n); g.press("#ans", "Enter"); g.wait_for_timeout(150)
     h.screenshot(path="/tmp/s-answer.png")

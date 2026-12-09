@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T06:09:13.119Z",
+ "built": "2026-12-09T06:36:03.678Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -402,24 +402,17 @@
   },
   {
    "topic": "Mythology & Legend",
-   "id": "gods-p179-tirthankara",
-   "status": "skipped",
-   "msg": "\"Name a god in the Tirthankara series\": same answers as \"Name a god that's part of a series\" (cached)",
-   "at": "2026-12-08"
-  },
-  {
-   "topic": "Mythology & Legend",
    "id": "gods-p31-norse-deity",
    "status": "skipped",
-   "msg": "\"Name a norse deity\": same answers as \"Name a god from the Norse mythology\" (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name a norse deity\": same answers as \"Name a Norse god or goddess\"",
+   "at": "2026-12-09"
   },
   {
    "topic": "Mythology & Legend",
    "id": "gods-p1080-journey-to-the-west-univ",
    "status": "skipped",
-   "msg": "\"Name a god from the Journey to the West universe\": same answers as \"Name a god from Journey to the West\" (cached)",
-   "at": "2026-12-08"
+   "msg": "\"Name a god from the Journey to the West universe\": same answers as \"Name a god from Journey to the West\"",
+   "at": "2026-12-09"
   },
   {
    "topic": "Science",
@@ -866,7 +859,14 @@
    "topic": "Mythology & Legend",
    "id": "gods-p1080-norse-mythology",
    "status": "skipped",
-   "msg": "\"Name a god from the Norse mythology\": same answers as \"Name a Norse god or goddess\"",
+   "msg": "\"Name a god from the Norse mythology\": same answers as \"Name a Norse god or goddess\" (cached)",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "gods-p31-hindu-deity",
+   "status": "skipped",
+   "msg": "\"Name a hindu deity\": same answers as \"Name a Hindu god or goddess\"",
    "at": "2026-12-09"
   },
   {

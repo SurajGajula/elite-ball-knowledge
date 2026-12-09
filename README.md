@@ -17,7 +17,7 @@ Players need no account and there is no login. Prompts are managed in `content/t
 1. In Cloudflare, go to Workers & Pages → Create → Import a repository, and pick this repo.
    - Deploy command: `npx wrangler deploy`
    - Leave the build command empty.
-2. That's it. Questions are built by GitHub Actions into `public/data/` (see below); the build log is `public/data/build-log.json`.
+2. That's it. Questions are built by GitHub Actions and stored by the site itself (see below); the build log is at `/data/build-log.json` on the site.
 
 Every push to `main` redeploys automatically.
 
@@ -113,9 +113,9 @@ In the lobby, the host picks topics, and rounds draw only from those. Rounds nev
 
 ## How it's built and served
 
-- **GitHub Actions** (`.github/workflows/build-questions.yml`) runs `node scripts/build.mjs` whenever `content/` changes, weekly, or on demand (Actions → Build questions → Run workflow; tick *force* to rebuild everything, or list topic ids in *only*). It queries Wikidata and Wikipedia, then commits the results.
+- **GitHub Actions** (`.github/workflows/build-questions.yml`) runs `node scripts/build.mjs` whenever `content/` changes, weekly, or on demand (Actions → Build questions → Run workflow; tick *force* to rebuild everything, or list topic ids in *only*). It downloads the live question library, queries Wikidata, Wikipedia and fan wikis, then uploads the questions that changed to the site (`scripts/lib-sync.mjs`). Uploads are signed with the run's GitHub identity token, which the site checks (`src/oidc.js`), so no secret needs setting up. Raw lookups are kept for 6 days in the Actions cache (`build/raw-cache`), so a rebuild after a change to ranking or wording reuses them instead of asking Wikidata again.
 - Only changed questions are rebuilt (a hash of each question's definition), and answers are refreshed every 30 days.
-- Output is static: `public/data/index.json` (topic and question list, no answers), `public/data/q/<id>.json` (one file per question) and `public/data/build-log.json`. Cloudflare serves these from its CDN.
+- Output: `/data/index.json` (topic and question list, no answers), `/data/q/<id>.json` (one file per question) and `/data/build-log.json`, stored in the `lib` instance of the Store Durable Object and edge-cached for a few minutes. `node scripts/lib-sync.mjs pull` downloads them into `public/data/` (for local dev and the build).
 - The lobby loads just the index. The host downloads only the questions picked for that game.
 - The Worker (`src/worker.js`) handles only game rooms, pick counts (`/api/stats?ids=`, `/api/bump`) and player suggestions. Its work doesn't grow with the number or size of questions.
 - Optional repo secrets `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL` turn on the AI playtest during builds.

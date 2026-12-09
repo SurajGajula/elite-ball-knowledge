@@ -8,6 +8,7 @@ import fs from "node:fs";
 import path from "node:path";
 import {
   MIN_ANSWERS, hash, slug, nkey, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, addShortNames, fandomCategories, planTopic, buildTopicQuestion,
+  rawStats,
 } from "../src/build-lib.js";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -314,3 +315,4 @@ if (wikis.size) {
 const playable = index.topics.filter((t) => t.playable).length;
 if (deferred) { console.log(`Out of time: ${deferred} questions left for the next run.`); if (process.env.GITHUB_OUTPUT) fs.appendFileSync(process.env.GITHUB_OUTPUT, `more=${deferred}\n`); }
 console.log(`\nDone: ${index.questions.length} questions, ${playable}/${index.topics.length} topics playable.`);
+console.log(`Lookup cache: ${rawStats.hit} reused, ${rawStats.miss} fetched.`);

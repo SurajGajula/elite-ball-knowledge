@@ -21,7 +21,17 @@ export async function bumpStats(env, pid, keys) {
 }
 
 // Static files (question library) from the Worker's assets.
+// The question library (index.json, q/<id>.json, build-log.json) lives in a Store instance, uploaded by the
+// GitHub build. Files still in the static assets are the fallback while the library fills.
+export const libStore = (env) => env.STORE.get(env.STORE.idFromName("lib"));
+export async function libFile(env, p) {
+  const m = /^\/data\/(index|build-log|q\/[a-z0-9-]{1,60})\.json$/.exec(p);
+  if (!m) return null;
+  try { return await libStore(env).libGet(m[1]); } catch { return null; }
+}
 export async function asset(env, path, origin) {
+  const lib = await libFile(env, path);
+  if (lib) { try { return JSON.parse(lib); } catch { /* fall through */ } }
   try {
     const r = await env.ASSETS.fetch(new Request("https://assets.local" + path));
     if (r.ok) return await r.json();

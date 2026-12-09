@@ -1,6 +1,31 @@
 // Elite Ball Knowledge question builder: turns content/topics.json into questions with ranked answers.
 // Used by scripts/build.mjs (GitHub Actions). Wikidata for answers, Wikipedia pageviews for popularity,
 // and an optional free AI (any OpenAI-compatible API via AI_API_KEY) for bot playtests.
+import fs from "node:fs";
+import path from "node:path";
+import zlib from "node:zlib";
+import crypto from "node:crypto";
+
+/* ---------------- Lookup cache ---------------- */
+// Raw answers from Wikidata, Wikipedia and fan wikis are kept on disk (build/raw-cache, saved between GitHub
+// runs by actions/cache) for RAW_TTL_DAYS, so a rebuild after a change to ranking, aliases or wording reuses them
+// instead of asking again. The weekly scheduled build runs past the TTL, so data still refreshes weekly.
+const RAW_DIR = process.env.RAW_CACHE || path.join(path.dirname(new URL(import.meta.url).pathname), "..", "build", "raw-cache");
+const RAW_TTL = (+process.env.RAW_TTL_DAYS || 6) * 864e5;
+const rawStats = { hit: 0, miss: 0 };
+async function cached(kind, key, fn) {
+  if (process.env.RAW_CACHE_OFF === "1") return fn();
+  const h = crypto.createHash("sha1").update(kind + "\n" + key).digest("hex");
+  const f = path.join(RAW_DIR, h.slice(0, 2), h + ".json.gz");
+  try {
+    if (Date.now() - fs.statSync(f).mtimeMs < RAW_TTL) { const v = JSON.parse(zlib.gunzipSync(fs.readFileSync(f))); rawStats.hit++; return v; }
+  } catch { /* not cached */ }
+  const v = await fn();
+  rawStats.miss++;
+  try { fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, zlib.gzipSync(JSON.stringify(v))); } catch { /* cache is best effort */ }
+  return v;
+}
+
 /* ---------------- Free AI (Workers AI, or any OpenAI-compatible free tier) ---------------- */
 async function chatJSON(env, system, user) {
   if (env.AI_API_KEY) {
@@ -113,8 +138,11 @@ function applyOverrides(list, c) {
 }
 async function wdSearch(term) {
   if (/^Q\d+$/.test(term)) return [{ id: term, label: term, desc: "" }];
-  const r = await fetch("https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=3&search=" + encodeURIComponent(term), { headers: { "User-Agent": UA } });
-  const j = await r.json();
+  const j = await cached("wdsearch", term, async () => {
+    const r = await fetch("https://www.wikidata.org/w/api.php?action=wbsearchentities&format=json&language=en&uselang=en&type=item&limit=3&search=" + encodeURIComponent(term), { headers: { "User-Agent": UA } });
+    if (!r.ok) throw new Error("Wikidata search " + r.status);
+    return r.json();
+  });
   return (j.search || []).map((x) => ({ id: x.id, label: x.label || x.id, desc: x.description || "" }));
 }
 // SPARQL goes to QLever (a fast engine over a fresh copy of Wikidata, answers in seconds) and falls back
@@ -131,6 +159,9 @@ const ENDPOINTS = [
   { url: "https://query.wikidata.org/sparql", tries: 3 },
 ];
 async function sparql(q) {
+  return cached("sparql", q, () => sparqlLive(q));
+}
+async function sparqlLive(q) {
   const body = "query=" + encodeURIComponent((/^\s*PREFIX/i.test(q) ? "" : PREFIXES) + q);
   let last = "";
   for (const ep of ENDPOINTS) {
@@ -203,8 +234,8 @@ async function finishBuild(env, rows, text, playtestOn, report) {
   for (let i = 0; i < viewed.length; i += 50) {
     const b = viewed.slice(i, i + 50);
     try {
-      const r = await fetch("https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageviews&pvipdays=60&titles=" + encodeURIComponent(b.map((a) => a.title).join("|")), { headers: { "User-Agent": UA } });
-      const q = (await r.json()).query || {};
+      const pvu = "https://en.wikipedia.org/w/api.php?action=query&format=json&prop=pageviews&pvipdays=60&titles=" + encodeURIComponent(b.map((a) => a.title).join("|"));
+      const q = (await cached("pageviews", pvu, async () => { const r = await fetch(pvu, { headers: { "User-Agent": UA } }); if (!r.ok) throw new Error("pageviews " + r.status); return r.json(); })).query || {};
       const nmap = new Map((q.normalized || []).map((x) => [x.from, x.to]));
       const pv = new Map(Object.values(q.pages || {}).map((p) => [p.title, Object.values(p.pageviews || {}).reduce((s, v) => s + (v || 0), 0)]));
       for (const a of b) a.pv = pv.get(nmap.get(a.title) || a.title) || 0;
@@ -336,6 +367,9 @@ async function fapi(wiki, params) {
   if (!FANDOM_OK.test(wiki)) throw new Error("bad fandom wiki name " + wiki);
   const base = wiki === "wikipedia" ? "https://en.wikipedia.org/w/api.php?" : `https://${wiki}.fandom.com/api.php?`;
   const u = base + new URLSearchParams({ format: "json", formatversion: "2", ...params });
+  return cached("mw", u, () => fapiLive(wiki, u));
+}
+async function fapiLive(wiki, u) {
   for (let i = 0; ; i++) {
     const r = await fetch(u, { headers: { "User-Agent": UA } });
     if (r.ok) return r.json();
@@ -863,4 +897,4 @@ async function buildTopicQuestion(env, spec) {
   return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner, ...(report.fandom ? { wiki: report.fandom.wiki } : {}) } };
 }
 
-export { sparql, addRedirects, findWiki, fandomCharacters, addShortNames, MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };
+export { sparql, rawStats, addRedirects, findWiki, fandomCharacters, addShortNames, MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };

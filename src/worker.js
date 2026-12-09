@@ -3,7 +3,8 @@
 // game rooms (src/room.js), pick counts (which shift answer rarity over time), the daily question, custom packs
 // and the answer-suggestion queue.
 import { DurableObject } from "cloudflare:workers";
-import { getStats, getDaily, createPack, getPack, mainStore, listMisses } from "./stats.js";
+import { getStats, getDaily, createPack, getPack, mainStore, listMisses, libStore, libFile } from "./stats.js";
+import { fromBuild } from "./oidc.js";
 
 const J = (b, status = 200) =>
   new Response(JSON.stringify(b), { status, headers: { "content-type": "application/json", "cache-control": "no-store" } });
@@ -28,7 +29,18 @@ export default {
   async fetch(req, env, ctx) {
     const url = new URL(req.url);
     const p = url.pathname;
-    if (!p.startsWith("/api/")) return env.ASSETS.fetch(req); // the site and /data/* question files
+    // Question library: from the Store (edge-cached briefly), else the static copy while it fills.
+    if (p.startsWith("/data/") && req.method === "GET") {
+      const cache = caches.default, ck = new Request(url.origin + p), fresh = url.searchParams.has("fresh");
+      const hit = fresh ? null : await cache.match(ck).catch(() => null);
+      if (hit) return hit;
+      const body = await libFile(env, p);
+      if (body == null) return env.ASSETS.fetch(req);
+      const res = new Response(body, { headers: { "content-type": "application/json", "cache-control": `public, max-age=${p.startsWith("/data/q/") ? 300 : 60}` } });
+      if (!fresh) ctx.waitUntil(cache.put(ck, res.clone()).catch(() => {}));
+      return res;
+    }
+    if (!p.startsWith("/api/")) return env.ASSETS.fetch(req); // the site
 
     // Live game rooms: one Durable Object per code.
     if (p.startsWith("/api/room/")) {
@@ -49,6 +61,14 @@ export default {
         ctx.waitUntil(cache.put(ck, res.clone()).catch(() => {}));
         return res;
       }
+      // Library uploads from the GitHub build, signed with its GitHub Actions identity token (no shared secret).
+      // The body goes to the Store unparsed: this Worker only checks who sent it.
+      if ((p === "/api/lib/put" || p === "/api/lib/commit") && req.method === "POST") {
+        if (!(await fromBuild(req))) return J({ error: "builds only" }, 403);
+        const lib = libStore(env), text = await req.text();
+        return J(p.endsWith("put") ? await lib.libPut(text) : await lib.libCommit(text));
+      }
+      if (p === "/api/lib/list" && req.method === "GET") return J(await libStore(env).libList());
       if (p === "/api/misses" && req.method === "GET") return J(await listMisses(env, Math.max(2, +url.searchParams.get("min") || 3)));
       if (p === "/api/daily" && req.method === "GET") return J(await getDaily(env, url.origin));
       if (p === "/api/packs" && req.method === "POST") return J(await createPack(env, await req.json()));
@@ -89,6 +109,63 @@ export class Store extends DurableObject {
     try { this.sql.exec("ALTER TABLE misses ADD COLUMN reports INTEGER NOT NULL DEFAULT 0"); } catch { /* already there */ }
     // The old in-Worker question builder kept prompts here; questions are static files now.
     try { this.sql.exec("DROP TABLE IF EXISTS prompts"); this.sql.exec("DROP TABLE IF EXISTS builds"); } catch { /* fine */ }
+  }
+  /* Question library ("lib" instance): one row per served file. */
+  libInit() {
+    if (this.libReady) return;
+    this.sql.exec(`CREATE TABLE IF NOT EXISTS lib(path TEXT PRIMARY KEY, body TEXT NOT NULL, h TEXT, meta TEXT, ts INTEGER)`);
+    this.libReady = true;
+  }
+  libGet(path) {
+    this.libInit();
+    const r = this.sql.exec("SELECT body FROM lib WHERE path=?", path).toArray()[0];
+    return r ? r.body : null;
+  }
+  // Path -> content hash, so a build uploads only what changed.
+  libList() {
+    this.libInit();
+    const out = {};
+    for (const r of this.sql.exec("SELECT path,h FROM lib").toArray()) out[r.path] = r.h;
+    return out;
+  }
+  // { files: [{ path: "q/<id>", body: "<json>", h }] }
+  libPut(text) {
+    this.libInit();
+    const { files } = JSON.parse(text), now = Date.now();
+    let n = 0;
+    for (const f of files || []) {
+      if (!/^q\/[a-z0-9-]{1,60}$/.test(f.path) || typeof f.body !== "string" || f.body.length > 1.9e6) continue;
+      let meta = null;
+      try { const d = JSON.parse(f.body); meta = d.meta || { id: d.id, text: d.text, topic: d.topic, topicId: d.topicId, n: (d.answers || []).length, ...(d.note ? { note: d.note } : {}) }; } catch { continue; }
+      this.sql.exec("INSERT INTO lib(path,body,h,meta,ts) VALUES(?,?,?,?,?) ON CONFLICT(path) DO UPDATE SET body=excluded.body,h=excluded.h,meta=excluded.meta,ts=excluded.ts", f.path, f.body, String(f.h || ""), JSON.stringify(meta), now);
+      n++;
+    }
+    return { ok: 1, n };
+  }
+  // { index, log, started }: drop questions this build no longer has (unless uploaded since it started, by a
+  // build running alongside), then rebuild index.json from every stored question.
+  libCommit(text) {
+    this.libInit();
+    const { index, log, started } = JSON.parse(text);
+    const keep = new Set((index.questions || []).map((q) => "q/" + q.id));
+    let dropped = 0;
+    for (const r of this.sql.exec("SELECT path,ts FROM lib WHERE path LIKE 'q/%'").toArray()) {
+      if (!keep.has(r.path) && r.ts < +started) { this.sql.exec("DELETE FROM lib WHERE path=?", r.path); dropped++; }
+    }
+    const topicIds = new Set((index.topics || []).map((t) => t.id));
+    const questions = [];
+    for (const r of this.sql.exec("SELECT meta FROM lib WHERE path LIKE 'q/%'").toArray()) {
+      const m = JSON.parse(r.meta || "null");
+      if (m && topicIds.has(m.topicId)) questions.push(m);
+    }
+    questions.sort((a, b) => a.topicId.localeCompare(b.topicId) || a.text.localeCompare(b.text));
+    const minA = index.minAnswers || 20, minQ = index.minQuestions || 20, ids = new Set(questions.map((q) => q.id));
+    const topics = (index.topics || []).map((t) => { const n = questions.filter((q) => q.topicId === t.id && q.n >= minA).length; return { ...t, questions: n, playable: n >= minQ }; });
+    const out = { ...index, built: new Date().toISOString(), topics, questions, skipped: (index.skipped || []).filter((s) => !ids.has(s.id)) };
+    const now = Date.now();
+    this.sql.exec("INSERT INTO lib(path,body,ts) VALUES('index',?,?) ON CONFLICT(path) DO UPDATE SET body=excluded.body,ts=excluded.ts", JSON.stringify(out), now);
+    if (log) this.sql.exec("INSERT INTO lib(path,body,ts) VALUES('build-log',?,?) ON CONFLICT(path) DO UPDATE SET body=excluded.body,ts=excluded.ts", JSON.stringify(log), now);
+    return { ok: 1, questions: questions.length, dropped, playable: topics.filter((t) => t.playable).length };
   }
   stats(ids) {
     const out = {};

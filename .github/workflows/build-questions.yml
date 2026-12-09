@@ -13,6 +13,7 @@ on:
 permissions:
   contents: write
   actions: write
+  id-token: write   # signs library uploads to the site (scripts/lib-sync.mjs); no stored secret
 jobs:
   # Hand-made and Fandom questions: a few minutes, published right away.
   quick:
@@ -25,6 +26,11 @@ jobs:
         with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Download the live question library
+        run: echo "STARTED=$(date +%s%3N)" >> "$GITHUB_ENV" && node scripts/lib-sync.mjs pull
+      - name: Restore saved lookups
+        uses: actions/cache@v4
+        with: { path: build/raw-cache, key: "raw-fast-${{ github.run_id }}", restore-keys: "raw-fast-" }
       - name: Build hand-made and Fandom questions
         env:
           PHASE: fast
@@ -32,8 +38,10 @@ jobs:
           FORCE: ${{ inputs.force && '1' || '' }}
           ONLY: ${{ inputs.only }}
         run: node scripts/build.mjs
-      - name: Publish
-        run: bash scripts/publish.sh "Rebuild hand-made and Fandom questions"
+      - name: Upload changed questions to the site
+        run: node scripts/lib-sync.mjs push
+      - name: Save build notes
+        run: bash scripts/publish.sh "Hand-made and Fandom build notes"
 
   # Wikidata questions: slow (thousands of lookups). Runs one at a time and never blocks the quick job.
   # Saves its progress every ~25 minutes and starts another run to continue.
@@ -46,6 +54,11 @@ jobs:
         with: { ref: main }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
+      - name: Download the live question library
+        run: echo "STARTED=$(date +%s%3N)" >> "$GITHUB_ENV" && node scripts/lib-sync.mjs pull
+      - name: Restore saved lookups
+        uses: actions/cache@v4
+        with: { path: build/raw-cache, key: "raw-wd-${{ github.run_id }}-${{ github.run_attempt }}", restore-keys: "raw-wd-" }
       - name: Build all questions
         id: build
         env:
@@ -60,8 +73,10 @@ jobs:
       - name: Learn from answers players typed that weren't on the list
         continue-on-error: true
         run: node scripts/learn.mjs
-      - name: Publish
-        run: bash scripts/publish.sh "Rebuild Wikidata questions"
+      - name: Upload changed questions to the site
+        run: node scripts/lib-sync.mjs push
+      - name: Save build notes
+        run: bash scripts/publish.sh "Wikidata build notes"
       - name: Continue in a new run if this one ran out of time
         if: steps.build.outputs.more
         env: { GH_TOKEN: "${{ github.token }}" }

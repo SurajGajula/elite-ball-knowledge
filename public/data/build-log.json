@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T12:26:51.704Z",
+ "built": "2026-12-09T12:56:00.012Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -831,7 +831,7 @@
    "topic": "Law",
    "id": "law-p17-united-states",
    "status": "skipped",
-   "msg": "\"Name a Supreme Court case in the United States\": same answers as \"Name a Supreme Court case\"",
+   "msg": "\"Name a Supreme Court case in the United States\": same answers as \"Name a Supreme Court case\" (cached)",
    "at": "2026-12-09"
   },
   {

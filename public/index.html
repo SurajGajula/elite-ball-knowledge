@@ -185,6 +185,16 @@ main{flex:1;min-height:0;width:100%;max-width:560px;margin:0 auto;padding:12px 1
 #play,#stage,#makeView{flex:1;min-height:0;display:flex;flex-direction:column}
 .scr{flex:1;min-height:0;display:flex;flex-direction:column;gap:12px}
 .scr.mid{justify-content:center}
+/* Two-pane screens: one column on phones (footer last), side by side on wide screens. */
+.two>.main,.two>.side{display:contents}.two .foot{order:9}
+@media(min-width:900px){
+main{max-width:1120px}.scr:not(.two){width:100%;max-width:560px;margin:0 auto}
+.scr.two{flex-direction:row;gap:32px}
+.two>.main,.two>.side{display:flex;flex-direction:column;gap:12px;min-height:0;flex:1 1 0;min-width:0}
+.two>.main.mid{justify-content:center}.two .foot{order:0;margin-top:auto}
+.two>.side{border-left:1px solid var(--line,rgba(127,127,127,.25));padding-left:32px}
+.two .prompt h2{font-size:clamp(1.4rem,2.4vw,2rem)}
+}
 .scroll{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .foot{flex:none;display:flex;gap:8px}.foot>*{flex:1}.foot .sm{flex:0 0 auto}
 .tabs{flex:none;display:flex;background:var(--soft);border-radius:12px;padding:4px;gap:4px}

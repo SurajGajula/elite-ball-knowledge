@@ -201,19 +201,19 @@ function screen() {
   if (g.ph === "lobby") {
     if (S.mode === "daily") return { sig: "dl", html: `<div class="scr mid center"><h2>Today's question</h2></div>` };
     const topics = host ? "" : (g.game === "potato" ? '<p class="label" style="margin:0 0 6px">Hot potato</p>' : "") + (g.pack ? `<div class="chips"><span class="chip on">${esc(g.pack.name)}</span></div>` : `<div class="chips">${(g.tp && g.tp.length ? g.tp : ["All topics"]).map((t) => `<span class="chip on">${esc(t)}</span>`).join("")}</div>`);
-    return { sig: "lobby" + host + (host ? (hostPack ? hostPack.id : "") + prefGame() : JSON.stringify([g.tp, g.pack, g.game])), html: `<div class="scr">
+    return { sig: "lobby" + host + (host ? (hostPack ? hostPack.id : "") + prefGame() : JSON.stringify([g.tp, g.pack, g.game])), html: `<div class="scr two"><div class="main">
  ${solo ? `<h2 class="center">Solo practice</h2>` : `<div class="center"><div class="code" aria-label="Game code ${esc(S.code)}">${[...S.code].map((c) => `<span class="tile">${esc(c)}</span>`).join("")}</div><p class="note" style="margin:0">Join at ${esc(SITE)}</p></div>
  <div class="who-list" data-dyn="players"></div>`}
  ${host ? lobbySettings() : ""}
- <div class="scroll">${host ? (hostPack ? `<div class="chips"><span class="chip on">${esc(hostPack.name)} <small>${hostPack.questions.length}</small></span><button type="button" class="chip" data-act="unpack">Use topics</button></div>` : `<div class="chips" data-dyn="topics"></div>`) : topics}</div>
  ${host && !hostPack ? `<div class="join"><input id="packCode" maxlength="6" placeholder="PACK CODE" aria-label="Pack code" autocomplete="off"><button class="ghost" type="button" data-act="usepack">Use pack</button></div>` : ""}
- <div class="foot">${host ? '<button data-act="start">Start</button>' : '<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>'}<button class="ghost sm" data-act="leave">Leave</button></div></div>` };
+ <div class="foot">${host ? '<button data-act="start">Start</button>' : '<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>'}<button class="ghost sm" data-act="leave">Leave</button></div></div>
+ <div class="side"><div class="scroll">${host ? (hostPack ? `<div class="chips"><span class="chip on">${esc(hostPack.name)} <small>${hostPack.questions.length}</small></span><button type="button" class="chip" data-act="unpack">Use topics</button></div>` : `<div class="chips" data-dyn="topics"></div>`) : topics}</div></div></div>` };
   }
-  if (g.ph === "answer") return { sig: "ans" + g.r, html: `<form id="ansF" class="scr"><div class="prompt"><div class="meta"><span>${S.mode === "daily" ? "Daily #" + (g.daily?.n || "") : `${g.r}/${g.R}`}</span><span data-dyn="locks"></span><span class="timer" data-dyn="timer"></span></div><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}<div class="bar" data-dyn="bar"><i style="width:100%"></i></div></div>
+  if (g.ph === "answer") return { sig: "ans" + g.r, html: `<form id="ansF" class="scr two"><div class="main"><div class="prompt"><div class="meta"><span>${S.mode === "daily" ? "Daily #" + (g.daily?.n || "") : `${g.r}/${g.R}`}</span><span data-dyn="locks"></span><span class="timer" data-dyn="timer"></span></div><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}<div class="bar" data-dyn="bar"><i style="width:100%"></i></div></div>
  <div><div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Type an answer" aria-label="Add an answer"><button id="addB">Add</button></div>
  <p class="fb" id="fb" role="status" aria-live="polite"></p></div>
- <div class="scroll"><div class="mine" data-dyn="mine"></div></div>
- <div class="foot"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div></form>` };
+ <div class="foot"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div></div>
+ <div class="side"><div class="scroll"><div class="mine" data-dyn="mine"></div></div></div></form>` };
   if (g.ph === "scoring") return { sig: "scoring" + g.r, html: `<div class="scr mid center"><h2>${esc(g.p)}</h2><p class="note">Scoring…</p></div>` };
   if (g.pot && (g.ph === "pot" || g.ph === "boom" || g.ph === "final")) return potScreen();
   if (g.ph === "reveal" && S.mode === "daily") return dailyReveal();
@@ -255,11 +255,6 @@ function notCounted(g) {
   if (!bad.length || (g.q || "").startsWith("pk-")) return "";
   return `<div class="ncl">${bad.map((x) => { const done = reported.has(g.r + "|" + x[0]); return `<div class="nc"><span>${esc(x[0])}</span>${done ? '<small class="note">Sent</small>' : `<button type="button" class="chip" data-report="${esc(x[0])}">Should count?</button>`}</div>`; }).join("")}</div>`;
 }
-function missedList(g) {
-  const m = g.miss; if (!m || (!m.top.length && !m.deep.length)) return "";
-  const chip = ([n, t]) => `<span class="mchip ${RT[t].c}">${esc(n)}</span>`;
-  return `<div class="mchips">${m.top.concat(m.deep).map(chip).join("")}</div>`;
-}
 function podium(best) {
   const order = [1, 0, 2].filter((i) => best[i]);
   return best.length ? `<div class="podium" role="list" aria-label="Best picks">${order.map((i) => { const b = best[i], t = +b[3] || 0; return `<div class="pod p${i + 1}" role="listitem" style="--d:${[2, 1, 0][i] * 0.8}s"><div class="pod-card r${t}"><span class="pod-name">${esc(b[0])}</span><span class="pod-pts">+${b[2]}</span><span class="pod-tier">${RT[t].n}</span></div><div class="pod-who">${esc(b[1].join(", "))}</div><div class="pod-step">${i + 1}</div></div>`; }).join("")}</div>` : '<p class="note center">Nobody scored.</p>';
@@ -268,8 +263,8 @@ function podium(best) {
 function tabbed(tabs) {
   tabs = tabs.filter((t) => t[2]);
   if (!tabs.some((t) => t[0] === revTab)) revTab = tabs[0] ? tabs[0][0] : "";
-  return `<div class="tabs" role="tablist">${tabs.map(([id, label]) => `<button type="button" role="tab" data-tab="${id}" aria-pressed="${id === revTab}">${label}</button>`).join("")}</div>
-  <div class="scroll">${tabs.map(([id, , html]) => `<div data-panel="${id}" class="${id === revTab ? "" : "hide"}">${html}</div>`).join("")}</div>`;
+  return `<div class="side"><div class="tabs" role="tablist">${tabs.map(([id, label]) => `<button type="button" role="tab" data-tab="${id}" aria-pressed="${id === revTab}">${label}</button>`).join("")}</div>
+  <div class="scroll">${tabs.map(([id, , html]) => `<div data-panel="${id}" class="${id === revTab ? "" : "hide"}">${html}</div>`).join("")}</div></div>`;
 }
 function board(sc, meId) {
   return `<ol class="board">${sc.map((p, i) => `<li class="${p.id === meId ? "me" : ""}"><span class="n">${i + 1}</span><span>${esc(p.nick)}${p.on ? "" : ' <small class="note">(away)</small>'}</span><b>${p.score}</b></li>`).join("")}</ol>`;
@@ -280,17 +275,17 @@ function reveal() {
   const foot = `<div class="foot">${host ? (fin ? '<button data-act="again">Play again</button>' : `<button data-act="next">${g.r >= g.R ? "Final scores" : "Next round"}</button>`) : `<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>`}${fin ? '<button class="ghost" data-act="share">Share</button>' : ""}<button class="ghost sm" data-act="leave">Leave</button></div>`;
   if (fin) {
     const mine = me(), place = sc.findIndex((p) => p.id === meId) + 1;
-    return { sig: "final" + g.r + sc.length, html: `<div class="scr"><div class="center"><h2 class="big">${solo ? (mine?.score || 0) + " pts" : esc(sc[0]?.nick || "Nobody") + " wins"}</h2>${solo ? "" : mine ? `<p class="note" style="margin:0">You came ${ordinal(place)} · ${mine.score} pts</p>` : ""}${gameTiers.length ? `<p class="emoji">${tierLine(gameTiers, 12)}</p>` : ""}</div>
-   ${solo ? '<div class="scroll"></div>' : `<div class="scroll">${board(sc, meId)}</div>`}${foot}</div>` };
+    return { sig: "final" + g.r + sc.length, html: `<div class="scr two"><div class="main mid"><div class="center"><h2 class="big">${solo ? (mine?.score || 0) + " pts" : esc(sc[0]?.nick || "Nobody") + " wins"}</h2>${solo ? "" : mine ? `<p class="note" style="margin:0">You came ${ordinal(place)} · ${mine.score} pts</p>` : ""}${gameTiers.length ? `<p class="emoji">${tierLine(gameTiers, 12)}</p>` : ""}</div>${foot}</div>
+   <div class="side">${solo ? "" : `<div class="scroll">${board(sc, meId)}</div>`}</div></div>` };
   }
   let k = 0; const res = g.res || [], mineR = res.find((r) => r.id === meId), others = res.filter((r) => r.id !== meId);
   const picks = (mineR ? [mineR] : []).concat(others).map((r) => `<div class="res"><div class="res-h"><b>${esc(r.nick)}${r.id === meId ? " (you)" : ""}</b><span class="pts">+${r.pts}</span></div><div class="achs">${r.it.filter((x) => x[3] !== "x").map((x) => achip(x, k++)).join("") || '<span class="note">Nothing scored</span>'}</div></div>`).join("");
-  const nc = notCounted(g), ms = missedList(g);
+  const nc = notCounted(g);
   const tabs = solo
-    ? [["mine", "Yours", mineR ? `<div class="achs">${mineR.it.filter((x) => x[3] !== "x").map((x) => achip(x, k++)).join("") || '<span class="note">Nothing scored</span>'}</div>` : ""], ["miss", "Missed", ms], ["nc", "Didn't count", nc]]
-    : [["scores", "Scores", board(sc, meId)], ["picks", "Picks", picks], ["miss", "Missed", ms], ["nc", "Didn't count", nc]];
-  return { sig: "rev" + g.r + res.length + host + reported.size + revTab, html: `<div class="scr"><div class="prompt sm"><div class="meta"><span>${g.r}/${g.R}</span>${mineR ? `<span>You +${mineR.pts}</span>` : "<span></span>"}</div><h2>${esc(g.p)}</h2></div>
-  ${solo ? "" : podium(g.best || [])}${tabbed(tabs)}${foot}</div>` };
+    ? [["mine", "Yours", mineR ? `<div class="achs">${mineR.it.filter((x) => x[3] !== "x").map((x) => achip(x, k++)).join("") || '<span class="note">Nothing scored</span>'}</div>` : ""], ["nc", "Didn't count", nc]]
+    : [["scores", "Scores", board(sc, meId)], ["picks", "Picks", picks], ["nc", "Didn't count", nc]];
+  return { sig: "rev" + g.r + res.length + host + reported.size + revTab, html: `<div class="scr two"><div class="main"><div class="prompt sm"><div class="meta"><span>${g.r}/${g.R}</span>${mineR ? `<span>You +${mineR.pts}</span>` : "<span></span>"}</div><h2>${esc(g.p)}</h2></div>
+  ${solo ? "" : podium(g.best || [])}${foot}</div>${tabbed(tabs)}</div>` };
 }
 // Hot potato: one question, players take turns; whoever can't answer in time loses a life.
 function hearts(n) { return "♥".repeat(Math.max(0, n)) || "✕"; }
@@ -305,25 +300,24 @@ function potScreen() {
   if (g.ph === "final") {
     // Winner first, then in reverse order of being knocked out.
     const outs = p.outs || [], rank = [p.winner, ...outs.slice().reverse().filter((id) => id !== p.winner), ...p.order.filter((id) => id !== p.winner && !outs.includes(id))];
-    return { sig: "potf" + p.winner, html: `<div class="scr"><div class="center"><p class="label" style="margin:0">${esc(g.p)}</p><h2 class="big">${who(p.winner)} wins</h2></div>${potPlayers(g)}
-     <div class="scroll"><ol class="board">${rank.map((id, i) => `<li class="${id === C.cid ? "me" : ""}"><span class="n">${i + 1}</span><span>${who(id)}</span><b>${S.players.find((x) => x.id === id)?.score || 0}</b></li>`).join("")}</ol></div>
-     <div class="foot">${amHost() ? '<button data-act="again">Play again</button>' : '<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>'}<button class="ghost sm" data-act="leave">Leave</button></div></div>` };
+    return { sig: "potf" + p.winner, html: `<div class="scr two"><div class="main mid"><div class="center"><p class="label" style="margin:0">${esc(g.p)}</p><h2 class="big">${who(p.winner)} wins</h2></div>${potPlayers(g)}
+     <div class="foot">${amHost() ? '<button data-act="again">Play again</button>' : '<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>'}<button class="ghost sm" data-act="leave">Leave</button></div></div>
+     <div class="side"><div class="scroll"><ol class="board">${rank.map((id, i) => `<li class="${id === C.cid ? "me" : ""}"><span class="n">${i + 1}</span><span>${who(id)}</span><b>${S.players.find((x) => x.id === id)?.score || 0}</b></li>`).join("")}</ol></div></div></div>` };
   }
   if (g.ph === "boom") {
     const b = p.boom;
-    return { sig: "boom" + p.qn, html: `<div class="scr"><div class="center boomhead"><div class="bomb">💥</div><h2>${who(b.id)} ${b.out ? "is out" : "lost a life"}</h2><p class="note" style="margin:0">${esc(g.p)}</p></div>${potPlayers(g)}
-     <div class="scroll">${b.left.length ? `<p class="label" style="margin:0 0 6px">Still out there</p><div class="mchips">${b.left.map(([n, t]) => `<span class="mchip ${RT[t].c}">${esc(n)}</span>`).join("")}</div>` : ""}</div>
+    return { sig: "boom" + p.qn, html: `<div class="scr mid"><div class="center boomhead"><div class="bomb">💥</div><h2>${who(b.id)} ${b.out ? "is out" : "lost a life"}</h2><p class="note" style="margin:0">${esc(g.p)}</p></div>${potPlayers(g)}
      <div class="foot"><p class="note center" style="margin:0;align-self:center">Next question…</p><button class="ghost sm" data-act="leave">Leave</button></div></div>` };
   }
   const last = p.last ? `<p class="potlast">${who(p.last.id)}: <b>${esc(p.last.name)}</b> <span class="mchip ${RT[p.last.tier].c}">+${p.last.pts}</span>${p.last.life ? " <b>+1 ♥</b>" : ""}</p>` : '<p class="potlast note">First answer starts the clock</p>';
-  return { sig: "pot" + p.qn + "|" + p.used.length + "|" + p.turn, html: `<form id="potF" class="scr"><div class="prompt sm"><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}</div>
+  return { sig: "pot" + p.qn + "|" + p.used.length + "|" + p.turn, html: `<form id="potF" class="scr two"><div class="main"><div class="prompt sm"><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}</div>
    ${potPlayers(g)}
    <div class="center"><div class="turnline">${mine ? "Your turn!" : who(p.turn) + "'s turn"}</div><div class="bar fuse" data-dyn="fuse"><i style="width:100%"></i></div></div>
    ${last}
    <div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${mine ? "Type an answer" : "Wait for your turn"}" aria-label="Your answer" ${mine ? "" : "disabled"}><button id="addB" ${mine ? "" : "disabled"}>Go</button></div>
    <p class="fb" id="fb" role="status" aria-live="polite"></p>
-   <div class="scroll"><div class="mchips">${used}</div></div>
-   <div class="foot"><button type="button" class="ghost sm" data-act="leave">Leave</button></div></form>` };
+   <div class="foot"><button type="button" class="ghost sm" data-act="leave">Leave</button></div></div>
+   <div class="side"><div class="scroll"><div class="mchips">${used}</div></div></div></form>` };
 }
 const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
 const tierLine = (tiers, max) => tiers.slice().sort((a, b) => b - a).slice(0, max).map((t) => RT[t].e).join("");
@@ -333,10 +327,10 @@ function dailyReveal() {
   const d = g.daily || {};
   LS.set("ebk-daily", JSON.stringify({ date: d.date, n: d.n, pts, tiers, text: g.p, beat: d.beat ?? null, players: d.players ?? null }));
   let k = 0;
-  const tabs = [["mine", "Yours", r ? `<div class="achs">${r.it.filter((x) => x[3] !== "x").map((x) => achip(x, k++)).join("") || '<span class="note">Nothing scored</span>'}</div>` : ""], ["miss", "Missed", missedList(g)], ["nc", "Didn't count", notCounted(g)]];
-  return { sig: "dr" + d.n + (d.players || 0) + reported.size + revTab, html: `<div class="scr"><div class="prompt sm"><div class="meta"><span>Daily #${d.n || ""}</span><span>${d.beat ? `Beat ${d.beat}%` : ""}</span></div><h2>${esc(g.p)}</h2></div>
+  const tabs = [["mine", "Yours", r ? `<div class="achs">${r.it.filter((x) => x[3] !== "x").map((x) => achip(x, k++)).join("") || '<span class="note">Nothing scored</span>'}</div>` : ""], ["nc", "Didn't count", notCounted(g)]];
+  return { sig: "dr" + d.n + (d.players || 0) + reported.size + revTab, html: `<div class="scr two"><div class="main"><div class="prompt sm"><div class="meta"><span>Daily #${d.n || ""}</span><span>${d.beat ? `Beat ${d.beat}%` : ""}</span></div><h2>${esc(g.p)}</h2></div>
   <div class="center"><h2 class="big">${pts}</h2>${tiers.length ? `<p class="emoji">${tierLine(tiers, 12)}</p>` : ""}</div>
-  ${tabbed(tabs)}<div class="foot"><button data-act="sharedaily">Share</button><button class="ghost sm" data-act="leave">Home</button></div></div>` };
+  <div class="foot"><button data-act="sharedaily">Share</button><button class="ghost sm" data-act="leave">Home</button></div></div>${tabbed(tabs)}</div>` };
 }
 function dailyText(d) {
   return `Elite Ball Knowledge · Daily #${d.n}\n“${d.text}”\n${tierLine(d.tiers || [], 20)} ${d.pts} pts${d.beat != null ? ` (beat ${d.beat}%)` : ""}\n${SITE}`;

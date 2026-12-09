@@ -73,7 +73,27 @@ export function match(P, text) {
   const k = key(text);
   if (!k) { const raw = String(text || "").trim(); return raw ? (P.answers || []).find((a) => names(a).includes(raw)) || null : null; }
   const w = norm(text).split(" "), r = w.length === 2 ? key(w[1] + " " + w[0]) : null;
-  return exact(P, k) || (r && exact(P, r)) || fuzzy(P, text, k) || (r && fuzzy(P, text, r)) || null;
+  return exact(P, k) || (r && exact(P, r)) || fuzzy(P, text, k) || (r && fuzzy(P, text, r)) || partial(P, text) || null;
+}
+// Part of a longer name counts as that name: "Naruto" is Naruto Uzumaki, "Madden" is a Madden NFL game.
+// When several answers contain it, the best-known one wins. Generic words on their own ("The", "King") don't count.
+const STOP = new Set("the of and a an in on at to for from by with man men woman king queen star war wars world game games new city team club united love life day night black white red blue green great super big little old high one two three first last north south east west saint san st de la le el los las del da di van von der mr mrs dr".split(" "));
+function partial(P, text) {
+  const tw = norm(text).split(" ").filter(Boolean);
+  if (tw.join("").length < 4 || tw.every((w) => STOP.has(w))) return null;
+  let best = null, br = 9;
+  for (const a of P.answers || []) {
+    const ar = typeof a.r === "number" ? a.r : (R_OF_TIER[a.tier] ?? 0.45);
+    if (ar >= br) continue;
+    for (const raw of names(a)) {
+      const nw = norm(raw).split(" ");
+      if (nw.length <= tw.length) continue;
+      let hit = false;
+      for (let i = 0; i + tw.length <= nw.length && !hit; i++) hit = tw.every((w, j) => nw[i + j] === w);
+      if (hit) { best = a; br = ar; break; }
+    }
+  }
+  return best;
 }
 function exact(P, k) { for (const a of P.answers || []) if (names(a).some((x) => key(x) === k)) return a; return null; }
 function fuzzy(P, text, k) {

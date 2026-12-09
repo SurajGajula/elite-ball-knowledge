@@ -82,9 +82,18 @@ const plans = {};
 const keep = new Set();
 const considered = new Set(); // every question/topic id in the current content, for the log
 
+// Generated questions that read badly or are too vague to play, dropped for every topic.
+const JUNK_FAM = new Set(["inverse", "has", "membership"]);
+const JUNK_TEXT = /\b(conflation|trademark|comune of italy|municipality|unitary state|group of humans|macrolanguage|intractable|symptom or sign|served as professor|made with (canvas|oil paint|panel|paper|wood)|politician before the emergence|in sporting activities|a business$)\b|Name an? (pop music|pop rock|rock music|western|hip hop music|jazz|country music) (actor|actress)|actor signed to|(football|basketball|soccer) player from the (Democratic|Republican) Party|actor from the (Democratic|Republican) Party/i;
+// Every question shows a hint: hand-written notes win, otherwise two of its best-known answers as examples.
+function exampleNote(q) {
+  const A = (q.answers || []).slice().sort((a, b) => (a.r ?? 0.5) - (b.r ?? 0.5)).map((a) => a.name).filter((n) => n.length <= 28);
+  return A.length >= 2 ? `e.g. ${A[0]}, ${A[1]}` : A.length ? `e.g. ${A[0]}` : "";
+}
 // Answers learned from players' misses (scripts/learn.mjs) survive rebuilds.
 const LEARNED = (() => { try { return JSON.parse(fs.readFileSync(path.join(ROOT, "build", "learned.json"), "utf8")).accepted || {}; } catch { return {}; } })();
 function save(meta, q) {
+  if (!q.note) { q.note = exampleNote(q); meta.note = q.note; }
   for (const a of LEARNED[meta.id] || []) {
     if (!q.answers.some((x) => [x.name, ...(x.aliases || [])].some((y) => nkey(y) === nkey(a.name)))) q.answers.push({ name: a.name, aliases: a.aliases || [], qid: a.qid, r: a.r ?? 0.75 });
   }
@@ -141,7 +150,7 @@ for (const t of buildOrder) {
     if (t.people && q.people === undefined && q.wikidata) q = { ...q, people: true };
     considered.add(q.id);
     // RANK_V: bump when the way answers are ranked changes, so those questions rebuild.
-    const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links2" : "") + (q.yc ? "|yc:famous1" : "") + (q.wp || (JSON.stringify(q).match(/P106/g) || []).length >= 2 ? "|wp2" : ""))), old = prevQ.get(q.id);
+    const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links2" : "") + (q.yc ? "|yc:famous1" : "") + (q.wp || (JSON.stringify(q).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + (q.wikidata ? "|mul1" : ""))), old = prevQ.get(q.id);
     if (skipTopic || (FAST && !q.answers && !q.fandom && !q.yc)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
     if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
@@ -191,12 +200,13 @@ for (const t of buildOrder) {
       const skipG = (t.skipGenerated || []).map(String);
       for (const sp of plan.specs) {
         if (skipG.some((k) => slug(sp.key).startsWith(k) || sp.key.startsWith(k))) continue;
+        if (JUNK_FAM.has(sp.fam) || JUNK_TEXT.test(sp.text || "")) continue;
         const id = (t.id + "-" + slug(sp.key)).slice(0, 48).replace(/-$/, "");
         if (seen.has(id)) continue;
         seen.add(id);
         considered.add(id);
         const spec = { ...sp, ...(t.people ? { people: true } : {}), ...(t.remove ? { remove: t.remove } : {}), topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
-        const h = String(hash(JSON.stringify(spec) + ((JSON.stringify(spec).match(/P106/g) || []).length >= 2 ? "|wp2" : ""))), old = prevQ.get(id);
+        const h = String(hash(JSON.stringify(spec) + ((JSON.stringify(spec).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + "|mul1")), old = prevQ.get(id);
         if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;
         if (reuseSkip(t.name, id, h)) continue;
@@ -258,6 +268,16 @@ index.questions.sort((a, b) => a.topicId.localeCompare(b.topicId) || a.text.loca
 // Remove files for questions that no longer exist.
 for (const f of fs.readdirSync(QDIR)) if (f.endsWith(".json") && !keep.has(f.slice(0, -5))) fs.unlinkSync(path.join(QDIR, f));
 
+// Questions kept from earlier builds get their example hint too.
+for (const m of index.questions) {
+  if (m.note) continue;
+  const f = path.join(QDIR, m.id + ".json"), q = readJSON(f, null);
+  if (!q) continue;
+  q.note = q.note || exampleNote(q);
+  if (!q.note) continue;
+  m.note = q.note; if (q.meta) q.meta.note = q.note;
+  fs.writeFileSync(f, JSON.stringify(q));
+}
 fs.writeFileSync(path.join(OUT, "index.json"), JSON.stringify(index));
 fs.mkdirSync(path.dirname(PLANS), { recursive: true });
 fs.writeFileSync(PLANS, JSON.stringify(plans));

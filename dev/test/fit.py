@@ -29,7 +29,7 @@ with sync_playwright() as p:
         g.fill("#ans", a["name"]); g.press("#ans", "Enter"); g.wait_for_timeout(40)
     check(h, "answer")
     h.click("#doneB"); g.click("#doneB"); h.wait_for_selector(".tabs"); h.wait_for_timeout(3500); check(h, "reveal")
-    for t in ["picks", "miss", "nc"]:
+    for t in ["picks", "nc"]:
         h.click(f"[data-tab={t}]"); check(h, "rev-" + t)
     h.click("[data-act=next]"); h.wait_for_selector("#ans"); h.click("#doneB"); g.click("#doneB")
     h.wait_for_selector("[data-act=next]"); h.click("[data-act=next]"); h.wait_for_selector("#ans"); h.click("#doneB"); g.click("#doneB")

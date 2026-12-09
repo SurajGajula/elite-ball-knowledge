@@ -89,7 +89,7 @@ for (const m of misses) {
       let hit = null;
       if (cands.length) {
         const pat = String(src.vpattern).replace(/\?item wikibase:sitelinks \?\w+ \. FILTER\(\?\w+ >= \d+\)/g, "");
-        const rows = await sparql(`SELECT DISTINCT ?item ?label WHERE { VALUES ?item { ${cands.map((q) => "wd:" + q).join(" ")} } ${pat} ?item rdfs:label ?label . FILTER(LANG(?label)="en") }`);
+        const rows = await sparql(`SELECT DISTINCT ?item ?label WHERE { VALUES ?item { ${cands.map((q) => "wd:" + q).join(" ")} } ${pat} OPTIONAL { ?item rdfs:label ?le . FILTER(LANG(?le)="en") } OPTIONAL { ?item rdfs:label ?lm . FILTER(LANG(?lm)="mul") } BIND(COALESCE(?le, ?lm) AS ?label) FILTER(BOUND(?label)) }`);
         const byId = new Map(rows.map((x) => [String(x.item.value).split("/").pop(), String(x.label.value)]));
         const id = cands.find((q) => byId.has(q));
         if (id) hit = { qid: id, name: byId.get(id).slice(0, 60) };

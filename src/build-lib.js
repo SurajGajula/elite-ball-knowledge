@@ -156,10 +156,13 @@ const qidOf = (u) => String(u).split("/").pop();
 async function patternRows(inner, min, max) {
   return sparql(`SELECT ?item ?label ?links (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) (SAMPLE(?t) AS ?title) WHERE {
  { SELECT DISTINCT ?item ?links WHERE { ${inner} ?item wikibase:sitelinks ?links . FILTER(?links >= ${min}) } ORDER BY DESC(?links) LIMIT ${max} }
- ?item rdfs:label ?label . FILTER(LANG(?label)="en")
- OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias)="en") }
+ OPTIONAL { ?item rdfs:label ?le . FILTER(LANG(?le)="en") } OPTIONAL { ?item rdfs:label ?lm . FILTER(LANG(?lm)="mul") }
+ OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias)="en" || LANG(?alias)="mul") }
  OPTIONAL { ?art schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }
+ BIND(COALESCE(?le, ?lm, ?t) AS ?label) FILTER(BOUND(?label))
 } GROUP BY ?item ?label ?links ORDER BY DESC(?links)`);
+// Labels: Wikidata now keeps many names only as a "mul" (all languages) label, with no English one
+// (Kobe Bryant, Kareem Abdul-Jabbar), so English, then "mul", then the English Wikipedia title.
 }
 
 // Turn rows into ranked answers: pageviews + (optional) bot playtest -> tiers.
@@ -699,7 +702,9 @@ async function planTopic(t) {
       let text, fam;
       if (p === "P136") { const g = cleanGenre(label); if (!g || g.toLowerCase().includes(c) || c.includes(g.toLowerCase())) continue; text = `Name ${an(g.toLowerCase() + " " + c)}`; fam = "genre"; }
       else { const sl = SLICES[p]; if (!sl || (p === "P31" && /^(human|taxon|Wikimedia)/i.test(label)) || (p === "P106" && (v === cls || label.toLowerCase() === c))) continue; text = sl[0](c, label, (THE.test(label) ? "the " : "") + label, people); fam = sl[1]; }
-      specs.push({ key: slug(p + "-" + label), fam, text, inner: `${anchor("item")} ?item wdt:${p} wd:${v} .${safe("item")}`, need: MIN_ANSWERS });
+      // Companies include their subsidiaries and labels ("published by Electronic Arts" counts EA Sports games).
+      const via = ["P123", "P178", "P272", "P176", "P264"].includes(p) ? `wdt:${p}/wdt:P749*` : `wdt:${p}`;
+      specs.push({ key: slug(p + "-" + label), fam, text, inner: `${anchor("item")} ?item ${via} wd:${v} .${safe("item")}`, need: MIN_ANSWERS });
     }
   } catch { /* fewer questions */ }
   // Slices by decade: born in (people), released (works) or founded/formed (groups, clubs, companies).
@@ -752,7 +757,7 @@ async function planTopic(t) {
 
 // One topic question: fetch answers for its pattern, rank them, and check it has enough.
 async function buildTopicQuestion(env, spec) {
-  const wp = await wikipediaRows(spec, spec.inner, await patternRows(spec.inner, 1, Math.min(300, spec.max || 250)), 1);
+  const wp = await wikipediaRows(spec, spec.inner, await patternRows(spec.inner, 1, Math.min(600, spec.max || 500)), 1);
   const rows = wp.rows;
   const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName, wp: { cats: wp.cats, added: wp.added, error: wp.error } };
   const fb = await finishBuild(env, rows, spec.text, !!spec.playtest, report);

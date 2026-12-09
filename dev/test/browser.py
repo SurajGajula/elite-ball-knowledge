@@ -38,7 +38,7 @@ with sync_playwright() as p:
     h.click("#doneB"); g.click("#doneB")
     h.wait_for_selector(".tabs", timeout=8000); g.wait_for_selector(".tabs")
     h.wait_for_timeout(3500); h.screenshot(path="/tmp/s-reveal.png", full_page=True)
-    h.click("[data-tab=miss]"); print("missed list:", h.locator(".mchip").count())
+    assert h.locator("[data-tab=miss]").count() == 0; print("no missed tab")
     h.click("[data-tab=nc]"); h.locator("[data-report]").first.click(); h.wait_for_selector("text=Sent"); print("report sent")
     print("misses listed:", h.evaluate("fetch('/api/misses?min=3').then(r=>r.json()).then(x=>x.map(m=>m.text+':'+m.reports).join(','))"))
     # guest reloads mid-game and rejoins

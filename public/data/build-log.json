@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T10:15:08.982Z",
+ "built": "2026-12-09T10:41:00.301Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -41,28 +41,28 @@
    "id": "heresies",
    "status": "failed",
    "msg": "could not find a Wikidata class for Christian heresy",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Theology",
    "id": "angels",
    "status": "failed",
    "msg": "no answers found for \"angel\" (tried Angel Q665157, Ángel Q2605655, Angel Q12648436)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Theology",
    "id": "religious-orders",
    "status": "failed",
    "msg": "no answers found for \"Catholic religious order\" (tried Catholic Religious Orders in South Asia, 1500–1835 Q140384223, Catholic Religious Orders and the Aging Process: Research, Training, and Service Programs Q70378828)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Theology",
    "id": "church-fathers",
    "status": "failed",
    "msg": "only 3 answers for \"Name a Church Father\" (needs 20)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "War & Military",

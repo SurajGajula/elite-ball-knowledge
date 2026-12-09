@@ -159,7 +159,7 @@ async function patternRows(inner, min, max) {
   return sparql(`SELECT ?item ?label ?links (GROUP_CONCAT(DISTINCT ?alias; separator="|") AS ?aliases) (SAMPLE(?t) AS ?title) WHERE {
  { SELECT DISTINCT ?item ?links WHERE { ${inner} ?item wikibase:sitelinks ?links . FILTER(?links >= ${min}) } ORDER BY DESC(?links) LIMIT ${max} }
  OPTIONAL { ?item rdfs:label ?le . FILTER(LANG(?le)="en") } OPTIONAL { ?item rdfs:label ?lm . FILTER(LANG(?lm)="mul") }
- OPTIONAL { ?item skos:altLabel ?alias . FILTER(LANG(?alias)="en" || LANG(?alias)="mul") }
+ OPTIONAL { { ?item skos:altLabel ?alias . FILTER(LANG(?alias)="en" || LANG(?alias)="mul") } UNION { ?item wdt:P1449 ?alias . FILTER(LANG(?alias)="en" || LANG(?alias)="mul") } UNION { ?item wdt:P742 ?alias . } }
  OPTIONAL { ?art schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?t }
  BIND(COALESCE(?le, ?lm, ?t) AS ?label) FILTER(BOUND(?label))
 } GROUP BY ?item ?label ?links ORDER BY DESC(?links)`);
@@ -187,10 +187,12 @@ function addShortNames(A) {
 async function finishBuild(env, rows, text, playtestOn, report) {
   const seen = new Set(), A = [];
   for (const r of rows) {
-    const name = String(r.label.value).slice(0, 60), k = nkey(name);
+    const name = String(r.label.value).replace(/\s*\([^)]*\)\s*$/, "").trim().slice(0, 60) || String(r.label.value).slice(0, 60), k = nkey(name);
     if (!k || seen.has(k) || /^Q\d+$/.test(name)) continue;
     seen.add(k);
-    const aliases = String(r.aliases ? r.aliases.value : "").split("|").map((x) => x.trim()).filter((a) => a && a.length <= 40 && nkey(a).length >= 2 && nkey(a) !== k).slice(0, 8);
+    // Aliases, nicknames and pseudonyms, plus the English Wikipedia title (without "(film)" etc.) if different.
+    const wt = r.title ? String(r.title.value).replace(/\s*\([^)]*\)\s*$/, "").trim() : "";
+    const aliases = [...new Set(String(r.aliases ? r.aliases.value : "").split("|").concat(wt).map((x) => x.trim()))].filter((a) => a && a.length <= 40 && nkey(a).length >= 2 && nkey(a) !== k).slice(0, 20);
     const a = { name, aliases, tier: 2, qid: qidOf(r.item.value), links: +r.links.value };
     if (r.title) a.title = String(r.title.value);
     A.push(a);
@@ -433,6 +435,33 @@ async function poolMap(items, n, fn) {
   await Promise.all(Array.from({ length: Math.min(n, items.length) }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
   return out;
 }
+// Other names from the wiki's redirects ("Ero-Sennin" -> Jiraiya, "Kakashi Sensei" -> Kakashi Hatake),
+// skipping any that is another answer's name. Best effort: a failed lookup just adds nothing.
+async function addRedirects(wiki, titles, A) {
+  const byName = new Map(A.map((a) => [nkey(a.name), a])), taken = new Set(A.flatMap((a) => [a.name, ...(a.aliases || [])].map(nkey)));
+  const strip = (t) => String(t).replace(/\s*\([^)]*\)\s*$/, "").trim();
+  const list = titles.map((x) => x[0]);
+  try {
+    await poolMap(Array.from({ length: Math.ceil(list.length / 50) }, (_, i) => list.slice(i * 50, i * 50 + 50)), 3, async (b) => {
+      let cont = {};
+      for (let i = 0; i < 6; i++) {
+        const d = await fapi(wiki, { action: "query", prop: "redirects", titles: b.join("|"), rdlimit: "max", rdnamespace: "0", ...cont });
+        for (const p of d.query?.pages || []) {
+          const a = byName.get(nkey(strip(p.title)).slice(0, 60)) || byName.get(nkey(strip(p.title).slice(0, 60)));
+          if (!a) continue;
+          for (const r of p.redirects || []) {
+            const n = strip(r.title), k = nkey(n);
+            if (!k || k.length < 3 || n.length > 40 || /[/#]/.test(n) || taken.has(k)) continue;
+            taken.add(k); if ((a.aliases = a.aliases || []).length < 20) a.aliases.push(n);
+          }
+        }
+        if (!d.continue) break;
+        cont = d.continue;
+      }
+    });
+  } catch { /* keep what we have */ }
+  return A;
+}
 const JUNK_TITLE = /\/|^(list|lists|timeline|gallery|history) of\b|\b(episode|chapter|volume) \d/i;
 const SMALL = new Set(["d", "no", "of", "the", "von", "de", "el", "la", "jr", "sr", "san", "sama", "kun", "chan"]);
 function fandomAnswers(titles, people = true) {
@@ -514,7 +543,7 @@ async function buildFandom(env, c) {
   if (f.rankWithin) { scope = new Set(); for (const n of [].concat(f.rankWithin)) { const r = await resolveCat(wiki, n); if (r) for (const t of (await catMembers(wiki, r.title)).keys()) scope.add(t); } }
   const links = byLen ? cand.map(() => 0) : await poolMap(cand, 3, async ([t]) => { let L = await linkFrom(wiki, t); if (!L) L = await linkFrom(wiki, t); if (!L) throw new Error(`couldn't count links for ${t} on ${wiki}.fandom.com`); return scope ? L.filter((x) => scope.has(x)).length * 10000 + Math.min(9999, L.length) : L.length; });
   const titles = cand.map(([t, len], i) => [t, len, links[i]]).sort((a, b) => b[2] - a[2] || b[1] - a[1]).slice(0, max);
-  const answers = applyOverrides(fandomAnswers(titles, f.people !== false), c);
+  const answers = applyOverrides(await addRedirects(wiki, titles, fandomAnswers(titles, f.people !== false)), c);
   const report = { at: today(), total: answers.length, wiki, cats: used, notes };
   if (answers.length < MIN_ANSWERS) throw new Error(`only ${answers.length} answers for "${c.text}" (needs ${MIN_ANSWERS})${notes.length ? "; " + notes.join("; ") : ""}`);
   return { answers, report, source: { type: "fandom", wiki, cats: used } };
@@ -774,4 +803,4 @@ async function buildTopicQuestion(env, spec) {
   return { answers, report, source: { type: "wikidata", cls: spec.cls, label: spec.clsLabel, rel: spec.rel, sub: spec.rel === "instance+sub", vpattern: spec.inner } };
 }
 
-export { sparql, addShortNames, MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };
+export { sparql, addRedirects, addShortNames, MIN_ANSWERS, hash, slug, nkey, norm, match, manualAnswers, applyOverrides, buildWikidata, buildFandom, buildYC, fandomCategories, planTopic, buildTopicQuestion, playtest };

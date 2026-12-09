@@ -66,22 +66,53 @@ export function lev(a, b, max = 3) {
 // Doubled letters never count ("Lufy"), the first letter must be right, and sequel numbers must match ("GTA VI" is not "GTA V").
 const tolOf = (x) => (x.length >= 15 ? 3 : x.length >= 10 ? 2 : x.length >= 6 ? 1 : 0);
 const sq = (z) => z.replace(/(.)\1+/g, "$1");
-const nums = (t) => norm(t).split(" ").map((w) => (/^\d+$/.test(w) ? w : /^(i{1,3}|iv|vi{0,3}|ix|x{1,3})$/.test(w) && w !== "i" ? "r" + w : "")).filter(Boolean).join(",");
+const nums = (t) => norm(t).split(" ").map((w) => (/^\d+$/.test(w) ? w : ROMAN[w] ? String(ROMAN[w]) : WORDN[w] != null ? String(WORDN[w]) : "")).filter(Boolean).join(",");
 const names = (a) => [a.name, ...(a.aliases || [])];
+// A looser form for one more exact check: "Rocky 2" = "Rocky II", "Tom and Jerry" = "Tom & Jerry", "Fifty Cent" = "50 Cent".
+const ROMAN = { ii: 2, iii: 3, iv: 4, v: 5, vi: 6, vii: 7, viii: 8, ix: 9, x: 10, xi: 11, xii: 12, xiii: 13, xiv: 14, xv: 15, xvi: 16 };
+const WORDN = { one: 1, two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12, thirteen: 13, fourteen: 14, fifteen: 15, sixteen: 16, seventeen: 17, eighteen: 18, nineteen: 19, twenty: 20, thirty: 30, forty: 40, fifty: 50, sixty: 60, seventy: 70, eighty: 80, ninety: 90, hundred: 100 };
+const canon = (t) => norm(t).split(" ").filter((w) => w && w !== "and" && w !== "n").map((w, i, all) => (ROMAN[w] && (i > 0 || all.length === 1) ? ROMAN[w] : WORDN[w] ?? w)).join("");
+const CANON = new WeakMap();
+// Initials of a name of 3+ words, with any number kept: "GTA 5", "CoD", "LoL", "NYC". Best-known answer wins a clash.
+const SMALLW = new Set(["of", "the", "and", "a", "an", "in", "on", "to", "for", "de", "la"]);
+function acronyms(raw) {
+  const w = norm(raw).split(" ").filter(Boolean), out = new Set();
+  const num = (x) => /^\d+$/.test(x) || ROMAN[x] || WORDN[x];
+  const words = w.filter((x) => !num(x)), tail = w.filter((x, i) => num(x) && i > 0).map((x) => String(ROMAN[x] || WORDN[x] || x)).join("");
+  if (words.length < 3 && !(words.length === 2 && tail)) return out;
+  out.add(words.map((x) => x[0]).join("") + tail);
+  const big = words.filter((x) => !SMALLW.has(x));
+  if (big.length >= 2) out.add(big.map((x) => x[0]).join("") + tail);
+  return out;
+}
+function canonExact(P, text) {
+  let m = CANON.get(P);
+  if (!m) {
+    m = { c: new Map(), a: new Map() };
+    const byR = (P.answers || []).slice().sort((x, y) => (x.r ?? 0.5) - (y.r ?? 0.5));
+    for (const a of byR) for (const raw of names(a)) {
+      const c = canon(raw); if (c && !m.c.has(c)) m.c.set(c, a);
+      for (const x of [raw, ...(raw.includes(":") ? raw.split(":") : [])].flatMap((y) => [...acronyms(y)])) if (x.length >= 3 && !m.a.has(x)) m.a.set(x, a);
+    }
+    CANON.set(P, m);
+  }
+  const c = canon(text);
+  return m.c.get(c) || (/^[a-z]{2,6}\d*$/.test(c) ? m.a.get(c) : null) || null;
+}
 
 // Matching order: exact, exact with the name order flipped ("Unohana Retsu"), then the closest answer within its typo allowance.
 export function match(P, text) {
   const k = key(text);
   if (!k) { const raw = String(text || "").trim(); return raw ? (P.answers || []).find((a) => names(a).includes(raw)) || null : null; }
   const w = norm(text).split(" "), r = w.length === 2 ? key(w[1] + " " + w[0]) : null;
-  return exact(P, k) || (r && exact(P, r)) || fuzzy(P, text, k) || (r && fuzzy(P, text, r)) || partial(P, text) || close(P, text) || null;
+  return exact(P, k) || (r && exact(P, r)) || canonExact(P, text) || fuzzy(P, text, k) || (r && fuzzy(P, text, r)) || partial(P, text) || close(P, text) || null;
 }
 // Part of a longer name counts as that name: "Naruto" is Naruto Uzumaki, "Madden" is a Madden NFL game.
 // When several answers contain it, the best-known one wins. Generic words on their own ("The", "King") don't count.
 const STOP = new Set("the of and a an in on at to for from by with man men woman king queen star war wars world game games new city team club united love life day night black white red blue green great super big little old high one two three first last north south east west saint san st de la le el los las del da di van von der mr mrs dr".split(" "));
 function partial(P, text) {
   const tw = norm(text).split(" ").filter(Boolean);
-  if (tw.join("").length < 4 || tw.every((w) => STOP.has(w))) return null;
+  if (tw.join("").length < 4 || (tw.every((w) => STOP.has(w)) && (tw.length < 2 || tw.join("").length < 7))) return null;
   let best = null, br = 9;
   for (const a of P.answers || []) {
     const ar = typeof a.r === "number" ? a.r : (R_OF_TIER[a.tier] ?? 0.45);

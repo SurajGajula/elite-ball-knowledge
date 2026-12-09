@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T05:42:54.122Z",
+ "built": "2026-12-09T06:09:13.119Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -27,7 +27,7 @@
    "id": "egyptian-gods",
    "status": "failed",
    "msg": "could not find a Wikidata class for Egyptian deity",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Monarchs",
@@ -852,14 +852,21 @@
    "topic": "Basketball",
    "id": "nba-p166-nba-rookie-of-the-year-aw",
    "status": "skipped",
-   "msg": "\"Name a basketball player who won the NBA Rookie of the Year Award\": same answers as \"Name an NBA Rookie of the Year\"",
+   "msg": "\"Name a basketball player who won the NBA Rookie of the Year Award\": same answers as \"Name an NBA Rookie of the Year\" (cached)",
    "at": "2026-12-09"
   },
   {
    "topic": "Video Game Characters",
    "id": "gamechars-p1441-digimon-new-century",
    "status": "skipped",
-   "msg": "\"Name a video game character from Digimon New Century\": same answers as \"Name a video game character from the Digimon universe\"",
+   "msg": "\"Name a video game character from Digimon New Century\": same answers as \"Name a video game character from the Digimon universe\" (cached)",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Mythology & Legend",
+   "id": "gods-p1080-norse-mythology",
+   "status": "skipped",
+   "msg": "\"Name a god from the Norse mythology\": same answers as \"Name a Norse god or goddess\"",
    "at": "2026-12-09"
   },
   {

@@ -1,5 +1,5 @@
 {
- "built": "2026-12-09T12:00:24.423Z",
+ "built": "2026-12-09T12:26:51.704Z",
  "entries": [
   {
    "topic": "Video Games",
@@ -90,21 +90,21 @@
    "id": "vaccines",
    "status": "failed",
    "msg": "only 0 answers for \"Name a vaccine\" (needs 20)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Health & Medicine",
    "id": "antidepressants",
    "status": "failed",
    "msg": "only 0 answers for \"Name an antidepressant\" (needs 20)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Health & Medicine",
    "id": "cancers",
    "status": "failed",
    "msg": "only 0 answers for \"Name a type of cancer\" (needs 20)",
-   "at": "2026-12-08"
+   "at": "2026-12-09"
   },
   {
    "topic": "Drinks",
@@ -492,13 +492,6 @@
    "at": "2026-12-04"
   },
   {
-   "topic": "Law",
-   "id": "law-main",
-   "status": "skipped",
-   "msg": "\"Name a Supreme Court case\": same answers as \"Name a Supreme Court case in the United States\" (cached)",
-   "at": "2026-12-08"
-  },
-  {
    "topic": "Jujutsu Kaisen",
    "id": "jjk-zenin",
    "status": "failed",
@@ -832,6 +825,13 @@
    "id": "gods-p31-hindu-deity",
    "status": "skipped",
    "msg": "\"Name a hindu deity\": same answers as \"Name a Hindu god or goddess\" (cached)",
+   "at": "2026-12-09"
+  },
+  {
+   "topic": "Law",
+   "id": "law-p17-united-states",
+   "status": "skipped",
+   "msg": "\"Name a Supreme Court case in the United States\": same answers as \"Name a Supreme Court case\"",
    "at": "2026-12-09"
   },
   {

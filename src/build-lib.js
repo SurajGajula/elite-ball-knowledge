@@ -876,7 +876,9 @@ async function buildTopicQuestion(env, spec) {
   // with a Wikipedia article is accepted (best known first, up to ANSWER_CAP).
   // A floor of 3 Wikipedia language editions keeps the lookup quick enough for the shared query service
   // (with no floor, big classes like "actor" time out) while still counting far more than the topic's bar.
-  const open = String(spec.inner).replace(/ \?(\w+) wikibase:sitelinks \?sl_\1 \. FILTER\(\?sl_\1 >= (\d+)\)/g, (m, v, n) => ` ?${v} wikibase:sitelinks ?sl_${v} . FILTER(?sl_${v} >= ${Math.min(3, +n)})`);
+  const open = String(spec.inner).replace(/ \?(\w+) wikibase:sitelinks \?sl_\1 \. FILTER\(\?sl_\1 >= (\d+)\)/g, (m, v, n) => ` ?${v} wikibase:sitelinks ?sl_${v} . FILTER(?sl_${v} >= ${spec.fam === "letter" ? +n : Math.min(3, +n)})`);
+  // ("Starts with a letter" questions keep the topic's bar: over all famous people or scientists the name test
+  // is too heavy for the query service, and a first letter is a wide enough net anyway.)
   const wp = await wikipediaRows(spec, open, await patternRows(open, 1, Math.min(ANSWER_CAP, spec.max || ANSWER_CAP)), 1);
   const rows = wp.rows;
   const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName, wp: { cats: wp.cats, added: wp.added, error: wp.error } };

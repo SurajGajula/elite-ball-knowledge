@@ -31,6 +31,7 @@ const PLANS = path.join(ROOT, "build", "plans.json"); // topic plans: build-time
 const prev = readJSON(path.join(OUT, "index.json"), { questions: [] });
 const prevQ = new Map(prev.questions.map((q) => [q.id, q]));
 const prevSkip = new Map((prev.skipped || []).map((q) => [q.id, q])); // questions dropped last time, and why
+const prevFail = new Map((prev.failed || []).map((q) => [q.id, q])); // questions that failed last time (not a busy service)
 const prevPlans = readJSON(PLANS, {});
 const now = Date.now(), fresh = (at) => !FORCE && at && now - Date.parse(at) < REFRESH_DAYS * 864e5;
 const today = new Date().toISOString().slice(0, 10);
@@ -78,7 +79,7 @@ if (process.env.REINDEX === "1") {
   process.exit(0);
 }
 
-const index = { v: today, built: new Date().toISOString(), minAnswers: MIN_ANSWERS, minQuestions: MIN_QUESTIONS, topics: [], questions: [], skipped: [] };
+const index = { v: today, built: new Date().toISOString(), minAnswers: MIN_ANSWERS, minQuestions: MIN_QUESTIONS, topics: [], questions: [], skipped: [], failed: [] };
 const plans = {};
 const keep = new Set();
 const considered = new Set(); // every question/topic id in the current content, for the log
@@ -140,10 +141,19 @@ const fandomLog = [];
 // A question that fails on a busy query service (429, 5xx, network) is tried once more at the end of the run,
 // more slowly. If it still fails, the last good version stays live instead of the question disappearing.
 const retryLater = [];
-function failed(topic, id, e, old, again) {
+// A real failure (no class found, too few answers) is remembered with the question's hash, so an unchanged
+// question isn't retried every run: those slow lookups were eating whole runs before anything else got built.
+function failed(topic, id, e, old, again, h) {
   const m = String(e.message || e);
   if (again && /\b(429|50\d)\b|fetch failed|timeout|aborted/i.test(m)) { retryLater.push(again); return; }
+  // A question whose lookup still times out on its second try is usually too heavy, not unlucky: rest it a day.
+  if (h) index.failed.push({ id, h, at: today, ts: Date.now(), msg: m, ...(/\b(429|50\d)\b|fetch failed|timeout|aborted/i.test(m) ? { soft: 1 } : {}) });
   note(topic, id, "failed", m + (reuse(old) ? " (kept the last good version)" : ""));
+}
+function reuseFail(topic, id, h, old) {
+  const f = prevFail.get(id);
+  if (!f || f.h !== h || !fresh(f.at) || (f.soft && Date.now() - (f.ts || 0) > 864e5)) return false;
+  index.failed.push(f); note(topic, id, "failed", f.msg + " (cached" + (reuse(old) ? ", kept the last good version)" : ")")); return true;
 }
 // Topics with nothing live yet go first, so a new topic doesn't wait behind several budget-limited runs.
 const hasLive = new Set(prev.questions.map((q) => q.topicId));
@@ -160,9 +170,9 @@ for (const t of buildOrder) {
     considered.add(q.id);
     // RANK_V: bump when the way answers are ranked changes, so those questions rebuild.
     const h = String(hash(JSON.stringify(q) + (q.fandom ? "|rank:links4" : "") + (q.yc ? "|yc:famous1" : "") + (q.wp || (JSON.stringify(q).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + (q.wikidata ? "|all3" : ""))), old = prevQ.get(q.id);
-    if (skipTopic || (FAST && !q.answers && !q.fandom && !q.yc)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); continue; }
+    if (skipTopic || (FAST && !q.answers && !q.fandom && !q.yc)) { reuse(old) || (prevSkip.has(q.id) && index.skipped.push(prevSkip.get(q.id))); if (prevFail.has(q.id)) index.failed.push(prevFail.get(q.id)); continue; }
     if (old && old.h === h && (q.answers || fresh(old.at)) && reuse(old)) continue;
-    if (!q.answers && reuseSkip(t.name, q.id, h)) continue;
+    if (!q.answers && (reuseSkip(t.name, q.id, h) || reuseFail(t.name, q.id, h, old))) continue;
     const run = async (last) => {
       if (overBudget()) { reuse(old); deferred++; return; }
       try {
@@ -183,7 +193,7 @@ for (const t of buildOrder) {
         save({ id: q.id, text: q.text, ...nt, topic: t.name, topicId: t.id, n, h, at: today, origin: "extra" },
           { id: q.id, text: q.text, ...nt, topic: t.name, topicId: t.id, answers: slim(built.answers), source: built.source, report: built.report });
         note(t.name, q.id, "built", `${n} answers`);
-      } catch (e) { failed(t.name, q.id, e, old, last ? null : () => run(true)); }
+      } catch (e) { failed(t.name, q.id, e, old, last ? null : () => run(true), h); }
     };
     jobs.push(() => run(false));
   }
@@ -199,7 +209,8 @@ for (const t of buildOrder) {
         note(t.name, "topic:" + t.id, "planned", `${p.specs.length} questions from ${p.anchor.label} (${p.anchor.id}, ${p.anchor.rel}, ${p.anchor.n} items)`);
       } catch (e) {
         note(t.name, "topic:" + t.id, "failed", String(e.message || e));
-        plan = prevPlans[t.id]; // keep last good plan, if any
+        // Keep the last good plan, if any; either way don't plan this unchanged topic again until it's stale.
+        plan = prevPlans[t.id] ? { ...prevPlans[t.id], h: ph, at: today } : { h: ph, at: today, anchor: null, specs: [] };
       }
     }
     if (plan) {
@@ -217,9 +228,9 @@ for (const t of buildOrder) {
         considered.add(id);
         const spec = { ...sp, ...(t.people ? { people: true } : {}), ...(t.remove ? { remove: t.remove } : {}), topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
         const h = String(hash(JSON.stringify(spec) + ((JSON.stringify(spec).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + "|all3")), old = prevQ.get(id);
-        if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); continue; }
+        if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); if (prevFail.has(id)) index.failed.push(prevFail.get(id)); continue; }
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;
-        if (reuseSkip(t.name, id, h)) continue;
+        if (reuseSkip(t.name, id, h) || reuseFail(t.name, id, h, old)) continue;
         const run = async (last) => {
           if (overBudget()) { reuse(old); deferred++; return; }
           try {
@@ -230,7 +241,7 @@ for (const t of buildOrder) {
             save({ id, text: sp.text, ...nt, topic: t.name, topicId: t.id, fam: sp.fam || "other", n, h, at: today, origin: "generated" },
               { id, text: sp.text, ...nt, topic: t.name, topicId: t.id, fam: sp.fam || "other", answers: slim(built.answers), source: built.source, report: built.report });
             note(t.name, id, "built", `${n} answers`);
-          } catch (e) { failed(t.name, id, e, old, last ? null : () => run(true)); }
+          } catch (e) { failed(t.name, id, e, old, last ? null : () => run(true), h); }
         };
         jobs.push(() => run(false));
       }

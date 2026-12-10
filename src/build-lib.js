@@ -169,7 +169,12 @@ async function sparqlLive(q) {
       let r;
       try {
         r = await fetch(ep.url, { method: "POST", headers: { Accept: "application/sparql-results+json", "Content-Type": "application/x-www-form-urlencoded", "User-Agent": UA }, body, signal: AbortSignal.timeout(90000) });
-      } catch (e) { last = String(e.message || e); await new Promise((ok) => setTimeout(ok, 3000 * (attempt + 1))); continue; }
+      } catch (e) {
+        last = String(e.message || e);
+        // Timed out: the same query will time out again here, so try the other engine instead of waiting again.
+        if (/timeout|aborted/i.test(last)) { last = "timeout (" + (ep.url.includes("qlever") ? "QLever" : "Wikidata") + ")"; break; }
+        await new Promise((ok) => setTimeout(ok, 3000 * (attempt + 1))); continue;
+      }
       if (r.ok) return (await r.json()).results.bindings;
       last = ep.url.includes("qlever") ? "QLever " + r.status : "Wikidata query failed (" + r.status + ")";
       if (r.status !== 429 && r.status < 500) break; // a bad query won't get better on retry; try the other engine

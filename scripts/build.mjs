@@ -145,7 +145,9 @@ const retryLater = [];
 // question isn't retried every run: those slow lookups were eating whole runs before anything else got built.
 function failed(topic, id, e, old, again, h) {
   const m = String(e.message || e);
-  if (again && /\b(429|50\d)\b|fetch failed|timeout|aborted/i.test(m)) { retryLater.push(again); return; }
+  // Rate limits and server errors get one more try at the end of the run. A query that timed out on both
+  // engines is too heavy right now: it goes straight to a day's rest below instead of costing more time.
+  if (again && /\b(429|50\d)\b|fetch failed/i.test(m) && !/timeout/i.test(m)) { retryLater.push(again); return; }
   // A question whose lookup still times out on its second try is usually too heavy, not unlucky: rest it a day.
   if (h) index.failed.push({ id, h, at: today, ts: Date.now(), msg: m, ...(/\b(429|50\d)\b|fetch failed|timeout|aborted/i.test(m) ? { soft: 1 } : {}) });
   note(topic, id, "failed", m + (reuse(old) ? " (kept the last good version)" : ""));

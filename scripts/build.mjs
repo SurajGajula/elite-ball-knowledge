@@ -141,13 +141,16 @@ const fandomLog = [];
 // A question that fails on a busy query service (429, 5xx, network) is tried once more at the end of the run,
 // more slowly. If it still fails, the last good version stays live instead of the question disappearing.
 const retryLater = [];
+// One question may take at most 4 minutes; past that it counts as a timeout (a day's rest), so a few heavy
+// questions can't use up a whole run.
+const deadline = (p, ms = 240e3) => Promise.race([p, new Promise((_, no) => setTimeout(() => no(new Error("timeout: lookup took over " + ms / 60e3 + " min")), ms).unref())]);
 // A real failure (no class found, too few answers) is remembered with the question's hash, so an unchanged
 // question isn't retried every run: those slow lookups were eating whole runs before anything else got built.
 function failed(topic, id, e, old, again, h) {
   const m = String(e.message || e);
   // Rate limits and server errors get one more try at the end of the run. A query that timed out on both
   // engines is too heavy right now: it goes straight to a day's rest below instead of costing more time.
-  if (again && /\b(429|50\d)\b|fetch failed/i.test(m) && !/timeout/i.test(m)) { retryLater.push(again); return; }
+  if (again && /\b(429|50\d)\b|fetch failed/i.test(m) && !/timeout/i.test(m)) { console.log(`[busy] ${topic} / ${id} - ${m.slice(0, 160)}`); retryLater.push(again); return; }
   // A question whose lookup still times out on its second try is usually too heavy, not unlucky: rest it a day.
   if (h) index.failed.push({ id, h, at: today, ts: Date.now(), msg: m, ...(/\b(429|50\d)\b|fetch failed|timeout|aborted/i.test(m) ? { soft: 1 } : {}) });
   note(topic, id, "failed", m + (reuse(old) ? " (kept the last good version)" : ""));
@@ -187,7 +190,7 @@ for (const t of buildOrder) {
           built = await buildFandom(env, q);
           fandomLog.push({ id: q.id, text: q.text, cats: built.report.cats, notes: built.report.notes, n: built.answers.length });
         } else {
-          built = await buildWikidata(env, q);
+          built = await deadline(buildWikidata(env, q));
         }
         const n = built.answers.length;
         if (n < MIN_ANSWERS) { skip(t.name, q.id, h, `only ${n} answers (needs ${MIN_ANSWERS})`); return; }
@@ -236,7 +239,7 @@ for (const t of buildOrder) {
         const run = async (last) => {
           if (overBudget()) { reuse(old); deferred++; return; }
           try {
-            const built = await buildTopicQuestion(env, spec);
+            const built = await deadline(buildTopicQuestion(env, spec));
             if (built.skipped) { skip(t.name, id, h, `"${sp.text}": ${built.skipped}`); return; }
             const n = built.answers.length;
             const nt = (t.notes || {})[sp.text] || sp.note ? { note: String((t.notes || {})[sp.text] || sp.note).slice(0, 140) } : {};

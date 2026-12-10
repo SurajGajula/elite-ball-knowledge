@@ -506,13 +506,16 @@ async function findWiki(label) {
   const pre = w.map((_, i) => w.slice(0, w.length - i).join(""));
   const cands = [...new Set([w.join(""), w.join("-"), w.filter((x) => !["the", "a", "an"].includes(x)).join(""), ...pre].filter((x) => x && FANDOM_OK.test(x)))];
   let found = null;
+  const tried = [];
   for (const c of cands) {
     try {
       const d = await fapi(c, { action: "query", meta: "siteinfo", siprop: "general" });
+      tried.push(c + ":" + (d.query?.general?.sitename || "?"));
       const name = nkey(String(d.query?.general?.sitename || "").replace(/\b(wiki|fandom)\b/gi, ""));
       if (name && (name.includes(want) || want.includes(name)) && Math.min(name.length, want.length) >= 4) { found = c; break; }
-    } catch { /* no such wiki */ }
+    } catch (e) { tried.push(c + ":" + String(e.message || e).slice(0, 60)); }
   }
+  findWiki.last = tried.join(", ");
   wikiCache.set(base, found);
   return found;
 }
@@ -527,7 +530,7 @@ async function fandomCharacters(label, max) {
     const r = await resolveCat(wiki, n).catch(() => null);
     if (r) for (const [t, l] of await catMembers(wiki, r.title, n === "Characters" ? 1 : 0)) m.set(t, l);
   }
-  if (!m.size) return null;
+  if (!m.size) { findWiki.last = (findWiki.last || "") + " | " + wiki + ": no character categories"; return null; }
   for (const n of ["Non-Canon Characters", "Non-canon characters", "Anime Only", "Filler characters", "Unnamed Characters"]) {
     const x = await resolveCat(wiki, n).catch(() => null);
     if (x) for (const t of (await catMembers(wiki, x.title)).keys()) m.delete(t);
@@ -879,6 +882,7 @@ async function buildTopicQuestion(env, spec) {
   if (work) {
     try {
       const fc = await fandomCharacters(work[1], ANSWER_CAP);
+      if (!fc) report.fandomMiss = { work: work[1], tried: findWiki.last || "" };
       if (fc) {
         const have = new Map(); for (const a of fb) for (const n of [a.name, ...(a.aliases || [])]) have.set(nkey(n), a);
         let added = 0;

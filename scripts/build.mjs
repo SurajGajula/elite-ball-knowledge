@@ -227,7 +227,7 @@ for (const t of buildOrder) {
         seen.add(id);
         considered.add(id);
         const spec = { ...sp, ...(t.people ? { people: true } : {}), ...(t.remove ? { remove: t.remove } : {}), topicId: t.id, topicName: t.name, cls: plan.anchor.id, clsLabel: plan.anchor.label, clsDesc: plan.anchor.desc, rel: plan.anchor.rel };
-        const h = String(hash(JSON.stringify(spec) + ((JSON.stringify(spec).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + "|all3")), old = prevQ.get(id);
+        const h = String(hash(JSON.stringify(spec) + ((JSON.stringify(spec).match(/P106/g) || []).length >= 2 ? "|wp2" : "") + "|all3" + (sp.fam === "characters" ? "|fc2" : ""))), old = prevQ.get(id);
         if (skipTopic || FAST) { reuse(old) || (prevSkip.has(id) && index.skipped.push(prevSkip.get(id))); if (prevFail.has(id)) index.failed.push(prevFail.get(id)); continue; }
         if (old && old.h === h && fresh(old.at) && reuse(old)) continue;
         if (reuseSkip(t.name, id, h) || reuseFail(t.name, id, h, old)) continue;

@@ -879,7 +879,15 @@ async function buildTopicQuestion(env, spec) {
   const open = String(spec.inner).replace(/ \?(\w+) wikibase:sitelinks \?sl_\1 \. FILTER\(\?sl_\1 >= (\d+)\)/g, (m, v, n) => ` ?${v} wikibase:sitelinks ?sl_${v} . FILTER(?sl_${v} >= ${spec.fam === "letter" ? +n : Math.min(3, +n)})`);
   // ("Starts with a letter" questions keep the topic's bar: over all famous people or scientists the name test
   // is too heavy for the query service, and a first letter is a wide enough net anyway.)
-  const wp = await wikipediaRows(spec, open, await patternRows(open, 1, Math.min(ANSWER_CAP, spec.max || ANSWER_CAP)), 1);
+  let wp;
+  const lm = spec.fam === "letter" && /^(.*?) \?item rdfs:label \?lb \. FILTER\(.*$/.exec(open);
+  if (lm) {
+    // First-letter questions: one lookup of the whole class (best known first; the same query, so cached, for
+    // every letter) filtered here, instead of a name test inside the query, which timed out on big classes.
+    const L = (/= "([A-Z])"\)\s*$/.exec(open) || [])[1];
+    const all = await patternRows(lm[1], 1, 6000);
+    wp = { rows: all.filter((r) => { const f = norm(String(r.label.value)).charAt(0).toUpperCase(); return L ? f === L : /[0-9]/.test(f); }) };
+  } else wp = await wikipediaRows(spec, open, await patternRows(open, 1, Math.min(ANSWER_CAP, spec.max || ANSWER_CAP)), 1);
   const rows = wp.rows;
   const report = { cls: spec.cls, clsLabel: spec.clsLabel, clsDesc: spec.clsDesc, rel: spec.rel, topic: spec.topicName, wp: { cats: wp.cats, added: wp.added, error: wp.error } };
   let fb = await finishBuild(env, rows, spec.text, !!spec.playtest, report);

@@ -9728,7 +9728,7 @@
      "id": "units",
      "text": "Name a unit of measurement",
      "wikidata": {
-      "pattern": "?item (wdt:P31|wdt:P279)+ {{unit of measurement}} ."
+      "pattern": "?item wdt:P31/wdt:P279* {{unit of measurement}} ."
      },
      "min": 20
     }

@@ -11,7 +11,12 @@ const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math
 let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800); }
 const ANS_T = 30, TIMES = [20, 30, 45, 60, 90], ROUNDS = [3, 5, 8, 10, 15], MIN_A = 20, MIN_Q = 20;
-const SITE = location.host || "eliteballknowledge.party";
+// Served from somewhere else (OpenGame), the game talks to its own server by full address, and links people
+// share point at the site, which plays the same rooms.
+const HOME = "https://eliteballknowledge.party";
+const API = window.EBK_API ?? (/(^|\.)eliteballknowledge\.party$|^localhost$|^127\.0\.0\.1$/.test(location.hostname) ? "" : HOME); // EBK_API: tests
+const ORIGIN = API || location.origin;
+const SITE = API ? "eliteballknowledge.party" : location.host || "eliteballknowledge.party";
 
 /* ---------- library ---------- */
 let prompts = [], topicsIdx = [], qcache = new Map(), stats = {}, dbReady = false, online = false;
@@ -20,12 +25,12 @@ const playable = () => prompts.filter((p) => (p.n ?? 0) >= MIN_A);
 function topicList() { return topicsIdx.filter((t) => t.questions >= MIN_Q).map((t) => [t.name, t.questions]).sort((a, b) => b[1] - a[1]); }
 async function loadQ(id) {
   if (qcache.has(id)) return qcache.get(id);
-  const r = await fetch("/data/q/" + encodeURIComponent(id) + ".json");
+  const r = await fetch(API + "/data/q/" + encodeURIComponent(id) + ".json");
   if (!r.ok) throw new Error("question " + r.status);
   const P = await r.json(); qcache.set(id, P); return P;
 }
 async function loadStats(ids) {
-  try { const r = await fetch("/api/stats?ids=" + ids.map(encodeURIComponent).join(",")); if (r.ok) Object.assign(stats, await r.json()); } catch { /* optional */ }
+  try { const r = await fetch(API + "/api/stats?ids=" + ids.map(encodeURIComponent).join(",")); if (r.ok) Object.assign(stats, await r.json()); } catch { /* optional */ }
 }
 
 /* ---------- connection to a room ---------- */
@@ -66,7 +71,7 @@ function connect(code, opts = {}) {
     const cid = opts.cid || (prev && prev.code === code ? prev.cid : newId());
     let ws = null, opened = false, settled = false, closed = false, retry = 0;
     const q = `cid=${cid}` + (opts.tv ? "&tv=1" : "") + (opts.create ? `&create=1&mode=${opts.mode || "party"}&code=${encodeURIComponent(opts.label || code.toUpperCase())}` : "");
-    const url = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/room/" + code + "?" + q;
+    const url = (API ? API.replace(/^https/, "wss") : (location.protocol === "https:" ? "wss://" : "ws://") + location.host) + "/api/room/" + code + "?" + q;
     const conn = { code, cid, mode: opts.mode || "party", tv: !!opts.tv,
       send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); },
       close() { closed = true; try { ws.close(); } catch { /* gone */ } } };
@@ -190,7 +195,7 @@ async function startGame(btn) {
   setTimeout(() => { btn.disabled = false; }, 3000);
 }
 async function loadPack(id) {
-  const r = await fetch("/api/packs/" + encodeURIComponent(id));
+  const r = await fetch(API + "/api/packs/" + encodeURIComponent(id));
   if (!r.ok) throw new Error(r.status === 404 ? "No pack with that code" : "Couldn't load that pack");
   const p = await r.json();
   p.questions.forEach((q, i) => qcache.set("pk-" + id + "-" + i, packQuestion("pk-" + id + "-" + i, q)));
@@ -375,7 +380,7 @@ function potScreen() {
 }
 /* ---------- TV mode ---------- */
 // A laptop or TV shows the game big while everyone plays on their phones: /#tv=CODE, or "Show on TV" in the lobby.
-const joinLink = (code) => location.origin + "/#join=" + code.toUpperCase();
+const joinLink = (code) => ORIGIN + "/#join=" + code.toUpperCase();
 function tvScreen() {
   const g = G(), code = S.code, ps = S.players;
   const people = `<div class="tvpeople">${ps.map((p) => `<span class="av ${p.on ? "" : "away"}${g.ph === "answer" && p.done ? " done" : ""}"><i style="background:${avc(p.id)}">${esc([...p.nick][0] || "?").toUpperCase()}</i>${esc(p.nick)}${g.ph === "answer" ? ` <small>${p.done ? "done" : p.n || ""}</small>` : ""}</span>`).join("") || '<span class="note">Waiting for players…</span>'}</div>`;
@@ -474,13 +479,13 @@ function rankedScreen() {
 }
 const seasonName = (k) => { const [y, mo] = String(k || "").split("-"); return mo ? new Date(Date.UTC(+y, +mo - 1, 15)).toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" }) : ""; };
 async function rkLoad() {
-  try { const [a, b] = await Promise.all([fetch("/api/ranked/me?pid=" + PID).then((r) => r.json()), fetch("/api/ranked/top").then((r) => r.json())]); if (rk) { rk.me = a; rk.top = b; render(); } } catch { if (rk) { rk.top = []; render(); } }
+  try { const [a, b] = await Promise.all([fetch(API + "/api/ranked/me?pid=" + PID).then((r) => r.json()), fetch(API + "/api/ranked/top").then((r) => r.json())]); if (rk) { rk.me = a; rk.top = b; render(); } } catch { if (rk) { rk.top = []; render(); } }
 }
 async function rkQueue() {
   rk = { ...(rk || {}), ph: "queue", since: Date.now() }; render();
   while (rk && rk.ph === "queue") {
     try {
-      const r = await fetch("/api/ranked/queue", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pid: PID, nick }) }).then((x) => x.json());
+      const r = await fetch(API + "/api/ranked/queue", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pid: PID, nick }) }).then((x) => x.json());
       if (!rk || rk.ph !== "queue") break;
       if (r.code) { rk = null; SND.play(4); await enter(r.code, { cid: PID, mode: "duel" }); return; }
       rk.n = r.n || 1;
@@ -488,8 +493,8 @@ async function rkQueue() {
     await new Promise((ok) => setTimeout(ok, 2000));
   }
 }
-function rkCancel() { if (rk) rk.ph = "menu"; fetch("/api/ranked/leave", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pid: PID }) }).catch(() => {}); render(); }
-const duelLink = () => location.origin + "/#duel=" + S.code;
+function rkCancel() { if (rk) rk.ph = "menu"; fetch(API + "/api/ranked/leave", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pid: PID }) }).catch(() => {}); render(); }
+const duelLink = () => ORIGIN + "/#duel=" + S.code;
 function duelScreen() {
   const g = G(), d = g.duel, ranked = !!g.ranked, who = (id) => (id === C.cid ? "You" : esc(S.players.find((x) => x.id === id)?.nick || "Opponent"));
   const opp = () => S.players.find((x) => x.id !== C.cid);
@@ -666,7 +671,7 @@ $("#stage").addEventListener("click", async (e) => {
   }
   if (a === "ranked") { if (!online) { toast("Can't reach the game server right now"); return; } rk = { ph: "menu" }; sig = ""; render(); rkLoad(); return; }
   if (a === "rkback") { rk = null; render(); return; }
-  if (a === "profile") { const n = $("#nick"); if (n && n.value.trim()) { nick = n.value.trim().slice(0, 16); LS.set("dc-nick", nick); } prof = { me: null }; sig = ""; render(); fetch("/api/ranked/me?pid=" + PID).then((r) => r.json()).then((m) => { if (prof) { prof.me = m; render(); } }).catch(() => {}); return; }
+  if (a === "profile") { const n = $("#nick"); if (n && n.value.trim()) { nick = n.value.trim().slice(0, 16); LS.set("dc-nick", nick); } prof = { me: null }; sig = ""; render(); fetch(API + "/api/ranked/me?pid=" + PID).then((r) => r.json()).then((m) => { if (prof) { prof.me = m; render(); } }).catch(() => {}); return; }
   if (a === "profback") { prof = null; render(); return; }
   if (a === "xfer") { prof.move = true; render(); return; }
   if (a === "xferuse") {
@@ -680,13 +685,13 @@ $("#stage").addEventListener("click", async (e) => {
   if (a === "rkcancel") { rkCancel(); return; }
   if (a === "rkbot") {
     if (rk) rk.ph = "menu";
-    try { const r = await fetch("/api/ranked/bot", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pid: PID, nick }) }).then((x) => x.json()); if (r.code) { rk = null; await enter(r.code, { cid: PID, mode: "duel" }); return; } } catch { /* fall through */ }
+    try { const r = await fetch(API + "/api/ranked/bot", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pid: PID, nick }) }).then((x) => x.json()); if (r.code) { rk = null; await enter(r.code, { cid: PID, mode: "duel" }); return; } } catch { /* fall through */ }
     toast("Couldn't start a bot game"); render(); return;
   }
   if (a === "rkfriend") { rk = null; await enter("d" + newId().slice(0, 11), { create: true, mode: "duel", cid: PID }); return; }
   if (a === "rkagain") { if (C) C.close(); C = null; S = null; LS.del("ebk-last"); rk = { ph: "menu" }; rkLoad(); rkQueue(); return; }
   if (a === "duelshare") { share(`Duel me on Elite Ball Knowledge: ${duelLink()}`); return; }
-  if (a === "tvmode") { window.open(location.origin + "/#tv=" + S.code, "_blank"); return; }
+  if (a === "tvmode") { window.open(ORIGIN + "/#tv=" + S.code, "_blank"); return; }
   if (a === "hint") {
     // The next best-known answer you haven't given yet: its first letter and length.
     const P = qcache.get(G().q); if (!P) return;
@@ -759,9 +764,9 @@ function makeView() {
     if (!questions.length || bad) { toast(bad && !bad.text ? "Every question needs its text" : "Each question needs at least 5 answers"); return; }
     const btn = e.submitter; if (btn) btn.disabled = true;
     try {
-      const r = await fetch("/api/packs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: $("#mkName").value, questions }) });
+      const r = await fetch(API + "/api/packs", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ name: $("#mkName").value, questions }) });
       const j = await r.json(); if (!r.ok) throw new Error(j.error || "Couldn't save the pack");
-      const link = location.origin + "/#pack=" + j.id;
+      const link = ORIGIN + "/#pack=" + j.id;
       $("#makeF").classList.add("hide"); $("#mkDone").classList.remove("hide");
       $("#mkDone").innerHTML = `<div class="code">${[...j.id.toUpperCase()].map((c) => `<span class="tile">${esc(c)}</span>`).join("")}</div>
    <p class="note">${j.questions} question${j.questions === 1 ? "" : "s"}</p><div class="stack2" style="width:100%;max-width:340px;margin:0 auto"><button id="mkShare">Share link</button><a class="btn ghost" href="#pack=${esc(j.id)}">Play it</a></div>`;
@@ -808,17 +813,17 @@ const sndB = $("#sndB"); const setSnd = () => { sndB.setAttribute("aria-pressed"
   let ask = null;
   addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; ib?.classList.remove("hide"); });
   if (ib) ib.onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice.catch(() => {}); ask = null; ib.classList.add("hide"); };
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
+  if (!API && "serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
 }
 sndB.onclick = () => { SND.on = !SND.on; LS.set("ebk-sound", SND.on ? "1" : "0"); setSnd(); if (SND.on) SND.play(1); };
 
 /* ---------- boot ---------- */
-async function loadIndex() { const r = await fetch("/data/index.json", { cache: "no-cache" }); if (!r.ok) throw new Error("index " + r.status); const d = await r.json(); topicsIdx = d.topics || []; prompts = (d.questions || []).slice(); dbReady = true; }
+async function loadIndex() { const r = await fetch(API + "/data/index.json", { cache: "no-cache" }); if (!r.ok) throw new Error("index " + r.status); const d = await r.json(); topicsIdx = d.topics || []; prompts = (d.questions || []).slice(); dbReady = true; }
 (async () => {
   route();
   try { await loadIndex(); } catch { dbReady = true; }
-  try { const r = await fetch("/api/whoami"); online = r.ok; } catch { online = false; }
-  try { const r = await fetch("/api/daily"); if (r.ok) dailyInfo = await r.json(); } catch { /* optional */ }
+  try { const r = await fetch(API + "/api/whoami"); online = r.ok; } catch { online = false; }
+  try { const r = await fetch(API + "/api/daily"); if (r.ok) dailyInfo = await r.json(); } catch { /* optional */ }
   render();
   const l = lastGame(); if (l && l.mode === "party" && !C && /[?&]rejoin=1/.test(location.search)) enter(l.code, { cid: l.cid });
 })();

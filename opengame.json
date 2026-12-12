@@ -1,0 +1,14 @@
+{
+  "$schema": "https://opengame.io/schema/opengame.json",
+  "title": "Elite Ball Knowledge",
+  "tagline": "auto",
+  "description": "auto",
+  "genre": "auto",
+  "kind": "game",
+  "build": {
+    "command": "node scripts/og-build.mjs",
+    "output": "og-dist"
+  },
+  "controls": "auto",
+  "players": "auto"
+}

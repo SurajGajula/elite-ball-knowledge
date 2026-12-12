@@ -5,3 +5,5 @@ dev/.build/
 dev/.state/
 build/raw-cache/
 public/data/
+og-dist/
+.opengame/

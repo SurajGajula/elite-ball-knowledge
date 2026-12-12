@@ -32,8 +32,22 @@ const BOTS = ["Rookie Bot", "Starter Bot", "All-Star Bot", "MVP Bot", "GOAT Bot"
 const ROOM = /^([a-z]{4}|[sd][a-z0-9]{11})$/;
 const PID = /^[a-z0-9]{10,16}$/;
 
+// The game also runs on OpenGame (another origin), so the public API and question library answer any origin.
+// Nothing here uses cookies or origin-based trust (ranked uploads are signed tokens), so this opens nothing new.
+const CORS = { "access-control-allow-origin": "*", "access-control-allow-methods": "GET, POST, OPTIONS", "access-control-allow-headers": "content-type", "access-control-max-age": "86400" };
 export default {
   async fetch(req, env, ctx) {
+    const p0 = new URL(req.url).pathname, open = p0.startsWith("/api/") || p0.startsWith("/data/");
+    if (open && req.method === "OPTIONS") return new Response(null, { status: 204, headers: CORS });
+    const res = await route(req, env, ctx);
+    if (!open || res.status === 101 || res.webSocket) return res;
+    const out = new Response(res.body, res);
+    for (const [k, v] of Object.entries(CORS)) out.headers.set(k, v);
+    return out;
+  },
+};
+async function route(req, env, ctx) {
+  {
     const url = new URL(req.url);
     const p = url.pathname;
     // Question library: from the Store (edge-cached briefly), else the static copy while it fills.
@@ -123,8 +137,8 @@ export default {
     } catch (e) {
       return J({ error: String((e && e.message) || e) }, e && e.status ? e.status : 500);
     }
-  },
-};
+  }
+}
 
 /* ---------------- Store: pick counts and suggestion queue (SQLite) ---------------- */
 export class Store extends DurableObject {

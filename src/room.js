@@ -453,7 +453,8 @@ export class GameRoom extends DurableObject {
   botPlan() {
     const s = this.s, d = s.g.duel;
     if (!s.bot || !d || d.turn !== "bot") { if (s.bot) s.botAt = null; return; }
-    const k = s.bot.skill, fail = 0.28 - 0.2 * k + 0.012 * Math.min(d.used.length, 25);
+    // Rarely stumped early in a rally, more often as it runs long; better bots hold out longer.
+    const k = s.bot.skill, fail = Math.min(0.6, 0.03 + 0.025 * d.used.length * (1.3 - k));
     const think = 1400 + Math.random() * Math.max(800, (Math.min(d.tt, 12) - 3) * 1000 * (1 - 0.4 * k));
     s.botAt = Math.random() < fail ? null : Date.now() + Math.min(think, d.tt * 1000 - 600);
   }

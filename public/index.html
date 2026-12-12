@@ -2,6 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Elite Ball Knowledge</title>
+<link rel="manifest" href="/manifest.webmanifest"><meta name="theme-color" content="#18181b"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="A party game for people with elite ball knowledge: name the answers nobody else thinks of. The rarer the answer, the more it scores.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" rel="stylesheet">
@@ -234,6 +235,11 @@ main{max-width:1120px}.scr:not(.two){width:100%;max-width:560px;margin:0 auto}
 .row3 small{font-size:11px;font-weight:600;opacity:.8}
 .tsearch{width:100%;margin:0 0 8px;box-sizing:border-box}
 .side .grp{margin:12px 0 6px}
+/* Settings, reduce motion */
+.settings{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:8px 0 12px}
+.settings label{display:flex;gap:8px;align-items:center;font-weight:600;white-space:nowrap}
+.settings input[type=checkbox]{width:20px!important;height:20px!important;min-height:0!important;padding:0!important;flex:none;margin:0;accent-color:var(--ink)}
+html.calm *,html.calm *::before,html.calm *::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}
 /* TV mode */
 html.tvmode header{display:none}html.tvmode main{max-width:1500px}
 html.tvmode .scr.tv{max-width:none!important;width:100%}
@@ -289,6 +295,7 @@ button.duelb{background:var(--ink);color:var(--bg)}
 <dialog id="help"><h2>How to play</h2><p style="margin:0">Name as many answers as you can. Rarer answers score more.</p>
 <div class="tiers"><div class="r0">Casual<b>10</b></div><div class="r1">Fan<b>25</b></div><div class="r2">Die-hard<b>50</b></div><div class="r3">Ball Knower<b>100</b></div><div class="r4">Elite<b>200</b></div></div>
 <ul><li>Typos are fine.</li><li>Shared answers are jinxed: half points, halving again per extra player.</li><li>Hot potato: take turns answering. Run out of time and you lose a life; rare answers fill your bar for an extra one.</li><li>Ranked 1v1: take turns on one question, first to 3 rallies. A rarer answer gives your opponent less time.</li></ul>
+<div class="settings"><label><input type="checkbox" id="setHaptics"> Vibration</label><label><input type="checkbox" id="setCalm"> Reduce motion</label><button type="button" class="ghost sm hide" id="installB">Install the app</button></div>
 <form method="dialog"><button style="width:100%">Got it</button></form></dialog>
 <main>
 <section id="play"><div id="stage"></div></section>

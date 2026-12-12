@@ -42,7 +42,7 @@ const TOPIC_GROUPS = [
   ["Study", ["Science", "Space & Astronomy", "Computer Science", "Math & Numbers", "The Human Body", "Health & Medicine", "Psychology", "History", "Ancient World", "Middle Ages", "War & Military", "Monarchs", "Explorers", "Politicians", "Government", "Law", "Philosophers", "Theology", "Religion & Belief", "Saints", "Mythology & Legend", "Books & Literature", "Writers", "Words & Language", "Painters", "Art & Architecture"]],
   ["Everyday", ["Food", "Drinks", "Animals", "Nature", "Geography", "Countries of the World", "Travel & Transport", "Cars", "Brands & Business", "Fashion & Style", "Famous People", "Tech & Internet", "Startups", "Big Tech"]],
 ];
-let topicQ = "", hintN = 0;
+let topicQ = "", hintN = 0, lastTick = 0;
 let myAns = [], myLock = false, ansR = -1, justAdded = -1, showAll = false, pickTopics = null, hostPack = null, gameTiers = [], lastRevealR = -1;
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
 // A lasting player id for ranked duels (the rating is kept under it). Per-game ids stay separate.
@@ -81,7 +81,7 @@ function connect(code, opts = {}) {
         else if (m.t === "mine") { if (m.r === G()?.r) { myAns = m.l.slice(); myMiss = (m.x || []).slice(); myLock = !!m.lock; ansR = m.r; render(); } }
         else if (m.t === "need") sendHostCopies(m.ids);
         else if (m.t === "error") toast(m.msg);
-        else if (m.t === "nope") { fb(m.why === "used" ? `${m.name} was already said` : `“${m.text}” isn't on the list`, m.why === "used" ? "dup" : "bad"); if (m.why !== "used") SND.play(-1); const i = $("#ans"); if (i) i.select(); }
+        else if (m.t === "nope") { buzz(35); fb(m.why === "used" ? `${m.name} was already said` : `“${m.text}” isn't on the list`, m.why === "used" ? "dup" : "bad"); if (m.why !== "used") SND.play(-1); const i = $("#ans"); if (i) i.select(); }
         else if (m.t === "reported") { reported.add(G().r + "|" + m.text); sig = ""; render(); }
       };
       ws.onclose = (e) => {
@@ -119,7 +119,7 @@ function onState(m) {
   if (g.duel) {
     const d = g.duel, lk = d.last ? d.rally + "|" + d.used.length : "", ok = d.out ? "o" + d.rally : "";
     if (lk && lk !== potSeen.dlast) { potSeen.dlast = lk; SND.play(d.last.tier); }
-    if (ok && ok !== potSeen.dout) { potSeen.dout = ok; SND.play(d.out.id === C?.cid ? -1 : 4); }
+    if (ok && ok !== potSeen.dout) { potSeen.dout = ok; SND.play(d.out.id === C?.cid ? -1 : 4); if (d.out.id === C?.cid) buzz([60, 40, 60]); }
   }
   if (C) LS.set("ebk-last", JSON.stringify({ code: C.code, cid: C.cid, mode: C.mode, at: Date.now() }));
   if (g.q && !qcache.has(g.q) && !g.q.startsWith("pk-")) loadQ(g.q).then(() => render()).catch(() => {});
@@ -584,6 +584,9 @@ function dyn() {
   if (fz && g.duel) { const d = g.duel, tot = d.used.length ? d.tt : d.tt + 4, w = Math.max(0, Math.min(1, duelLeft() / tot)); fz.firstElementChild.style.width = w * 100 + "%"; fz.classList.toggle("low", duelLeft() <= 3); }
   if (fz && g.pot) { const tot = (g.pot.used.length ? g.tt : g.tt + 4) || 10, w = Math.max(0, Math.min(1, potLeft() / tot)); fz.firstElementChild.style.width = w * 100 + "%"; fz.classList.toggle("low", potLeft() <= 3); }
   const tb = $("[data-dyn=tbar]"); if (tb && g.T) tb.firstElementChild.style.width = Math.max(0, Math.min(100, (left() / g.T) * 100)) + "%";
+  // A tick of vibration in the last 5 seconds of your turn or round.
+  { const sec = g.ph === "answer" && !myLock ? left() : g.ph === "duel" && g.duel?.turn === C.cid ? Math.ceil(duelLeft()) : g.ph === "pot" && g.pot?.turn === C.cid ? Math.ceil(potLeft()) : 0;
+    if (sec > 0 && sec <= 5 && sec !== lastTick) { lastTick = sec; buzz(12); } else if (sec > 5) lastTick = 0; }
   const t = $("[data-dyn=timer]"), lf = left();
   if (t) t.textContent = lf > 0 ? Math.floor(lf / 60) + ":" + String(lf % 60).padStart(2, "0") : "";
   const bar = $("[data-dyn=bar]");
@@ -630,7 +633,7 @@ function bindStage() {
       if (graceLeft() <= 0) { fb("Time's up", ""); return; }
       const P = qcache.get(G().q), m = P ? match(P, t) : null;
       const same = (x) => { const y = P && match(P, x); return m && y ? y === m : (norm(x) || x) === (norm(t) || t); };
-      if (P && !m) { fb(`“${t}” isn't on the list`, "bad"); SND.play(-1); i.select();
+      if (P && !m) { fb(`“${t}” isn't on the list`, "bad"); SND.play(-1); buzz(35); i.select();
         if (!myMiss.some((x) => norm(x) === norm(t)) && myMiss.length < 50) { myMiss.push(t); sendAns(); } // shown after the round under "Didn't count"
         return; }
       if (myAns.some(same)) { fb(m ? `You already have ${m.name}` : "Already added", "dup"); i.select(); return; }
@@ -794,6 +797,19 @@ async function route() {
 window.addEventListener("hashchange", route);
 $("#tabPlay").onclick = () => { location.hash = "#play"; }; $("#tabMake").onclick = () => { location.hash = "#make"; }; $("#helpB").onclick = () => $("#help").showModal();
 const sndB = $("#sndB"); const setSnd = () => { sndB.setAttribute("aria-pressed", SND.on); sndB.setAttribute("aria-label", SND.on ? "Sound on" : "Sound off"); }; setSnd();
+// Settings in the help dialog: vibration, reduce motion (defaults to the phone's own setting), install.
+{
+  const calm = () => { const v = LS.get("ebk-motion"); return v ? v === "reduce" : matchMedia("(prefers-reduced-motion: reduce)").matches; };
+  const apply = () => document.documentElement.classList.toggle("calm", calm());
+  apply();
+  const h = $("#setHaptics"), c = $("#setCalm"), ib = $("#installB");
+  if (h) { h.checked = LS.get("ebk-haptics") !== "off"; h.onchange = () => { LS.set("ebk-haptics", h.checked ? "on" : "off"); if (h.checked) buzz(20); }; }
+  if (c) { c.checked = calm(); c.onchange = () => { LS.set("ebk-motion", c.checked ? "reduce" : "full"); apply(); }; }
+  let ask = null;
+  addEventListener("beforeinstallprompt", (e) => { e.preventDefault(); ask = e; ib?.classList.remove("hide"); });
+  if (ib) ib.onclick = async () => { if (!ask) return; ask.prompt(); await ask.userChoice.catch(() => {}); ask = null; ib.classList.add("hide"); };
+  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("/sw.js").catch(() => {});
+}
 sndB.onclick = () => { SND.on = !SND.on; LS.set("ebk-sound", SND.on ? "1" : "0"); setSnd(); if (SND.on) SND.play(1); };
 
 /* ---------- boot ---------- */

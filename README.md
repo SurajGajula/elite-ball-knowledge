@@ -151,4 +151,26 @@ down to 6s after an Elite one. First turn alternates; questions are hand-picked 
   lasting player id (`ebk-pid` in the browser). Leaving, or being gone 45s mid-match, is a loss; an opponent who
   never connects cancels the match. `GET /api/ranked/me?pid=`, `GET /api/ranked/top`.
 - "Challenge a friend" makes an unranked duel with a share link (`/#duel=<code>`).
-- Test: `node dev/test/duel.mjs`.
+- Bot: after 15 s in the queue, "Play a bot instead" (`POST /api/ranked/bot`): a bot at your rating, named for
+  your tier, that answers on its turn (rarer answers more often the better it is). Counts half.
+- Ratings show under both names in the match; win streaks; monthly seasons (`YYYY-MM`): a new month moves your
+  rating halfway back to 1000 and keeps a badge of last season's best tier. The leaderboard is this season's.
+- Test: `node dev/test/duel.mjs`, `node dev/test/season.mjs`.
+
+## Parties: TV mode, join links, reactions
+
+- "Show on a TV or laptop" (host, in the lobby) opens `/#tv=CODE`: a spectator screen (not a player) with a QR
+  code to join, the question and timer in big type, who's done, the podium and scores. QR codes come from
+  `public/qr.js` (a small encoder, byte mode, level M).
+- `/#join=CODE` joins straight in (or asks for a name first).
+- Emoji reactions during the reveal float up on everyone's screen (about one a second per player).
+
+## Your profile and the app
+
+- Profile (home, "Your profile"): ranked rating and trend, daily streak and the last 7 dailies, best Elite and
+  Ball Knower picks, favourite topics. Kept in the browser, except the rating.
+- Transfer code: your player id, shown on the profile; entering it on another device brings your rating, record
+  and season badges there.
+- Daily results share as an image (where the phone supports sharing files), else as text.
+- Installable (manifest + `public/sw.js`, which keeps the app's own files so it opens offline). Settings in the
+  help dialog: vibration, reduce motion (defaults to the phone's setting).

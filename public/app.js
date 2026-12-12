@@ -4,7 +4,8 @@ import { norm, key, clean, RT, tiersOf, rarity, match, near, MAX_ANS, packQuesti
 
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const LS = { get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }, del(k) { try { localStorage.removeItem(k); } catch { /* fine */ } } };
+const LS = { get(k) { try { return localStorage.getItem(k) || ""; } catch { return ""; } }, set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }, del(k) { try { localStorage.removeItem(k); } catch { /* fine */ } },
+  json(k) { try { return JSON.parse(localStorage.getItem(k) || "null"); } catch { return null; } }, setJson(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* private mode */ } } };
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 let toastT;
 function toast(m) { const t = $("#toast"); t.textContent = m; t.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("on"), 2800); }
@@ -32,6 +33,15 @@ let C = null, S = null, off = 0;
 let nick = LS.get("dc-nick");
 let reported = new Set(), revTab = "", potSeen = {};
 let myMiss = [];
+// Topic groups for the lobby picker (any topic not listed shows under "More").
+const TOPIC_GROUPS = [
+  ["Sports", ["Sports", "Basketball", "Soccer Players", "NFL", "MMA", "Formula 1"]],
+  ["Screen & music", ["Movies", "TV Shows", "Sitcoms", "Actors", "Musicals", "Disney Channel", "Horror & Halloween", "Music", "Singers", "Rappers", "Taylor Swift", "K-pop"]],
+  ["Anime & games", ["Anime", "Video Games", "Video Game Characters", "Game Rosters", "Pokémon", "Minecraft", "One Piece", "Naruto", "Bleach", "Hunter x Hunter", "Jujutsu Kaisen", "Visual Novels", "Comics & Superheroes", "Harry Potter", "Brainrot"]],
+  ["Study", ["Science", "Space & Astronomy", "Computer Science", "Math & Numbers", "The Human Body", "Health & Medicine", "Psychology", "History", "Ancient World", "Middle Ages", "War & Military", "Monarchs", "Explorers", "Politicians", "Government", "Law", "Philosophers", "Theology", "Religion & Belief", "Saints", "Mythology & Legend", "Books & Literature", "Writers", "Words & Language", "Painters", "Art & Architecture"]],
+  ["Everyday", ["Food", "Drinks", "Animals", "Nature", "Geography", "Countries of the World", "Travel & Transport", "Cars", "Brands & Business", "Fashion & Style", "Famous People", "Tech & Internet", "Startups", "Big Tech"]],
+];
+let topicQ = "", hintN = 0;
 let myAns = [], myLock = false, ansR = -1, justAdded = -1, showAll = false, pickTopics = null, hostPack = null, gameTiers = [], lastRevealR = -1;
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
 // A lasting player id for ranked duels (the rating is kept under it). Per-game ids stay separate.
@@ -162,6 +172,7 @@ async function startGame(btn) {
   if (hostPack) ids = shuffle(hostPack.questions.map((_, i) => "pk-" + hostPack.id + "-" + i)).slice(0, S.mode !== "daily" && prefGame() === "potato" ? 15 : prefR());
   else {
     const sel = pickTopics && pickTopics.size ? pickTopics : null;
+    if (sel) LS.setJson("ebk-recent", [...sel, ...(LS.json("ebk-recent") || []).filter((n) => !sel.has(n))].slice(0, 12));
     const pool = playable().filter((p) => !sel || sel.has(topicOf(p)));
     if (!pool.length) { toast(sel ? "No questions in those topics yet." : "Still loading questions…"); return; }
     ids = pickRounds(pool, S.mode !== "daily" && prefGame() === "potato" ? 15 : prefR()).map((p) => p.id);
@@ -223,12 +234,12 @@ function screen() {
  ${host ? lobbySettings() : ""}
  ${host && !hostPack ? `<div class="join"><input id="packCode" maxlength="6" placeholder="PACK CODE" aria-label="Pack code" autocomplete="off"><button class="ghost" type="button" data-act="usepack">Use pack</button></div>` : ""}
  <div class="foot">${host ? '<button data-act="start">Start</button>' : '<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>'}<button class="ghost sm" data-act="leave">Leave</button></div></div>
- <div class="side"><div class="scroll">${host ? (hostPack ? `<div class="chips"><span class="chip on">${esc(hostPack.name)} <small>${hostPack.questions.length}</small></span><button type="button" class="chip" data-act="unpack">Use topics</button></div>` : `<div class="chips" data-dyn="topics"></div>`) : topics}</div></div></div>` };
+ <div class="side"><div class="scroll">${host ? (hostPack ? `<div class="chips"><span class="chip on">${esc(hostPack.name)} <small>${hostPack.questions.length}</small></span><button type="button" class="chip" data-act="unpack">Use topics</button></div>` : `<input id="topicQ" class="tsearch" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off" value="${esc(topicQ)}"><div data-dyn="topics"></div>`) : topics}</div></div></div>` };
   }
   if (g.ph === "answer") return { sig: "ans" + g.r, html: `<form id="ansF" class="scr two"><div class="main"><div class="prompt"><div class="meta"><span>${S.mode === "daily" ? "Daily #" + (g.daily?.n || "") : `${g.r}/${g.R}`}</span><span data-dyn="locks"></span><span class="timer" data-dyn="timer"></span></div><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}<div class="bar" data-dyn="bar"><i style="width:100%"></i></div></div>
  <div><div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="Type an answer" aria-label="Add an answer"><button id="addB">Add</button></div>
  <p class="fb" id="fb" role="status" aria-live="polite"></p></div>
- <div class="foot"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button></div></div>
+ <div class="foot"><button type="button" class="ghost" id="doneB" data-act="done">I'm done</button>${S.mode === "solo" ? '<button type="button" class="ghost sm" data-act="hint" data-dyn="hintb" hidden>Hint</button>' : ""}</div></div>
  <div class="side"><div class="scroll"><div class="mine" data-dyn="mine"></div></div></div></form>` };
   if (g.ph === "scoring") return { sig: "scoring" + g.r, html: `<div class="scr mid center"><h2>${esc(g.p)}</h2><p class="note">Scoring…</p></div>` };
   if (g.pot && (g.ph === "pot" || g.ph === "boom" || g.ph === "final")) return potScreen();
@@ -245,6 +256,22 @@ function lobbySettings() {
  <div class="seg" aria-label="Time per round">${TIMES.map((n) => `<button type="button" data-time="${n}" aria-pressed="${n === prefT()}">${n}s</button>`).join("")}</div>`;
 }
 
+// Daily streak, kept in this browser (and in your profile).
+function dailyStreak() {
+  const h = LS.json("ebk-dailyhist") || {}, n = dailyInfo ? dailyInfo.n : 0; let k = 0;
+  for (let i = h[n] ? n : n - 1; i > 0 && h[i]; i--) k++;
+  return k;
+}
+const streakTxt = () => { const k = dailyStreak(); return k >= 2 ? ` · ${k}-day streak` : ""; };
+// Records things for your profile page (kept in this browser; see profile()).
+function profileNote(ev) {
+  const p = LS.json("ebk-profile") || { games: 0, best: [], topics: {}, rating: [] };
+  if (ev.pick && ev.pick.tier >= 3) { p.best = [ev.pick, ...p.best.filter((x) => x.name !== ev.pick.name)].sort((a, b) => b.tier - a.tier).slice(0, 12); }
+  if (ev.topic) p.topics[ev.topic] = (p.topics[ev.topic] || 0) + 1;
+  if (ev.game) p.games++;
+  if (ev.rating) { p.rating.push([Date.now(), ev.rating]); p.rating = p.rating.slice(-60); }
+  LS.setJson("ebk-profile", p);
+}
 function home() {
   const last = lastGame(), dd = dailyDone();
   const rejoin = last && last.mode === "party" ? `<div class="card rejoin"><b>Game ${esc(last.code.toUpperCase())}</b><button data-act="rejoin">Rejoin</button></div>` : "";
@@ -252,11 +279,12 @@ function home() {
   return { sig: "home" + (last ? last.code : "") + (homePack ? homePack.id : "") + (dailyInfo ? dailyInfo.n : "") + (dd ? "d" : ""), html: `<div class="scr mid home">${logo()}
  <p class="lede">Name the answers nobody else thinks of.</p>${rejoin}${packCard}
  <div class="stack2"><input id="nick" maxlength="16" value="${esc(nick)}" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
- <button data-act="create">Host a game</button>
- <div class="join"><input id="code" maxlength="4" placeholder="CODE" aria-label="Game code" autocomplete="off"><button class="ghost" data-act="join">Join</button></div>
- <button class="duelb" data-act="ranked">Ranked 1v1</button>
- <button class="daily" data-act="daily">${dd ? `Daily #${dailyInfo.n} · ${dd.pts} pts` : `Daily challenge${dailyInfo ? " #" + dailyInfo.n : ""}`}</button>
- <button class="ghost" data-act="solo">Practice solo</button></div>
+ <p class="grp">With friends</p>
+ <button data-act="create">Host a game</button><div class="join"><input id="code" maxlength="4" placeholder="CODE" aria-label="Game code" autocomplete="off"><button class="ghost" data-act="join">Join</button></div>
+ <p class="grp">On your own</p>
+ <div class="row3"><button class="duelb" data-act="ranked">Ranked 1v1</button>
+ <button class="daily" data-act="daily">${dd ? `Daily #${dailyInfo.n}<small>${dd.pts} pts${streakTxt()}</small>` : `Daily${dailyInfo ? " #" + dailyInfo.n : ""}${streakTxt() ? `<small>${streakTxt().slice(3)}</small>` : ""}`}</button>
+ <button class="ghost" data-act="solo">Practice</button></div></div>
  <p class="note center" data-dyn="roomnote"></p></div>` };
 }
 
@@ -409,6 +437,7 @@ function dailyReveal() {
   const g = G(), r = (g.res || [])[0], pts = r ? r.pts : 0, tiers = r ? r.it.filter((x) => x[2] > 0).map((x) => +x[3][0]) : [];
   const d = g.daily || {};
   LS.set("ebk-daily", JSON.stringify({ date: d.date, n: d.n, pts, tiers, text: g.p, beat: d.beat ?? null, players: d.players ?? null }));
+  if (d.n) { const h = LS.json("ebk-dailyhist") || {}; if (!h[d.n]) { h[d.n] = pts; LS.setJson("ebk-dailyhist", h); profileNote({ daily: d.n, pts }); } }
   let k = 0;
   const tabs = [["mine", "Yours", r ? `<div class="achs">${r.it.filter((x) => x[3] !== "x").map((x) => achip(x, k++)).join("") || '<span class="note">Nothing scored</span>'}</div>` : ""], ["nc", "Didn't count", notCounted(g)]];
   return { sig: "dr" + d.n + (d.players || 0) + reported.size + revTab, html: `<div class="scr two"><div class="main"><div class="prompt sm"><div class="meta"><span>Daily #${d.n || ""}</span><span>${d.beat ? `Beat ${d.beat}%` : ""}</span></div><h2>${esc(g.p)}</h2></div>
@@ -440,7 +469,20 @@ function dyn() {
     const tl = topicList();
     if (!pickTopics && tl.length) { pickTopics = new Set((g.tp || []).filter((t) => tl.some(([n]) => n === t))); }
     const none = !(pickTopics && pickTopics.size);
-    const html = tl.length ? `<button type="button" class="chip ${none ? "on" : ""}" data-topic="" aria-pressed="${none}">All topics</button>` + tl.map(([n, c]) => `<button type="button" class="chip ${pickTopics && pickTopics.has(n) ? "on" : ""}" data-topic="${esc(n)}" aria-pressed="${!!(pickTopics && pickTopics.has(n))}">${esc(n)} <small>${c}</small></button>`).join("") : '<span class="note">Loading topics…</span>';
+    const chip = ([n, c]) => `<button type="button" class="chip ${pickTopics && pickTopics.has(n) ? "on" : ""}" data-topic="${esc(n)}" aria-pressed="${!!(pickTopics && pickTopics.has(n))}">${esc(n)} <small>${c}</small></button>`;
+    const q = norm(topicQ), have = new Map(tl.map((x) => [x[0], x]));
+    let html;
+    if (q) {
+      const hit = tl.filter(([n]) => norm(n).split(" ").some((w) => w.startsWith(q)) || (q.length >= 4 && norm(n).includes(q)));
+      html = hit.length ? `<div class="chips">${hit.map(chip).join("")}</div>` : `<p class="note">No topic matches “${esc(topicQ)}”</p>`;
+    } else {
+      const recent = (LS.json("ebk-recent") || []).filter((n) => have.has(n)).slice(0, 8), placed = new Set();
+      const groups = [["Recent", recent], ...TOPIC_GROUPS.map(([g, ns]) => [g, ns.filter((n) => have.has(n))])];
+      groups.push(["More", tl.map(([n]) => n).filter((n) => !TOPIC_GROUPS.some(([, ns]) => ns.includes(n)))]);
+      html = `<div class="chips"><button type="button" class="chip ${none ? "on" : ""}" data-topic="" aria-pressed="${none}">All topics</button><button type="button" class="chip" data-act="surprise">Surprise me</button></div>` +
+        groups.filter(([, ns]) => ns.length).map(([g, ns]) => `<p class="grp">${g}</p><div class="chips">${ns.map((n) => chip(have.get(n))).join("")}</div>`).join("");
+    }
+    html = tl.length ? html : '<span class="note">Loading topics…</span>';
     if (tc.innerHTML !== html) tc.innerHTML = html;
   }
   const fz = $("[data-dyn=fuse]");
@@ -456,11 +498,12 @@ function dyn() {
     if (i && b && d) { i.disabled = myLock || myAns.length >= MAX_ANS; b.disabled = i.disabled;
       // At the buzzer, whatever is still in the box gets sent (the server accepts it for a moment after).
       if (lf <= 0 && buzzR !== g.r) { buzzR = g.r; if (clean(i.value).trim() && !i.disabled) { $("#ansF").requestSubmit(); } else fb("Time's up", ""); } d.textContent = myLock ? "Wait, add more" : "I'm done"; }
+    const hb = $("[data-dyn=hintb]"); if (hb) hb.hidden = g.T * 1000 - (g.end - (Date.now() + off)) < 15000;
     const mn = $("[data-dyn=mine]");
     if (mn) {
       const P = qcache.get(g.q), st = stats[g.q]; let tot = 0;
       const html = myAns.length ? myAns.map((tx, k) => { const m = P && match(P, tx); if (!m) return `<button type="button" class="mt" data-rm="${k}" aria-label="Remove ${esc(tx)}">${esc(tx)}<small>${P ? "not on the list" : "checking…"}</small></button>`;
-        const ti = rarity(m, st, P); tot += RT[ti].p; return `<button type="button" class="mt ${RT[ti].c}${k === justAdded ? " new" : ""}" data-rm="${k}" aria-label="Remove ${esc(m.name)}, ${RT[ti].n}, ${RT[ti].p} points">${esc(m.name)}<small>+${RT[ti].p} ${RT[ti].n}</small></button>`; }).join("") + `<span class="count">${myAns.length} answer${myAns.length === 1 ? "" : "s"}${tot ? `, up to <b>+${tot}</b>` : ""}</span>` : "";
+        const ti = rarity(m, st, P); tot += RT[ti].p; return `<button type="button" class="mt ${RT[ti].c}${k === justAdded ? " new" : ""}" data-rm="${k}" aria-label="Remove ${esc(m.name)}, ${RT[ti].n}, ${RT[ti].p} points">${esc(m.name)}<small>+${RT[ti].p} ${RT[ti].n}</small></button>`; }).join("") + `<span class="count">${myAns.length} answer${myAns.length === 1 ? "" : "s"}${tot ? `, up to <b>+${tot}</b>` : ""}${P ? ` · ${P.answers.length.toLocaleString()} possible` : ""}</span>` : (P ? `<span class="count">${P.answers.length.toLocaleString()} possible answers</span>` : "");
       if (mn.innerHTML !== html) mn.innerHTML = html;
     }
   }
@@ -528,6 +571,22 @@ $("#stage").addEventListener("click", async (e) => {
   if (a === "rkfriend") { rk = null; await enter("d" + newId().slice(0, 11), { create: true, mode: "duel", cid: PID }); return; }
   if (a === "rkagain") { if (C) C.close(); C = null; S = null; LS.del("ebk-last"); rk = { ph: "menu" }; rkLoad(); rkQueue(); return; }
   if (a === "duelshare") { share(`Duel me on Elite Ball Knowledge: ${duelLink()}`); return; }
+  if (a === "hint") {
+    // The next best-known answer you haven't given yet: its first letter and length.
+    const P = qcache.get(G().q); if (!P) return;
+    const given = new Set(myAns.map((t) => { const m = match(P, t); return m && m.name; }));
+    const left = P.answers.slice().sort((x, y) => (x.r ?? .5) - (y.r ?? .5)).filter((x) => !given.has(x.name));
+    const h = left[hintN++ % Math.max(1, Math.min(left.length, 5))]; if (!h) return;
+    const w = h.name.split(/\s+/);
+    fb(`Hint: starts with “${h.name[0].toUpperCase()}”, ${w.length > 1 ? w.length + " words" : h.name.length + " letters"}`, "");
+    $("#ans")?.focus();
+    return;
+  }
+  if (a === "surprise") {
+    const tl = topicList(); pickTopics = new Set();
+    while (pickTopics.size < Math.min(5, tl.length)) pickTopics.add(tl[Math.floor(Math.random() * tl.length)][0]);
+    sendSettings(); dyn(); toast([...pickTopics].join(", ")); return;
+  }
   if (a === "done") { myLock = !myLock; sendAns(); dyn(); if (!myLock) $("#ans")?.focus(); return; }
   if (a === "create" || a === "hostpack") {
     if (!online) { toast("Can't reach the game server right now"); return; }
@@ -629,4 +688,5 @@ async function loadIndex() { const r = await fetch("/data/index.json", { cache: 
   render();
   const l = lastGame(); if (l && l.mode === "party" && !C && /[?&]rejoin=1/.test(location.search)) enter(l.code, { cid: l.cid });
 })();
+document.addEventListener("input", (e) => { if (e.target.id === "topicQ") { topicQ = e.target.value; dyn(); } });
 window.__ebk = { get S() { return S; }, get C() { return C; } }; // for tests

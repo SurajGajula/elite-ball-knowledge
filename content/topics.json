@@ -23442,7 +23442,10 @@
        "Kazuha|Kaedehara Kazuha",
        "Ganyu",
        "Xiao",
-       "Nahida"
+       "Nahida",
+       "Aether",
+       "Lumine",
+       "Traveler"
       ],
       "2": [
        "Childe|Tartaglia",
@@ -23538,10 +23541,7 @@
        "Lauma",
        "Flins",
        "Aino",
-       "Nefer",
-       "Aether",
-       "Lumine",
-       "Traveler"
+       "Nefer"
       ]
      }
     },

@@ -38,6 +38,15 @@ export class GameRoom extends DurableObject {
   async fetch(req) {
     const u = new URL(req.url), cid = u.searchParams.get("cid") || "";
     if (!/^[a-z0-9]{10,16}$/.test(cid)) return new Response("bad client id", { status: 400 });
+    // TV mode: a screen that watches a party game (it isn't a player and sends nothing but nothing).
+    if (u.searchParams.get("tv") === "1") {
+      if (!this.s || this.s.mode !== "party") return new Response("no such room", { status: 404 });
+      const [c2, s2] = Object.values(new WebSocketPair());
+      this.ctx.acceptWebSocket(s2); s2.serializeAttachment({ id: "tv" + cid, tv: true });
+      this.sendTo(s2, this.view());
+      if (this.s.g.q && this.s.g.ph === "answer") this.sendTo(s2, await this.roundMsg());
+      return new Response(null, { status: 101, webSocket: c2 });
+    }
     const create = u.searchParams.get("create") === "1";
     if (!this.s) {
       if (!create) return new Response("no such room", { status: 404 });
@@ -63,7 +72,7 @@ export class GameRoom extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
   idOf(ws) { return (ws.deserializeAttachment() || {}).id; }
-  liveIds() { const out = new Set(); for (const w of this.ctx.getWebSockets()) if (w.readyState === 1) out.add(this.idOf(w)); if (this.s?.bot) out.add("bot"); return out; }
+  liveIds() { const out = new Set(); for (const w of this.ctx.getWebSockets()) if (w.readyState === 1 && !(w.deserializeAttachment() || {}).tv) out.add(this.idOf(w)); if (this.s?.bot) out.add("bot"); return out; }
   sendTo(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch { /* closed */ } }
   broadcast(msg) { const s = JSON.stringify(msg); for (const w of this.ctx.getWebSockets()) { try { w.send(s); } catch { /* closed */ } } }
   async save() { await this.ctx.storage.put("s", this.s); }
@@ -88,7 +97,7 @@ export class GameRoom extends DurableObject {
     if (typeof m !== "string" || m.length > 600000) return;
     let d; try { d = JSON.parse(m); } catch { return; }
     const cid = this.idOf(ws), s = this.s;
-    if (!cid || !s || !d || typeof d !== "object") return;
+    if (!cid || !s || !d || typeof d !== "object" || (ws.deserializeAttachment() || {}).tv) return;
     const g = s.g, isHost = cid === s.host, P = s.players[cid];
     switch (d.t) {
       case "hello": {
@@ -140,6 +149,14 @@ export class GameRoom extends DurableObject {
         if (!isHost || g.ph !== "reveal") return;
         if (g.r >= g.R) { g.ph = "final"; await this.push(); } else await this.nextRound();
         break;
+      }
+      // Emoji reactions during the reveal: passed to everyone (TV shows them big). About one a second each.
+      case "react": {
+        const e = ["😂", "🔥", "🧠", "😱", "👏", "💀"].includes(d.e) ? d.e : null, now = Date.now();
+        if (!e || !P || (this.reactAt = this.reactAt || {})[cid] > now - 800) return;
+        this.reactAt[cid] = now;
+        this.broadcast({ t: "react", id: cid, nick: P.nick, e });
+        return;
       }
       case "guess": {
         const text = clean(d.text).trim().slice(0, 40);
@@ -510,7 +527,7 @@ export class GameRoom extends DurableObject {
   }
   async gone(ws) {
     const s = this.s, id = this.idOf(ws);
-    if (!s || !id) return;
+    if (!s || !id || (ws.deserializeAttachment() || {}).tv) return;
     const live = new Set();
     for (const w of this.ctx.getWebSockets()) if (w !== ws && w.readyState === 1) live.add(this.idOf(w));
     if (live.has(id)) return;

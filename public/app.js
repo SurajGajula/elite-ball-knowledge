@@ -1,5 +1,6 @@
 // Elite Ball Knowledge, the browser side. The game itself runs on the room server (src/room.js);
 // this file shows it, scores your own answers instantly with the same rules (core.js), and sends what you do.
+import { qrSvg } from "./qr.js";
 import { norm, key, clean, RT, tiersOf, rarity, match, near, MAX_ANS, packQuestion } from "/core.js";
 
 const $ = (s) => document.querySelector(s);
@@ -64,18 +65,19 @@ function connect(code, opts = {}) {
     const prev = lastGame();
     const cid = opts.cid || (prev && prev.code === code ? prev.cid : newId());
     let ws = null, opened = false, settled = false, closed = false, retry = 0;
-    const q = `cid=${cid}` + (opts.create ? `&create=1&mode=${opts.mode || "party"}&code=${encodeURIComponent(opts.label || code.toUpperCase())}` : "");
+    const q = `cid=${cid}` + (opts.tv ? "&tv=1" : "") + (opts.create ? `&create=1&mode=${opts.mode || "party"}&code=${encodeURIComponent(opts.label || code.toUpperCase())}` : "");
     const url = (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/api/room/" + code + "?" + q;
-    const conn = { code, cid, mode: opts.mode || "party",
+    const conn = { code, cid, mode: opts.mode || "party", tv: !!opts.tv,
       send(m) { if (ws && ws.readyState === 1) ws.send(JSON.stringify(m)); },
       close() { closed = true; try { ws.close(); } catch { /* gone */ } } };
     const open = () => {
       ws = new WebSocket(url);
-      ws.onopen = () => { opened = true; retry = 0; conn.send({ t: "hello", nick: clean(nick).slice(0, 16) || "player" }); };
+      ws.onopen = () => { opened = true; retry = 0; if (!opts.tv) conn.send({ t: "hello", nick: clean(nick).slice(0, 16) || "player" }); };
       ws.onmessage = (e) => {
         let m; try { m = JSON.parse(e.data); } catch { return; }
         if (m.t === "state") { onState(m); if (!settled) { settled = true; res(conn); } }
         else if (m.t === "round") onRound(m);
+        else if (m.t === "react") floatReact(m);
         else if (m.t === "mine") { if (m.r === G()?.r) { myAns = m.l.slice(); myMiss = (m.x || []).slice(); myLock = !!m.lock; ansR = m.r; render(); } }
         else if (m.t === "need") sendHostCopies(m.ids);
         else if (m.t === "error") toast(m.msg);
@@ -228,6 +230,7 @@ function screen() {
   const g = G();
   if (!S) return { sig: "wait", html: `<div class="scr mid center"><h2>Joining…</h2></div>` };
   const host = amHost(), solo = S.mode !== "party";
+  if (C.tv) return tvScreen();
   if (S.mode === "duel") return duelScreen();
   if (g.ph === "lobby") {
     if (S.mode === "daily") return { sig: "dl", html: `<div class="scr mid center"><h2>Today's question</h2></div>` };
@@ -236,6 +239,7 @@ function screen() {
  ${solo ? `<h2 class="center">Solo practice</h2>` : `<div class="center"><div class="code" aria-label="Game code ${esc(S.code)}">${[...S.code].map((c) => `<span class="tile">${esc(c)}</span>`).join("")}</div><p class="note" style="margin:0">Join at ${esc(SITE)}</p></div>
  <div class="who-list" data-dyn="players"></div>`}
  ${host ? lobbySettings() : ""}
+ ${host && !solo ? '<button class="ghost sm" type="button" data-act="tvmode">Show on a TV or laptop</button>' : ""}
  ${host && !hostPack ? `<div class="join"><input id="packCode" maxlength="6" placeholder="PACK CODE" aria-label="Pack code" autocomplete="off"><button class="ghost" type="button" data-act="usepack">Use pack</button></div>` : ""}
  <div class="foot">${host ? '<button data-act="start">Start</button>' : '<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>'}<button class="ghost sm" data-act="leave">Leave</button></div></div>
  <div class="side"><div class="scroll">${host ? (hostPack ? `<div class="chips"><span class="chip on">${esc(hostPack.name)} <small>${hostPack.questions.length}</small></span><button type="button" class="chip" data-act="unpack">Use topics</button></div>` : `<input id="topicQ" class="tsearch" type="search" placeholder="Search topics" aria-label="Search topics" autocomplete="off" value="${esc(topicQ)}"><div data-dyn="topics"></div>`) : topics}</div></div></div>` };
@@ -322,7 +326,7 @@ function board(sc, meId) {
 function reveal() {
   const g = G(), meId = C.cid, fin = g.ph === "final", host = amHost(), solo = S.mode !== "party";
   const sc = S.players.slice().sort((a, b) => b.score - a.score);
-  const foot = `<div class="foot">${host ? (fin ? '<button data-act="again">Play again</button>' : `<button data-act="next">${g.r >= g.R ? "Final scores" : "Next round"}</button>`) : `<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>`}${fin ? '<button class="ghost" data-act="share">Share</button>' : ""}<button class="ghost sm" data-act="leave">Leave</button></div>`;
+  const foot = (solo ? "" : reactBar()) + `<div class="foot">${host ? (fin ? '<button data-act="again">Play again</button>' : `<button data-act="next">${g.r >= g.R ? "Final scores" : "Next round"}</button>`) : `<p class="note center" style="align-self:center;margin:0">Waiting for the host…</p>`}${fin ? '<button class="ghost" data-act="share">Share</button>' : ""}<button class="ghost sm" data-act="leave">Leave</button></div>`;
   if (fin) {
     const mine = me(), place = sc.findIndex((p) => p.id === meId) + 1;
     return { sig: "final" + g.r + sc.length, html: `<div class="scr two"><div class="main mid"><div class="center"><h2 class="big">${solo ? (mine?.score || 0) + " pts" : esc(sc[0]?.nick || "Nobody") + " wins"}</h2>${solo ? "" : mine ? `<p class="note" style="margin:0">You came ${ordinal(place)} · ${mine.score} pts</p>` : ""}${gameTiers.length ? `<p class="emoji">${tierLine(gameTiers, 12)}</p>` : ""}</div>${foot}</div>
@@ -368,6 +372,34 @@ function potScreen() {
    <p class="fb" id="fb" role="status" aria-live="polite"></p>
    <div class="foot"><button type="button" class="ghost sm" data-act="leave">Leave</button></div></div>
    <div class="side"><div class="scroll"><div class="mchips">${used}</div></div></div></form>` };
+}
+/* ---------- TV mode ---------- */
+// A laptop or TV shows the game big while everyone plays on their phones: /#tv=CODE, or "Show on TV" in the lobby.
+const joinLink = (code) => location.origin + "/#join=" + code.toUpperCase();
+function tvScreen() {
+  const g = G(), code = S.code, ps = S.players;
+  const people = `<div class="tvpeople">${ps.map((p) => `<span class="av ${p.on ? "" : "away"}${g.ph === "answer" && p.done ? " done" : ""}"><i style="background:${avc(p.id)}">${esc([...p.nick][0] || "?").toUpperCase()}</i>${esc(p.nick)}${g.ph === "answer" ? ` <small>${p.done ? "done" : p.n || ""}</small>` : ""}</span>`).join("") || '<span class="note">Waiting for players…</span>'}</div>`;
+  if (g.ph === "lobby") return { sig: "tvl" + ps.length + ps.map((p) => p.nick).join(), html: `<div class="scr tv mid center">
+    <div class="tvjoin"><div class="tvqr">${qrSvg(joinLink(code), "Scan to join game " + code.toUpperCase())}</div>
+    <div><p class="tvsm">Scan to join, or go to <b>${esc(SITE)}</b> and enter</p><div class="code big">${[...code.toUpperCase()].map((c) => `<span class="tile">${esc(c)}</span>`).join("")}</div></div></div>${people}</div>` };
+  if (g.pot) return { sig: "tvp" + JSON.stringify([g.ph, g.pot.qn, g.pot.used.length, g.pot.turn]), html: `<div class="scr tv"><h1 class="tvq">${esc(g.p || "")}</h1>${potPlayers(g)}<div class="mchips tvchips">${g.pot.used.slice().reverse().map((u) => `<span class="mchip ${RT[u[2]].c}">${esc(u[1])}</span>`).join("")}</div></div>` };
+  if (g.ph === "answer") return { sig: "tva" + g.r + JSON.stringify(ps.map((p) => [p.done, p.n, p.on])), html: `<div class="scr tv"><div class="tvmeta"><span>Round ${g.r} of ${g.R}</span><span class="tvtimer" data-dyn="timer"></span></div>
+    <h1 class="tvq">${esc(g.p)}</h1>${g.note ? `<p class="tvsm center">${esc(g.note)}</p>` : ""}<div class="bar tvbar" data-dyn="tbar"><i></i></div><div data-dyn="tvpeople">${people}</div></div>` };
+  if (g.ph === "reveal" || g.ph === "final") {
+    const sc = ps.map((p) => ({ ...p })).sort((a, b) => b.score - a.score);
+    const fin = g.ph === "final";
+    return { sig: "tvr" + g.ph + g.r, html: `<div class="scr tv"><h1 class="tvq">${fin ? `${esc(sc[0]?.nick || "")} wins!` : esc(g.p)}</h1>${fin ? "" : podium(g.best || [])}<div class="tvboard">${board(sc, null)}</div></div>` };
+  }
+  return { sig: "tvx" + g.ph, html: `<div class="scr tv mid center"><h1 class="tvq">${esc(g.p || "")}</h1></div>` };
+}
+const REACTS = ["😂", "🔥", "🧠", "😱", "👏", "💀"];
+const reactBar = () => `<div class="rxbar" role="group" aria-label="React">${REACTS.map((e) => `<button type="button" class="rxb" data-react="${e}" aria-label="React ${e}">${e}</button>`).join("")}</div>`;
+function floatReact(m) {
+  let box = $("#rx"); if (!box) { box = document.createElement("div"); box.id = "rx"; box.setAttribute("aria-hidden", "true"); document.body.appendChild(box); }
+  if (box.childElementCount > 24) box.firstElementChild.remove();
+  const el = document.createElement("span"); el.className = "rx" + (C && C.tv ? " big" : "");
+  el.style.left = 8 + Math.random() * 80 + "%"; el.innerHTML = `${m.e}<small>${esc(m.nick)}</small>`;
+  box.appendChild(el); setTimeout(() => el.remove(), 2600);
 }
 /* ---------- profile ---------- */
 function spark(pts) {
@@ -551,6 +583,7 @@ function dyn() {
   const fz = $("[data-dyn=fuse]");
   if (fz && g.duel) { const d = g.duel, tot = d.used.length ? d.tt : d.tt + 4, w = Math.max(0, Math.min(1, duelLeft() / tot)); fz.firstElementChild.style.width = w * 100 + "%"; fz.classList.toggle("low", duelLeft() <= 3); }
   if (fz && g.pot) { const tot = (g.pot.used.length ? g.tt : g.tt + 4) || 10, w = Math.max(0, Math.min(1, potLeft() / tot)); fz.firstElementChild.style.width = w * 100 + "%"; fz.classList.toggle("low", potLeft() <= 3); }
+  const tb = $("[data-dyn=tbar]"); if (tb && g.T) tb.firstElementChild.style.width = Math.max(0, Math.min(100, (left() / g.T) * 100)) + "%";
   const t = $("[data-dyn=timer]"), lf = left();
   if (t) t.textContent = lf > 0 ? Math.floor(lf / 60) + ":" + String(lf % 60).padStart(2, "0") : "";
   const bar = $("[data-dyn=bar]");
@@ -650,6 +683,7 @@ $("#stage").addEventListener("click", async (e) => {
   if (a === "rkfriend") { rk = null; await enter("d" + newId().slice(0, 11), { create: true, mode: "duel", cid: PID }); return; }
   if (a === "rkagain") { if (C) C.close(); C = null; S = null; LS.del("ebk-last"); rk = { ph: "menu" }; rkLoad(); rkQueue(); return; }
   if (a === "duelshare") { share(`Duel me on Elite Ball Knowledge: ${duelLink()}`); return; }
+  if (a === "tvmode") { window.open(location.origin + "/#tv=" + S.code, "_blank"); return; }
   if (a === "hint") {
     // The next best-known answer you haven't given yet: its first letter and length.
     const P = qcache.get(G().q); if (!P) return;
@@ -745,6 +779,11 @@ async function route() {
   const h = location.hash;
   if (h === "#make") show("make");
   else {
+    const tm = h.match(/^#tv=([a-z]{4})$/i), jm = h.match(/^#join=([a-z]{4})$/i);
+    if (tm) { history.replaceState(null, "", location.pathname + location.search); show("play"); document.documentElement.classList.add("tvmode"); await enter(tm[1].toLowerCase(), { tv: true, cid: newId() }); return; }
+    if (jm) { history.replaceState(null, "", location.pathname + location.search); show("play");
+      if (nick && nick !== "player") { await enter(jm[1].toLowerCase(), {}); return; }
+      render(); setTimeout(() => { const c = $("#code"); if (c) c.value = jm[1].toUpperCase(); const n = $("#nick"); if (n) n.focus(); toast("Pick a name, then tap Join"); }, 50); return; }
     const dm = h.match(/^#duel=(d[a-z0-9]{11})$/i);
     if (dm) { history.replaceState(null, "", location.pathname + location.search); show("play"); if (!nick) nick = "player"; await enter(dm[1].toLowerCase(), { cid: PID, mode: "duel" }); return; }
     const pm = h.match(/^#pack=([a-z0-9]{6})$/i);
@@ -767,5 +806,6 @@ async function loadIndex() { const r = await fetch("/data/index.json", { cache: 
   render();
   const l = lastGame(); if (l && l.mode === "party" && !C && /[?&]rejoin=1/.test(location.search)) enter(l.code, { cid: l.cid });
 })();
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-react]"); if (b && C && !C.tv) { C.send({ t: "react", e: b.dataset.react }); buzz(8); } });
 document.addEventListener("input", (e) => { if (e.target.id === "topicQ") { topicQ = e.target.value; dyn(); } });
 window.__ebk = { get S() { return S; }, get C() { return C; }, dailyCard }; // for tests

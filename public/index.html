@@ -234,6 +234,28 @@ main{max-width:1120px}.scr:not(.two){width:100%;max-width:560px;margin:0 auto}
 .row3 small{font-size:11px;font-weight:600;opacity:.8}
 .tsearch{width:100%;margin:0 0 8px;box-sizing:border-box}
 .side .grp{margin:12px 0 6px}
+/* TV mode */
+html.tvmode header{display:none}html.tvmode main{max-width:1500px}
+html.tvmode .scr.tv{max-width:none!important;width:100%}
+.tv{gap:28px;padding-top:20px}
+.tvq{font:900 clamp(30px,4.6vw,68px)/1.08 var(--wide);font-stretch:115%;text-align:center;margin:0}
+.tvjoin{display:flex;gap:56px;align-items:center;justify-content:center;flex-wrap:wrap}
+.tvqr svg{display:block;width:min(40vh,340px);height:auto;border-radius:14px}
+.code.big{transform:scale(1.7);transform-origin:center top;margin:16px 0 70px}
+.tvsm{font-size:clamp(16px,1.8vw,24px);margin:0 0 18px}
+.tvpeople{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}.tvpeople .av{font-size:20px}.tvpeople .av.done{outline:3px solid var(--t1);outline-offset:2px}
+.tvmeta{display:flex;justify-content:space-between;align-items:center;font:700 22px var(--wide)}.tvtimer{font-size:56px}
+.tvbar{height:14px}.tvbar i{display:block;height:100%;background:var(--ink);transition:width .1s linear}
+.tvboard{max-width:760px;margin:0 auto;width:100%;font-size:22px}
+.tv .mchips.tvchips .mchip{font-size:20px;padding:6px 12px}
+/* Reactions */
+#rx{position:fixed;inset:0;pointer-events:none;z-index:80;overflow:hidden}
+.rx{position:absolute;bottom:-50px;font-size:36px;display:flex;flex-direction:column;align-items:center;animation:rxUp 2.5s ease-out forwards}
+.rx small{font:700 11px var(--wide);background:var(--soft);color:var(--ink);padding:1px 6px;border-radius:8px}
+.rx.big{font-size:80px}.rx.big small{font-size:18px}
+@keyframes rxUp{0%{transform:translateY(0);opacity:0}10%{opacity:1}100%{transform:translateY(-72vh);opacity:0}}
+.rxbar{flex:none;display:flex;justify-content:center;gap:6px}
+.rxb{font-size:22px;padding:4px 9px;min-height:0;background:var(--soft);border:0;box-shadow:none;border-radius:12px}
 /* Profile */
 .linkb{background:none;border:0;box-shadow:none;padding:6px;font-weight:600;text-decoration:underline;text-underline-offset:3px;color:inherit;min-height:0;align-self:center}
 .week{display:flex;gap:6px}

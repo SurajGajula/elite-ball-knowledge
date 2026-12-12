@@ -47,8 +47,11 @@ const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) =
 // A lasting player id for ranked duels (the rating is kept under it). Per-game ids stay separate.
 const PID = LS.get("ebk-pid") || (() => { const v = newId(); LS.set("ebk-pid", v); return v; })();
 let rk = null; // ranked menu / queue state while not in a room
+let prof = null, confirmBox = 0; // profile page state ({ me } from the server) while not in a room
 const RK_T = (r) => (r < 900 ? 0 : r < 1100 ? 1 : r < 1300 ? 2 : r < 1500 ? 3 : 4); // rating -> tier name and colour
 const duelLeft = () => { const g = G(); return g && g.duel && g.ph === "duel" ? Math.max(0, (g.duel.end - (Date.now() + off)) / 1000) : 0; };
+// Vibration on phones that support it (off with "reduce motion" or in settings).
+const buzz = (pat) => { try { if (LS.get("ebk-haptics") !== "off" && navigator.vibrate) navigator.vibrate(pat); } catch { /* unsupported */ } };
 const lastGame = () => { try { const v = JSON.parse(LS.get("ebk-last") || "null"); return v && Date.now() - v.at < 3 * 3600e3 ? v : null; } catch { return null; } };
 const me = () => S && S.players.find((p) => p.id === C?.cid);
 const amHost = () => !!me()?.host;
@@ -100,7 +103,7 @@ function onState(m) {
   const g = m.g;
   if (g.ph === "answer" && g.r !== ansR) { ansR = g.r; myAns = []; myMiss = []; myLock = false; justAdded = -1; showAll = false; }
   if (g.ph === "lobby" && before && before.ph !== "lobby") gameTiers = [];
-  if (g.ph === "final" && before && before.ph !== "final") revTab = "";
+  if (g.ph === "final" && before && before.ph !== "final") { revTab = ""; profileNote({ game: 1 }); }
   if (g.ph === "reveal" && g.r !== lastRevealR) {
     lastRevealR = g.r; revTab = "";
     const mine = (g.res || []).find((r) => r.id === C?.cid);
@@ -122,6 +125,7 @@ function onState(m) {
 }
 function onRound(m) {
   if (m.st) stats[m.id] = m.st; else delete stats[m.id];
+  if (!potSeen["q" + m.id + S?.code]) { potSeen["q" + m.id + S?.code] = 1; const meta = prompts.find((x) => x.id === m.id); if (meta) profileNote({ topic: topicOf(meta) }); }
   if (m.qp) qcache.set(m.id, m.qp);
   else if (!qcache.has(m.id)) loadQ(m.id).then(() => render()).catch(() => {});
   render();
@@ -220,7 +224,7 @@ function render() { if (view !== "play") return; const s = screen(); if (s.sig !
   bindStage(); } dyn(); }
 
 function screen() {
-  if (!C) return rk ? rankedScreen() : home();
+  if (!C) return prof ? profileScreen() : rk ? rankedScreen() : home();
   const g = G();
   if (!S) return { sig: "wait", html: `<div class="scr mid center"><h2>Joining…</h2></div>` };
   const host = amHost(), solo = S.mode !== "party";
@@ -284,7 +288,8 @@ function home() {
  <p class="grp">On your own</p>
  <div class="row3"><button class="duelb" data-act="ranked">Ranked 1v1</button>
  <button class="daily" data-act="daily">${dd ? `Daily #${dailyInfo.n}<small>${dd.pts} pts${streakTxt()}</small>` : `Daily${dailyInfo ? " #" + dailyInfo.n : ""}${streakTxt() ? `<small>${streakTxt().slice(3)}</small>` : ""}`}</button>
- <button class="ghost" data-act="solo">Practice</button></div></div>
+ <button class="ghost" data-act="solo">Practice</button></div>
+ <button class="linkb" data-act="profile">Your profile</button></div>
  <p class="note center" data-dyn="roomnote"></p></div>` };
 }
 
@@ -363,6 +368,60 @@ function potScreen() {
    <p class="fb" id="fb" role="status" aria-live="polite"></p>
    <div class="foot"><button type="button" class="ghost sm" data-act="leave">Leave</button></div></div>
    <div class="side"><div class="scroll"><div class="mchips">${used}</div></div></div></form>` };
+}
+/* ---------- profile ---------- */
+function spark(pts) {
+  if (pts.length < 2) return "";
+  const v = pts.map((x) => x[1]), lo = Math.min(...v) - 10, hi = Math.max(...v) + 10, W = 300, H = 60;
+  const xy = v.map((y, i) => `${(i / (v.length - 1)) * W},${H - ((y - lo) / (hi - lo)) * H}`).join(" ");
+  return `<svg viewBox="0 0 ${W} ${H}" class="spark" role="img" aria-label="Rating over your last ${v.length} ranked games"><polyline points="${xy}" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg>`;
+}
+const fmtCode = (pid) => pid.toUpperCase().match(/.{1,4}/g).join("-");
+function profileScreen() {
+  const p = LS.json("ebk-profile") || { games: 0, best: [], topics: {}, rating: [] }, m = prof.me, h = LS.json("ebk-dailyhist") || {};
+  const n = dailyInfo ? dailyInfo.n : 0, week = Array.from({ length: 7 }, (_, i) => n - 6 + i).filter((x) => x > 0);
+  const topTopics = Object.entries(p.topics || {}).sort((a, b) => b[1] - a[1]).slice(0, 6);
+  const rank = m ? `<div class="rkcard"><span class="mchip ${RT[RK_T(m.r)].c}">${RT[RK_T(m.r)].n}</span><span class="big">${m.r}</span>
+    <small class="note" style="margin:0">${m.g ? `Ranked ${m.w}–${m.g - m.w} all time${m.best >= 2 ? `, best streak ${m.best}` : ""}` : "No ranked games yet"}</small>${spark(p.rating || [])}</div>` : '<p class="note center">Loading…</p>';
+  const daily = `<p class="grp">Daily challenge</p><div class="week">${week.map((x) => `<span class="${h[x] != null ? "on" : ""}" title="Daily #${x}${h[x] != null ? ": " + h[x] + " pts" : ""}">${h[x] != null ? "✓" : ""}</span>`).join("")}</div>
+    <p class="note" style="margin:4px 0 0">${dailyStreak() >= 1 ? `${dailyStreak()}-day streak` : "Play today's to start a streak"}, ${Object.keys(h).length} played</p>`;
+  const best = (p.best || []).length ? `<p class="grp">Best picks</p><div class="mchips">${p.best.map((x) => `<span class="mchip ${RT[x.tier].c}" title="${esc(x.q)}">${esc(x.name)}</span>`).join("")}</div>` : "";
+  const tops = topTopics.length ? `<p class="grp">Favourite topics</p><div class="chips">${topTopics.map(([t, c]) => `<span class="chip">${esc(t)} <small>${c}</small></span>`).join("")}</div>` : "";
+  const move = prof.move ? `<div class="card"><p style="margin:0 0 6px"><b>Your transfer code</b></p><p class="linkbox" style="font:800 20px var(--wide);letter-spacing:.06em">${fmtCode(PID)}</p>
+    <p class="note" style="margin:6px 0">Enter it on your other phone or computer (Profile, then Move to another device) to bring your rating, record and season badges. Keep it private: anyone with it plays as you.</p>
+    <div class="join"><input id="xfer" placeholder="CODE FROM OTHER DEVICE" aria-label="Transfer code from another device" autocomplete="off"><button class="ghost" data-act="xferuse">Use</button></div></div>` : '<button class="linkb" data-act="xfer">Move to another device</button>';
+  return { sig: "prof" + JSON.stringify([m, prof.move, p.games, (p.best || []).length]), html: `<div class="scr two"><div class="main">
+    <h2 class="center">${esc(nick || "Your profile")}</h2>${rank}
+    <p class="note center" style="margin:0">${p.games || 0} games finished on this device</p>
+    <div class="foot"><button class="ghost sm" data-act="profback">Back</button></div></div>
+    <div class="side"><div class="scroll">${daily}${best}${tops}<p class="grp">Your account</p>${move}</div></div></div>` };
+}
+// Daily result as a square image to share (falls back to text where sharing files isn't supported).
+function dailyCard(d) {
+  const c = document.createElement("canvas"); c.width = c.height = 1080; const x = c.getContext("2d");
+  // Resolved colours (the theme uses light-dark(), which a canvas can't read), so the card follows the theme.
+  const probe = (k) => { const e = document.createElement("i"); e.style.color = `var(${k})`; document.body.appendChild(e); const c = getComputedStyle(e).color; e.remove(); return c; };
+  const v = (k, f) => probe(k) || f, bs = getComputedStyle(document.body);
+  x.fillStyle = bs.backgroundColor && bs.backgroundColor !== "rgba(0, 0, 0, 0)" ? bs.backgroundColor : "#fff"; x.fillRect(0, 0, 1080, 1080);
+  const rows = [["ELITE", v("--t4", "#e9ad12")], ["BALL", v("--t3", "#8240cc")], ["KNOWLEDGE", v("--t2", "#2a6fd6")]], s = 84, g = 10;
+  rows.forEach(([w, col], r) => { const x0 = (1080 - (w.length * s + (w.length - 1) * g)) / 2; [...w].forEach((ch, i) => { x.fillStyle = col; x.beginPath(); x.roundRect(x0 + i * (s + g), 90 + r * (s + g), s, s, 14); x.fill(); x.fillStyle = r ? "#fff" : "#1d1600"; x.font = "800 50px Archivo, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.fillText(ch, x0 + i * (s + g) + s / 2, 90 + r * (s + g) + s / 2 + 3); }); });
+  x.fillStyle = bs.color; x.textAlign = "center"; x.textBaseline = "alphabetic";
+  x.font = "800 64px Archivo, sans-serif"; x.fillText(`Daily #${d.n}`, 540, 520);
+  x.font = "500 38px Archivo, sans-serif"; const words = `“${d.text}”`.split(" "); let line = "", y = 590;
+  for (const w of words) { if (x.measureText(line + w).width > 900) { x.fillText(line.trim(), 540, y); y += 48; line = ""; } line += w + " "; } x.fillText(line.trim(), 540, y);
+  x.font = "800 120px Archivo, sans-serif"; x.fillText(`${d.pts} pts`, 540, y + 160);
+  const ts = (d.tiers || []).slice(0, 12), bw = 56; ts.forEach((t, i) => { x.fillStyle = v("--t" + t, "#888"); x.beginPath(); x.roundRect(540 - (ts.length * (bw + 10)) / 2 + i * (bw + 10), y + 210, bw, bw, 10); x.fill(); });
+  x.fillStyle = bs.color; x.font = "600 36px Archivo, sans-serif";
+  const k = dailyStreak(); x.fillText([d.beat != null ? `Beat ${d.beat}% of players` : "", k >= 2 ? `${k}-day streak` : ""].filter(Boolean).join("   "), 540, y + 340);
+  x.font = "800 40px Archivo, sans-serif"; x.fillText(SITE, 540, 1020);
+  return new Promise((ok) => c.toBlob(ok, "image/png"));
+}
+async function shareDaily(d) {
+  try {
+    const blob = await dailyCard(d), file = new File([blob], `elite-ball-knowledge-daily-${d.n}.png`, { type: "image/png" });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: dailyText(d) }); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  share(dailyText(d));
 }
 /* ---------- ranked 1v1 ---------- */
 function rankedScreen() {
@@ -544,7 +603,8 @@ function bindStage() {
       if (myAns.some(same)) { fb(m ? `You already have ${m.name}` : "Already added", "dup"); i.select(); return; }
       if (myAns.length >= MAX_ANS) { toast("That's enough for one round!"); return; }
       myAns = [...myAns, t]; i.value = ""; justAdded = myAns.length - 1;
-      if (m) { const ti = rarity(m, stats[P.id], P); SND.play(ti); fb(ti >= 2 ? `${["", "", "Die-hard pick", "Ball Knower pick", "Elite ball knowledge"][ti]}, +${RT[ti].p}` : "", ti >= 2 ? "t" + ti : ""); } else fb("");
+      if (m) { const ti = rarity(m, stats[P.id], P); SND.play(ti); buzz(ti >= 3 ? [20, 40, 20] : 10);
+        if (ti >= 3) profileNote({ pick: { name: m.name, tier: ti, q: P.text } }); fb(ti >= 2 ? `${["", "", "Die-hard pick", "Ball Knower pick", "Elite ball knowledge"][ti]}, +${RT[ti].p}` : "", ti >= 2 ? "t" + ti : ""); } else fb("");
       sendAns(); dyn(); i.focus();
     };
   }
@@ -570,6 +630,16 @@ $("#stage").addEventListener("click", async (e) => {
   }
   if (a === "ranked") { if (!online) { toast("Can't reach the game server right now"); return; } rk = { ph: "menu" }; sig = ""; render(); rkLoad(); return; }
   if (a === "rkback") { rk = null; render(); return; }
+  if (a === "profile") { const n = $("#nick"); if (n && n.value.trim()) { nick = n.value.trim().slice(0, 16); LS.set("dc-nick", nick); } prof = { me: null }; sig = ""; render(); fetch("/api/ranked/me?pid=" + PID).then((r) => r.json()).then((m) => { if (prof) { prof.me = m; render(); } }).catch(() => {}); return; }
+  if (a === "profback") { prof = null; render(); return; }
+  if (a === "xfer") { prof.move = true; render(); return; }
+  if (a === "xferuse") {
+    const v = ($("#xfer")?.value || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    if (!/^[a-z0-9]{10,16}$/.test(v)) { toast("That code doesn't look right"); return; }
+    if (v === PID) { toast("That's this device's code"); return; }
+    if (!confirmBox) { confirmBox = 1; toast("Tap Use again to switch. This device's rating will be replaced."); setTimeout(() => (confirmBox = 0), 4000); return; }
+    LS.set("ebk-pid", v); toast("Done. Reloading…"); setTimeout(() => location.reload(), 600); return;
+  }
   if (a === "rkfind") { if (!(nick || "").trim() || nick === "player") { toast("Pick a name first"); rk = null; render(); setTimeout(() => $("#nick")?.focus(), 50); return; } rkQueue(); return; }
   if (a === "rkcancel") { rkCancel(); return; }
   if (a === "rkbot") {
@@ -630,7 +700,7 @@ $("#stage").addEventListener("click", async (e) => {
     const sc = S.players.slice().sort((x, y) => y.score - x.score), mine = me(), place = sc.findIndex((p) => p.id === C.cid) + 1;
     const head = S.mode === "party" ? `I came ${ordinal(place)} of ${sc.length} with ${mine?.score || 0} points` : `I scored ${mine?.score || 0} points in ${G().R} rounds`;
     share(`Elite Ball Knowledge\n${head}\n${tierLine(gameTiers, 20)}\n${SITE}`);
-  } else if (a === "sharedaily") { const d = dailyDone(); if (d) share(dailyText(d)); }
+  } else if (a === "sharedaily") { const d = dailyDone(); if (d) shareDaily(d); }
 });
 
 /* ---------- make a question pack ---------- */
@@ -698,4 +768,4 @@ async function loadIndex() { const r = await fetch("/data/index.json", { cache: 
   const l = lastGame(); if (l && l.mode === "party" && !C && /[?&]rejoin=1/.test(location.search)) enter(l.code, { cid: l.cid });
 })();
 document.addEventListener("input", (e) => { if (e.target.id === "topicQ") { topicQ = e.target.value; dyn(); } });
-window.__ebk = { get S() { return S; }, get C() { return C; } }; // for tests
+window.__ebk = { get S() { return S; }, get C() { return C; }, dailyCard }; // for tests

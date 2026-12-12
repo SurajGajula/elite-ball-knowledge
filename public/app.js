@@ -369,16 +369,19 @@ function rankedScreen() {
   const m = rk.me, t = m ? RK_T(m.r) : 1;
   if (rk.ph === "queue") {
     return { sig: "rkq", html: `<div class="scr mid center"><h2>Finding an opponent…</h2><p class="big" data-dyn="rkwait">0:00</p>
-     <p class="note" data-dyn="rkn"></p><div class="foot"><button class="ghost" data-act="rkcancel">Cancel</button></div></div>` };
+     <p class="note" data-dyn="rkn"></p><div class="foot"><button data-act="rkbot" data-dyn="rkbotb" hidden>Play a bot instead</button><button class="ghost" data-act="rkcancel">Cancel</button></div></div>` };
   }
   const top = rk.top ? (rk.top.length ? `<ol class="board">${rk.top.slice(0, 25).map((x, i) => `<li><span class="n">${i + 1}</span><span>${esc(x.nick)}</span><b>${x.r}</b></li>`).join("")}</ol>` : '<p class="note">No ranked games yet. Be the first.</p>') : '<p class="note">Loading…</p>';
   return { sig: "rkm" + JSON.stringify([m, rk.top && rk.top.length]), html: `<div class="scr two"><div class="main">
    <h2 class="center">Ranked 1v1</h2>
-   <div class="rkcard"><span class="mchip ${RT[t].c}">${RT[t].n}</span><span class="big">${m ? m.r : "…"}</span><small class="note" style="margin:0">${m && m.g ? `${m.w}–${m.g - m.w}${m.rank ? ` · #${m.rank} of ${m.players}` : ""}` : "Unranked: your first 10 games move your rating faster"}</small></div>
+   <div class="rkcard"><span class="mchip ${RT[t].c}">${RT[t].n}</span><span class="big">${m ? m.r : "…"}</span><small class="note" style="margin:0">${m && m.sg ? `${seasonName(m.season)}: ${m.sw}–${m.sg - m.sw}${m.rank ? `, #${m.rank} of ${m.players}` : ""}` : m && m.g ? `New season: ${seasonName(m.season)}` : "Unranked: your first 10 games move your rating faster"}</small>
+   ${m && m.streak >= 2 ? `<small style="font-weight:700">🔥 ${m.streak} wins in a row</small>` : ""}
+   ${m && Object.keys(m.badges || {}).length ? `<div class="chips" style="justify-content:center">${Object.entries(m.badges).sort().slice(-4).map(([k, t]) => `<span class="mchip ${RT[t].c}" title="Best tier, ${seasonName(k)}">${seasonName(k).split(" ")[0].slice(0, 3)} · ${RT[t].n}</span>`).join("")}</div>` : ""}</div>
    <p class="note center" style="margin:0">Take turns naming answers. Run out of time and you lose the rally. First to 3. The rarer your answer, the less time they get.</p>
    <div class="foot"><button data-act="rkfind">Find a match</button><button class="ghost" data-act="rkfriend">Challenge a friend</button><button class="ghost sm" data-act="rkback">Back</button></div></div>
    <div class="side"><p class="label" style="margin:0 0 6px">Leaderboard</p><div class="scroll">${top}</div></div></div>` };
 }
+const seasonName = (k) => { const [y, mo] = String(k || "").split("-"); return mo ? new Date(Date.UTC(+y, +mo - 1, 15)).toLocaleString(undefined, { month: "long", year: "numeric", timeZone: "UTC" }) : ""; };
 async function rkLoad() {
   try { const [a, b] = await Promise.all([fetch("/api/ranked/me?pid=" + PID).then((r) => r.json()), fetch("/api/ranked/top").then((r) => r.json())]); if (rk) { rk.me = a; rk.top = b; render(); } } catch { if (rk) { rk.top = []; render(); } }
 }
@@ -400,7 +403,7 @@ function duelScreen() {
   const g = G(), d = g.duel, ranked = !!g.ranked, who = (id) => (id === C.cid ? "You" : esc(S.players.find((x) => x.id === id)?.nick || "Opponent"));
   const opp = () => S.players.find((x) => x.id !== C.cid);
   if (g.ph === "lobby") {
-    if (ranked) return { sig: "dl" + !!opp(), html: `<div class="scr mid center"><h2>Opponent found</h2><p class="note">${opp() ? `Waiting for ${esc(opp().nick)} to connect…` : "Waiting for your opponent to connect…"}</p><div class="foot"><button class="ghost sm" data-act="leave">Leave</button></div></div>` };
+    if (ranked) return { sig: "dl" + !!opp(), html: `<div class="scr mid center"><h2>Opponent found</h2><p class="note">${opp() ? `${esc(opp().nick)}${g.rk && g.rk[opp().id] != null ? ` (${g.rk[opp().id]}, ${RT[RK_T(g.rk[opp().id])].n})` : ""}. Waiting for them to connect…` : "Waiting for your opponent to connect…"}</p><div class="foot"><button class="ghost sm" data-act="leave">Leave</button></div></div>` };
     return { sig: "dlf" + S.players.length, html: `<div class="scr mid center"><h2>Challenge a friend</h2><p class="note" style="margin:0">Send them this link. The duel starts when they open it. It doesn't count toward your rating.</p>
      <p class="linkbox">${esc(duelLink())}</p><div class="foot"><button data-act="duelshare">Share link</button><button class="ghost sm" data-act="leave">Cancel</button></div></div>` };
   }
@@ -408,11 +411,12 @@ function duelScreen() {
   if (!d) return { sig: "dw", html: `<div class="scr mid center"><h2>Starting…</h2></div>` };
   const pips = (id) => "●".repeat(d.score[id] || 0) + "○".repeat(Math.max(0, 3 - (d.score[id] || 0)));
   const mineFirst = d.order.includes(C.cid) ? [C.cid, d.order.find((x) => x !== C.cid)] : d.order;
-  const sb = `<div class="dscore">${mineFirst.map((id, i) => (i ? '<span class="vs">vs</span>' : "") + `<div class="dp${id === d.turn && g.ph === "duel" ? " turn" : ""}"><b>${who(id)}</b><span class="pips" aria-label="${d.score[id] || 0} rallies">${pips(id)}</span></div>`).join("")}</div>`;
+  const sb = `<div class="dscore">${mineFirst.map((id, i) => (i ? '<span class="vs">vs</span>' : "") + `<div class="dp${id === d.turn && g.ph === "duel" ? " turn" : ""}"><b>${who(id)}</b>${g.rk && g.rk[id] != null ? `<small>${g.rk[id]} · ${RT[RK_T(g.rk[id])].n}</small>` : ""}<span class="pips" aria-label="${d.score[id] || 0} rallies">${pips(id)}</span></div>`).join("")}</div>`;
   if (g.ph === "final") {
     const won = d.winner === C.cid, me2 = d.delta && d.delta[C.cid], a = d.score[mineFirst[0]] || 0, b = d.score[mineFirst[1]] || 0;
     const why = d.why === "left" ? `<p class="note" style="margin:0">${won ? "Your opponent left." : "You left the match."}</p>` : "";
-    const rate = ranked ? (me2 ? `<div class="rkcard"><span class="rkd ${me2.d >= 0 ? "up" : "down"}">${me2.d >= 0 ? "+" : ""}${me2.d}</span><span class="big">${me2.r}</span><span class="mchip ${RT[RK_T(me2.r)].c}">${RT[RK_T(me2.r)].n}</span></div>` : '<p class="note">Updating ratings…</p>') : "";
+    if (me2 && !potSeen["rk" + S.code]) { potSeen["rk" + S.code] = 1; profileNote({ rating: me2.r }); }
+    const rate = ranked ? (me2 ? `<div class="rkcard"><span class="rkd ${me2.d >= 0 ? "up" : "down"}">${me2.d >= 0 ? "+" : ""}${me2.d}</span><span class="big">${me2.r}</span><span class="mchip ${RT[RK_T(me2.r)].c}">${RT[RK_T(me2.r)].n}</span>${me2.streak >= 2 ? `<small style="font-weight:700">🔥 ${me2.streak} wins in a row</small>` : ""}${g.bot ? '<small class="note" style="margin:0">Bot match: counts half</small>' : ""}</div>` : '<p class="note">Updating ratings…</p>') : "";
     const foot = ranked ? '<button data-act="rkagain">Find another match</button><button class="ghost sm" data-act="leave">Home</button>' : '<button data-act="again">Rematch</button><button class="ghost sm" data-act="leave">Home</button>';
     return { sig: "df" + d.winner + JSON.stringify(me2 || null), html: `<div class="scr mid center"><h2 class="big">${won ? "You win" : "You lose"} ${a}–${b}</h2>${why}${sb}${rate}<div class="foot">${foot}</div></div>` };
   }
@@ -456,7 +460,7 @@ async function share(text) {
 function dyn() {
   if (view !== "play") return;
   if (!C) {
-    const w = $("[data-dyn=rkwait]"); if (w && rk) { const t = Math.floor((Date.now() - rk.since) / 1000); w.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); const n2 = $("[data-dyn=rkn]"); if (n2) n2.textContent = rk.n > 1 ? rk.n + " players looking" : ""; }
+    const w = $("[data-dyn=rkwait]"); if (w && rk) { const t = Math.floor((Date.now() - rk.since) / 1000); w.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); const n2 = $("[data-dyn=rkn]"); if (n2) n2.textContent = rk.n > 1 ? rk.n + " players looking" : t >= 15 ? "Quiet right now. A bot game counts half." : ""; const bb = $("[data-dyn=rkbotb]"); if (bb) bb.hidden = t < 15; }
     const n = $("[data-dyn=roomnote]"); if (n) n.textContent = dbReady && !online ? "Can't reach the game server right now." : "";
     return;
   }
@@ -568,6 +572,11 @@ $("#stage").addEventListener("click", async (e) => {
   if (a === "rkback") { rk = null; render(); return; }
   if (a === "rkfind") { if (!(nick || "").trim() || nick === "player") { toast("Pick a name first"); rk = null; render(); setTimeout(() => $("#nick")?.focus(), 50); return; } rkQueue(); return; }
   if (a === "rkcancel") { rkCancel(); return; }
+  if (a === "rkbot") {
+    if (rk) rk.ph = "menu";
+    try { const r = await fetch("/api/ranked/bot", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pid: PID, nick }) }).then((x) => x.json()); if (r.code) { rk = null; await enter(r.code, { cid: PID, mode: "duel" }); return; } } catch { /* fall through */ }
+    toast("Couldn't start a bot game"); render(); return;
+  }
   if (a === "rkfriend") { rk = null; await enter("d" + newId().slice(0, 11), { create: true, mode: "duel", cid: PID }); return; }
   if (a === "rkagain") { if (C) C.close(); C = null; S = null; LS.del("ebk-last"); rk = { ph: "menu" }; rkLoad(); rkQueue(); return; }
   if (a === "duelshare") { share(`Duel me on Elite Ball Knowledge: ${duelLink()}`); return; }

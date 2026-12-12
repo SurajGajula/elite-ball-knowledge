@@ -23,6 +23,9 @@ function isEditor(req, env) {
 
 export { GameRoom } from "./room.js";
 const RK = { start: 1000 };
+const season = () => new Date().toISOString().slice(0, 7); // monthly seasons, "2026-12"
+const rkTier = (r) => (r < 900 ? 0 : r < 1100 ? 1 : r < 1300 ? 2 : r < 1500 ? 3 : 4);
+const BOTS = ["Rookie Bot", "Starter Bot", "All-Star Bot", "MVP Bot", "GOAT Bot"];
 
 // Room codes: 4 letters for party games, "s" + 11 characters for private solo and daily games.
 // "d" + 11 characters for 1v1 duels.
@@ -80,10 +83,21 @@ export default {
         if (!PID.test(b.pid || "")) return J({ error: "bad player id" }, 400);
         const rk = rankedStore(env), out = await rk.rkQueue(b.pid, clean(b.nick || "").trim().slice(0, 16) || "player");
         if (out.make) {
-          await env.ROOMS.get(env.ROOMS.idFromName(out.code)).initDuel(out.code, [b.pid, out.oppPid], true, url.origin);
+          await env.ROOMS.get(env.ROOMS.idFromName(out.code)).initDuel(out.code, [b.pid, out.oppPid], true, url.origin, { ratings: { [b.pid]: out.myR, [out.oppPid]: out.oppR } });
           await rk.rkReady(out.oppPid);
         }
         return J({ wait: out.wait, n: out.n, code: out.code, opp: out.opp });
+      }
+      // Nobody in the queue: a bot near your rating. Counts half.
+      if (p === "/api/ranked/bot" && req.method === "POST") {
+        const b = await req.json().catch(() => ({}));
+        if (!PID.test(b.pid || "")) return J({ error: "bad player id" }, 400);
+        const rk = rankedStore(env); await rk.rkLeave(b.pid);
+        const me = await rk.rkMe(b.pid), t = rkTier(me.r);
+        const code = "d" + Array.from(crypto.getRandomValues(new Uint8Array(11)), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
+        await env.ROOMS.get(env.ROOMS.idFromName(code)).initDuel(code, [b.pid, "bot"], true, url.origin,
+          { ratings: { [b.pid]: me.r, bot: me.r }, bot: { nick: BOTS[t], r: me.r, skill: Math.max(0, Math.min(1, (me.r - 700) / 1000)) } });
+        return J({ code });
       }
       if (p === "/api/ranked/leave" && req.method === "POST") { const b = await req.json().catch(() => ({})); if (PID.test(b.pid || "")) await rankedStore(env).rkLeave(b.pid); return J({ ok: 1 }); }
       if (p === "/api/ranked/me" && req.method === "GET") { const pid = url.searchParams.get("pid") || ""; return J(PID.test(pid) ? await rankedStore(env).rkMe(pid) : { error: "bad player id" }, PID.test(pid) ? 200 : 400); }
@@ -134,17 +148,34 @@ export class Store extends DurableObject {
     this.sql.exec(`CREATE TABLE IF NOT EXISTS ratings(pid TEXT PRIMARY KEY, nick TEXT, r REAL NOT NULL, g INTEGER NOT NULL, w INTEGER NOT NULL, ts INTEGER);
       CREATE TABLE IF NOT EXISTS queue(pid TEXT PRIMARY KEY, nick TEXT, r REAL, since INTEGER, seen INTEGER, code TEXT, opp TEXT, ready INTEGER DEFAULT 0);
       CREATE TABLE IF NOT EXISTS matches(code TEXT PRIMARY KEY, ts INTEGER)`);
+    // Added later: win streaks and monthly seasons.
+    for (const c of ["streak INTEGER DEFAULT 0", "best INTEGER DEFAULT 0", "season TEXT", "sg INTEGER DEFAULT 0", "sw INTEGER DEFAULT 0", "badges TEXT"]) {
+      try { this.sql.exec("ALTER TABLE ratings ADD COLUMN " + c); } catch { /* already there */ }
+    }
     this.rkTables = true;
   }
-  rkRow(pid) { this.rkInit(); return this.sql.exec("SELECT * FROM ratings WHERE pid=?", pid).toArray()[0] || null; }
+  // A row brought into the current season: a new month moves the rating halfway back to the start and keeps a
+  // badge of the best tier reached last season.
+  rkRow(pid) {
+    this.rkInit();
+    const row = this.sql.exec("SELECT * FROM ratings WHERE pid=?", pid).toArray()[0] || null, cur = season();
+    if (row && row.season !== cur) {
+      const badges = JSON.parse(row.badges || "{}");
+      if (row.season && row.sg > 0) badges[row.season] = rkTier(row.r);
+      row.r = RK.start + (row.r - RK.start) / 2; row.sg = 0; row.sw = 0; row.season = cur; row.badges = JSON.stringify(badges);
+      this.sql.exec("UPDATE ratings SET r=?, sg=0, sw=0, season=?, badges=? WHERE pid=?", row.r, cur, row.badges, pid);
+    }
+    return row;
+  }
   rkMe(pid) {
-    const row = this.rkRow(pid), r = row ? row.r : RK.start;
-    const rank = row && row.g ? this.sql.exec("SELECT COUNT(*) AS n FROM ratings WHERE r>? AND g>0", r).toArray()[0].n + 1 : null;
-    return { r: Math.round(r), g: row ? row.g : 0, w: row ? row.w : 0, rank, players: this.sql.exec("SELECT COUNT(*) AS n FROM ratings WHERE g>0").toArray()[0].n };
+    const row = this.rkRow(pid), r = row ? row.r : RK.start, cur = season();
+    const rank = row && row.sg ? this.sql.exec("SELECT COUNT(*) AS n FROM ratings WHERE r>? AND sg>0 AND season=?", r, cur).toArray()[0].n + 1 : null;
+    return { r: Math.round(r), g: row ? row.g : 0, w: row ? row.w : 0, sg: row ? row.sg : 0, sw: row ? row.sw : 0, streak: row ? row.streak || 0 : 0, best: row ? row.best || 0 : 0,
+      badges: row ? JSON.parse(row.badges || "{}") : {}, season: cur, rank, players: this.sql.exec("SELECT COUNT(*) AS n FROM ratings WHERE sg>0 AND season=?", cur).toArray()[0].n };
   }
   rkTop(n = 50) {
     this.rkInit();
-    return this.sql.exec("SELECT nick, r, g, w FROM ratings WHERE g>0 ORDER BY r DESC LIMIT ?", n).toArray().map((x) => ({ nick: x.nick, r: Math.round(x.r), g: x.g, w: x.w }));
+    return this.sql.exec("SELECT nick, r, sg, sw, streak FROM ratings WHERE sg>0 AND season=? ORDER BY r DESC LIMIT ?", season(), n).toArray().map((x) => ({ nick: x.nick, r: Math.round(x.r), g: x.sg, w: x.sw, streak: x.streak || 0 }));
   }
   // Called every ~2s by a waiting player. Pairs the two closest ratings, widening the window the longer either
   // has waited. Returns { wait } or { code, opp, make } (make: this caller's request should set the room up).
@@ -171,23 +202,32 @@ export class Store extends DurableObject {
     const code = "d" + Array.from(crypto.getRandomValues(new Uint8Array(11)), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
     this.sql.exec("UPDATE queue SET code=?, opp=?, ready=0 WHERE pid=?", code, nick, best.pid);
     this.sql.exec("DELETE FROM queue WHERE pid=?", pid);
-    return { code, opp: best.nick, oppPid: best.pid, make: 1 };
+    return { code, opp: best.nick, oppPid: best.pid, make: 1, myR: Math.round(r), oppR: Math.round(best.r) };
   }
   rkReady(pid) { this.rkInit(); this.sql.exec("UPDATE queue SET ready=1 WHERE pid=?", pid); }
   rkLeave(pid) { this.rkInit(); this.sql.exec("DELETE FROM queue WHERE pid=? AND code IS NULL", pid); }
-  // Elo, K 40 for a player's first 10 games then 24. Once per match code.
+  // Elo, K 40 for a player's first 10 games then 24. Once per match code. A bot match (the bot isn't stored)
+  // moves the player's rating half as much.
   rkResult(code, win, lose) {
     this.rkInit();
     if (this.sql.exec("SELECT code FROM matches WHERE code=?", code).toArray().length) return null;
     this.sql.exec("INSERT INTO matches(code,ts) VALUES(?,?)", code, Date.now());
-    const W = this.rkRow(win.pid) || { r: RK.start, g: 0, w: 0 }, L = this.rkRow(lose.pid) || { r: RK.start, g: 0, w: 0 };
-    const e = 1 / (1 + 10 ** ((L.r - W.r) / 400));
-    const kw = W.g < 10 ? 40 : 24, kl = L.g < 10 ? 40 : 24;
+    const blank = { r: RK.start, g: 0, w: 0, streak: 0, best: 0, sg: 0, sw: 0, badges: "{}" };
+    const W = (win.bot ? { ...blank, r: win.r } : this.rkRow(win.pid)) || blank, L = (lose.bot ? { ...blank, r: lose.r } : this.rkRow(lose.pid)) || blank;
+    const half = win.bot || lose.bot ? 0.5 : 1, e = 1 / (1 + 10 ** ((L.r - W.r) / 400));
+    const kw = (W.g < 10 ? 40 : 24) * half, kl = (L.g < 10 ? 40 : 24) * half;
     const dw = Math.max(1, Math.round(kw * (1 - e))), dl = -Math.max(1, Math.round(kl * (1 - e)));
-    const up = (pid, nick, row, d, won) => this.sql.exec("INSERT INTO ratings(pid,nick,r,g,w,ts) VALUES(?,?,?,?,?,?) ON CONFLICT(pid) DO UPDATE SET nick=excluded.nick, r=excluded.r, g=excluded.g, w=excluded.w, ts=excluded.ts",
-      pid, nick, Math.max(100, row.r + d), row.g + 1, row.w + (won ? 1 : 0), Date.now());
-    up(win.pid, win.nick, W, dw, true); up(lose.pid, lose.nick, L, dl, false);
-    return { [win.pid]: { d: dw, r: Math.round(Math.max(100, W.r + dw)) }, [lose.pid]: { d: dl, r: Math.round(Math.max(100, L.r + dl)) } };
+    const out = {};
+    const up = (who, row, d, won) => {
+      if (who.bot) return;
+      const r = Math.max(100, row.r + d), streak = won ? Math.max(0, row.streak || 0) + 1 : 0, best = Math.max(row.best || 0, streak);
+      this.sql.exec(`INSERT INTO ratings(pid,nick,r,g,w,ts,streak,best,season,sg,sw,badges) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)
+        ON CONFLICT(pid) DO UPDATE SET nick=excluded.nick, r=excluded.r, g=excluded.g, w=excluded.w, ts=excluded.ts, streak=excluded.streak, best=excluded.best, season=excluded.season, sg=excluded.sg, sw=excluded.sw`,
+        who.pid, who.nick, r, row.g + 1, row.w + (won ? 1 : 0), Date.now(), streak, best, season(), (row.sg || 0) + 1, (row.sw || 0) + (won ? 1 : 0), row.badges || "{}");
+      out[who.pid] = { d, r: Math.round(r), streak };
+    };
+    up(win, W, dw, true); up(lose, L, dl, false);
+    return out;
   }
 
   /* Question library ("lib" instance): one row per served file. */

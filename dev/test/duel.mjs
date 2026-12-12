@@ -71,17 +71,42 @@ const answersOf = (q) => JSON.parse(fs.readFileSync(DATA + q + ".json", "utf8"))
   ok(stranger === "http 403", "only the two matched players can enter a ranked duel");
   const a = await client(r2.code, p1, "Rae"), b = await client(r2.code, p2, "Sam");
   await a.wait((s) => s.g.ph === "duel", 10000);
-  ok(a.st.g.ranked === true, "the duel is ranked");
+  ok(a.st.g.ranked === true && a.st.g.rk && a.st.g.rk[p1] === 1000 && a.st.g.rk[p2] === 1000, "the duel is ranked and shows both ratings");
   const loser = a.st.g.duel.turn === p1 ? a : b, winner = loser === a ? b : a;
   loser.send({ t: "leave" });
   await winner.wait((s) => s.g.ph === "final" && s.g.duel.delta, 8000);
   const dl = winner.st.g.duel.delta;
   ok(dl[winner.cid].d > 0 && dl[loser.cid].d < 0 && dl[winner.cid].r === 1000 + dl[winner.cid].d, `ratings move: winner +${dl[winner.cid].d}, loser ${dl[loser.cid].d}`);
   const me = await fetch(HTTP + "/api/ranked/me?pid=" + winner.cid).then((r) => r.json());
-  ok(me.g === 1 && me.w === 1 && me.rank >= 1, "the winner's record is saved");
+  ok(me.g === 1 && me.w === 1 && me.sg === 1 && me.streak === 1 && me.rank >= 1 && /^\d{4}-\d{2}$/.test(me.season), "the winner's record, season and streak are saved");
   const top = await fetch(HTTP + "/api/ranked/top").then((r) => r.json());
   ok(top.some((x) => x.nick === (winner === a ? "Rae" : "Sam")), "the leaderboard lists them");
   a.ws.close(); b.ws.close();
+}
+// Bot match: answers on its own turns; counts half; win streak tracked
+{
+  const pid = "botp" + rid().slice(0, 8);
+  const r = await post("/api/ranked/bot", { pid, nick: "Lee" });
+  ok(/^d[a-z0-9]{11}$/.test(r.code || ""), "a bot game is set up on request");
+  const a = await client(r.code, pid, "Lee");
+  await a.wait((s) => s.g.ph === "duel", 10000);
+  ok(a.st.g.bot && a.st.players.some((p) => p.id === "bot" && /Bot$/.test(p.nick)) && a.st.g.rk[pid] === 1000, "the bot joins, named for your level, ratings shown");
+  // play until the bot has answered at least once (or a rally ends), answering on our turns
+  const A = answersOf(a.st.g.q); let i = 0, botAnswered = false;
+  const t0 = Date.now();
+  while (Date.now() - t0 < 40000 && !botAnswered) {
+    const d = a.st.g.duel;
+    if (a.st.g.ph === "duel" && d.turn === pid && d.used.length === i * 2 - (d.first === "bot" ? -1 : 0)) {}
+    if (a.st.g.ph === "duel" && d.turn === pid) { const used = new Set(d.used.map((u) => u[1])); const x = A.find((y) => !used.has(y.name)); a.send({ t: "guess", text: x.name }); await sleep(400); }
+    botAnswered = a.st.g.duel.used.some((u) => u[3] === "bot");
+    await sleep(200);
+  }
+  ok(botAnswered, "the bot answers on its turn");
+  a.send({ t: "leave" });
+  await a.wait((s) => s.g.ph === "final" && s.g.duel.delta, 8000).catch(() => null);
+  const dl = a.st.g.duel.delta && a.st.g.duel.delta[pid];
+  ok(dl && dl.d < 0 && dl.d >= -10, `losing to a bot counts half (${dl && dl.d})`);
+  a.ws.close();
 }
 // Ranked no-show is cancelled with no rating change (30 s)
 {

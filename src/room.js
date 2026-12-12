@@ -63,7 +63,7 @@ export class GameRoom extends DurableObject {
     return new Response(null, { status: 101, webSocket: client });
   }
   idOf(ws) { return (ws.deserializeAttachment() || {}).id; }
-  liveIds() { const out = new Set(); for (const w of this.ctx.getWebSockets()) if (w.readyState === 1) out.add(this.idOf(w)); return out; }
+  liveIds() { const out = new Set(); for (const w of this.ctx.getWebSockets()) if (w.readyState === 1) out.add(this.idOf(w)); if (this.s?.bot) out.add("bot"); return out; }
   sendTo(ws, msg) { try { ws.send(JSON.stringify(msg)); } catch { /* closed */ } }
   broadcast(msg) { const s = JSON.stringify(msg); for (const w of this.ctx.getWebSockets()) { try { w.send(s); } catch { /* closed */ } } }
   async save() { await this.ctx.storage.put("s", this.s); }
@@ -370,10 +370,11 @@ export class GameRoom extends DurableObject {
 
   /* ---------- duel ---------- */
   // Set up by the matchmaker (an RPC call, not reachable from a browser).
-  async initDuel(code, pids, ranked, origin) {
+  async initDuel(code, pids, ranked, origin, extra = {}) {
     if (this.s) return;
     this.s = { code, mode: "duel", host: null, players: {}, n: 0, order: [], origin, allowed: pids, ranked: !!ranked, noShowAt: Date.now() + DUEL.noShow,
-      g: { ph: "lobby", r: 0, R: 5, T: 30, tp: [], pack: null, game: "duel", ranked: !!ranked } };
+      g: { ph: "lobby", r: 0, R: 5, T: 30, tp: [], pack: null, game: "duel", ranked: !!ranked, rk: extra.ratings || null, bot: !!extra.bot } };
+    if (extra.bot) { this.s.bot = extra.bot; this.s.players.bot = { nick: extra.bot.nick, score: 0, j: 0 }; }
     await this.save(); await this.schedule();
   }
   async duelMaybeStart() {
@@ -405,6 +406,7 @@ export class GameRoom extends DurableObject {
     const first = d.rally === 1 ? d.first : d.order.find((x) => x !== d.lastFirst);
     Object.assign(d, { used: [], last: null, out: null, turn: first, lastFirst: first, tt: DUEL.turn[0], end: Date.now() + (DUEL.turn[0] + DUEL.read) * 1000 });
     Object.assign(g, { q: id, p: P.text, note: P.note || "", ph: "duel" });
+    this.botPlan();
     await this.save();
     this.broadcast(this.view());
     this.broadcast(await this.roundMsg());
@@ -414,8 +416,8 @@ export class GameRoom extends DurableObject {
     const s = this.s, g = s.g, d = g.duel;
     if (!text || Date.now() > d.end + 300) return;
     const P = await this.getQ(g.q), m = P && match(P, text);
-    if (!m) { this.sendTo(ws, { t: "nope", text, why: "not" }); return; }
-    if (d.used.some((u) => u[0] === key(m.name))) { this.sendTo(ws, { t: "nope", text, why: "used", name: m.name }); return; }
+    if (!m) { if (ws) this.sendTo(ws, { t: "nope", text, why: "not" }); return; }
+    if (d.used.some((u) => u[0] === key(m.name))) { if (ws) this.sendTo(ws, { t: "nope", text, why: "used", name: m.name }); return; }
     const tier = rarity(m, this.st, P), pts = RT[tier].p;
     d.used.push([key(m.name), m.name, tier, cid]);
     if (d.used.length > 400) d.used.shift();
@@ -424,9 +426,31 @@ export class GameRoom extends DurableObject {
     d.last = { id: cid, name: m.name, tier, pts, tt: d.tt };
     d.turn = d.order.find((x) => x !== cid);
     d.end = Date.now() + d.tt * 1000;
+    this.botPlan();
     await this.save();
     this.broadcast(this.view());
     await this.schedule();
+  }
+  // The bot's turn: it answers after a "thinking" pause, or (more often the longer a rally runs, less often the
+  // better the bot) runs out of time. Better bots pick rarer answers more often.
+  botPlan() {
+    const s = this.s, d = s.g.duel;
+    if (!s.bot || !d || d.turn !== "bot") { if (s.bot) s.botAt = null; return; }
+    const k = s.bot.skill, fail = 0.28 - 0.2 * k + 0.012 * Math.min(d.used.length, 25);
+    const think = 1400 + Math.random() * Math.max(800, (Math.min(d.tt, 12) - 3) * 1000 * (1 - 0.4 * k));
+    s.botAt = Math.random() < fail ? null : Date.now() + Math.min(think, d.tt * 1000 - 600);
+  }
+  async botMove() {
+    const s = this.s, g = s.g, d = g.duel;
+    s.botAt = null;
+    if (!d || g.ph !== "duel" || d.turn !== "bot") return;
+    const P = await this.getQ(g.q); if (!P) return;
+    const used = new Set(d.used.map((u) => u[0]));
+    const left = P.answers.filter((a) => !used.has(key(a.name))).sort((a, b) => (a.r ?? 0.5) - (b.r ?? 0.5));
+    if (!left.length) return;
+    const rare = Math.random() < 0.12 + 0.35 * s.bot.skill;
+    const pool = rare ? left.slice(Math.floor(left.length / 2)) : left.slice(0, Math.max(5, Math.ceil(left.length * 0.3)));
+    await this.duelGuess(null, "bot", pool[Math.floor(Math.random() * pool.length)].name);
   }
   async duelTimeout() {
     const g = this.s.g, d = g.duel, lost = d.turn, won = d.order.find((x) => x !== lost);
@@ -444,7 +468,8 @@ export class GameRoom extends DurableObject {
     await this.push(); await this.schedule();
     if (s.ranked && why !== "error") {
       const lost = d.order.find((x) => x !== won), nick = (id) => s.players[id]?.nick || "player";
-      try { d.delta = await rankedResult(this.env, s.code, { pid: won, nick: nick(won) }, { pid: lost, nick: nick(lost) }); } catch { /* rating is best effort */ }
+      const who = (id) => (id === "bot" ? { pid: "bot", bot: true, r: s.bot.r, nick: s.bot.nick } : { pid: id, nick: nick(id) });
+      try { d.delta = await rankedResult(this.env, s.code, who(won), who(lost)); } catch { /* rating is best effort */ }
       await this.push();
     }
   }
@@ -456,6 +481,7 @@ export class GameRoom extends DurableObject {
     if ((g.ph === "pot" || g.ph === "boom") && g.pot?.end) t.push(g.pot.end + (g.ph === "pot" ? 400 : 0));
     if ((g.ph === "duel" || g.ph === "rally") && g.duel?.end) t.push(g.duel.end + (g.ph === "duel" ? 400 : 0));
     if (s.noShowAt) t.push(s.noShowAt);
+    if (s.botAt) t.push(s.botAt);
     if (s.forfeitAt) t.push(s.forfeitAt);
     if (s.hostGone) t.push(s.hostGone + HOST_GRACE);
     if (s.idleSince) t.push(s.idleSince + IDLE_CLEAR);
@@ -475,6 +501,7 @@ export class GameRoom extends DurableObject {
       const d = s.g.duel, live = this.liveIds();
       if (d && ["duel", "rally"].includes(s.g.ph)) { const gone = d.order.filter((id) => !live.has(id)); if (gone.length === 1) await this.duelEnd(d.order.find((x) => x !== gone[0]), "left"); }
     }
+    if (s.botAt && now >= s.botAt - 30) await this.botMove();
     if (s.g.ph === "duel" && s.g.duel && now >= s.g.duel.end + 350) await this.duelTimeout();
     else if (s.g.ph === "rally" && s.g.duel && now >= s.g.duel.end - 50) await this.duelRally();
     if (s.g.ph === "pot" && s.g.pot && now >= s.g.pot.end + 350) await this.potBoom();

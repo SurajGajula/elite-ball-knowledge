@@ -5,7 +5,7 @@
 // Uses WebSocket hibernation and alarms, so a room costs nothing while nobody is typing.
 import { DurableObject } from "cloudflare:workers";
 import { scoreRound, packQuestion, MAX_ANS, clean, norm, key, match, rarity, RT } from "../public/core.js";
-import { getStats, bumpStats, asset, getDaily, dailySubmit, getPack, today, recordMisses } from "./stats.js";
+import { getStats, bumpStats, asset, getDaily, dailySubmit, getPack, today, recordMisses, duelQuestions, rankedResult } from "./stats.js";
 
 const TIMES = [20, 30, 45, 60, 90];
 const HOST_GRACE = 20e3;       // a host who drops keeps the role this long before it passes on
@@ -16,6 +16,10 @@ const QID = /^[a-z0-9-]{1,48}$/;
 // runs out loses a life, and a new question starts. Each answer's points fill the answerer's bar; a full bar
 // is an extra life.
 const POT = { lives: 3, maxLives: 5, bar: 250, turns: [8, 10, 15], boom: 3500 };
+// Duel (1v1, ranked or with a friend): best of 5 rallies. In a rally the two take turns naming answers to one
+// question; whoever runs out of time loses the rally. A rarer answer gives the other player less time:
+// seconds for the next turn by the tier of the answer just given (Casual .. Elite).
+const DUEL = { win: 3, turn: [12, 11, 9, 7, 6], read: 4, pause: 3500, noShow: 30e3, forfeit: 45e3 };
 
 export class GameRoom extends DurableObject {
   constructor(ctx, env) {
@@ -37,14 +41,17 @@ export class GameRoom extends DurableObject {
     const create = u.searchParams.get("create") === "1";
     if (!this.s) {
       if (!create) return new Response("no such room", { status: 404 });
-      const mode = ["party", "solo", "daily"].includes(u.searchParams.get("mode")) ? u.searchParams.get("mode") : "party";
+      const mode = ["party", "solo", "daily", "duel"].includes(u.searchParams.get("mode")) ? u.searchParams.get("mode") : "party";
       this.s = { code: u.searchParams.get("code") || "", mode, host: null, players: {}, n: 0, order: [], origin: u.origin,
         g: { ph: "lobby", r: 0, R: 5, T: 30, tp: [], pack: null } };
       await this.save();
     }
     const live = this.ctx.getWebSockets();
     if (live.length >= 40 && !live.some((w) => this.idOf(w) === cid)) return new Response("room full", { status: 429 });
-    if (this.s.mode !== "party" && Object.keys(this.s.players).length && !this.s.players[cid]) return new Response("private room", { status: 403 });
+    if (this.s.mode === "duel") {
+      // Ranked: only the two matched players. With a friend: the first two to arrive.
+      if (this.s.allowed ? !this.s.allowed.includes(cid) : Object.keys(this.s.players).length >= 2 && !this.s.players[cid]) return new Response("duel full", { status: 403 });
+    } else if (this.s.mode !== "party" && Object.keys(this.s.players).length && !this.s.players[cid]) return new Response("private room", { status: 403 });
     for (const w of live) if (this.idOf(w) === cid) { try { w.close(4000, "replaced"); } catch { /* gone */ } }
     const [client, server] = Object.values(new WebSocketPair());
     this.ctx.acceptWebSocket(server);
@@ -90,8 +97,10 @@ export class GameRoom extends DurableObject {
         if (!s.host || !s.players[s.host]) s.host = cid;
         if (s.host === cid) s.hostGone = null;
         s.idleSince = null;
+        s.forfeitAt = null; // a duel player who comes back in time plays on
         await this.push();
         if (s.mode === "daily" && g.ph === "lobby" && !this.starting) await this.startDaily();
+        if (s.mode === "duel" && g.ph === "lobby" && !this.starting) await this.duelMaybeStart();
         break;
       }
       case "set": {
@@ -133,11 +142,19 @@ export class GameRoom extends DurableObject {
         break;
       }
       case "guess": {
+        const text = clean(d.text).trim().slice(0, 40);
+        if (g.ph === "duel" && g.duel && g.duel.turn === cid) { await this.duelGuess(ws, cid, text); break; }
         if (g.ph !== "pot" || !g.pot || g.pot.turn !== cid) return;
-        await this.potGuess(ws, cid, clean(d.text).trim().slice(0, 40));
+        await this.potGuess(ws, cid, text);
         break;
       }
       case "again": {
+        if (s.mode === "duel") { // a rematch with a friend: either player can ask
+          if (s.allowed || !["final", "cancelled"].includes(g.ph) || !P) return;
+          Object.assign(g, { ph: "lobby", duel: null, q: null });
+          await this.push(); await this.duelMaybeStart();
+          return;
+        }
         if (!isHost || g.ph !== "final") return;
         Object.assign(g, { ph: "lobby", r: 0, q: null, res: [], best: [], miss: null, end: 0, pot: null });
         for (const p of Object.values(s.players)) p.score = 0;
@@ -157,6 +174,8 @@ export class GameRoom extends DurableObject {
         break;
       }
       case "leave": {
+        // Leaving a ranked duel mid-match is a loss.
+        if (s.mode === "duel" && g.duel && ["duel", "rally"].includes(g.ph) && g.duel.order.includes(cid)) await this.duelEnd(g.duel.order.find((x) => x !== cid), "left");
         delete s.players[cid];
         this.ans.delete(cid); await this.ctx.storage.delete("a:" + cid);
         if (s.host === cid) this.passHost();
@@ -349,11 +368,95 @@ export class GameRoom extends DurableObject {
     await this.potQuestion(first);
   }
 
+  /* ---------- duel ---------- */
+  // Set up by the matchmaker (an RPC call, not reachable from a browser).
+  async initDuel(code, pids, ranked, origin) {
+    if (this.s) return;
+    this.s = { code, mode: "duel", host: null, players: {}, n: 0, order: [], origin, allowed: pids, ranked: !!ranked, noShowAt: Date.now() + DUEL.noShow,
+      g: { ph: "lobby", r: 0, R: 5, T: 30, tp: [], pack: null, game: "duel", ranked: !!ranked } };
+    await this.save(); await this.schedule();
+  }
+  async duelMaybeStart() {
+    const s = this.s, g = s.g, live = this.liveIds();
+    const here = Object.keys(s.players).filter((id) => live.has(id));
+    if (here.length < 2 || this.starting) return;
+    this.starting = true;
+    try {
+      const ids = await duelQuestions(this.env, s.origin, 7);
+      const ok = [];
+      for (const id of ids) if (await this.getQ(id)) ok.push(id);
+      if (ok.length < 3) { this.broadcast({ t: "error", msg: "Couldn't load questions. Try again." }); return; }
+      const order = here.slice(0, 2).sort(() => Math.random() - 0.5);
+      s.order = ok; s.noShowAt = null; g.r = 0;
+      for (const p of Object.values(s.players)) p.score = 0;
+      g.duel = { order, score: { [order[0]]: 0, [order[1]]: 0 }, first: order[0], turn: order[0], end: 0, used: [], last: null, rally: 0, out: null, winner: null, why: "", delta: null, tt: DUEL.turn[0] };
+      await this.duelRally();
+    } finally { this.starting = false; }
+  }
+  async duelRally() {
+    const s = this.s, g = s.g, d = g.duel;
+    if (g.r >= s.order.length) g.r = 0;
+    const id = s.order[g.r++], P = await this.getQ(id);
+    if (!P) { await this.duelEnd(d.order[0], "error"); return; }
+    this.st = (await getStats(this.env, [id]))[id] || null;
+    await this.ctx.storage.put("st", this.st);
+    d.rally++;
+    // First turn alternates each rally, with a few extra seconds to read the question.
+    const first = d.rally === 1 ? d.first : d.order.find((x) => x !== d.lastFirst);
+    Object.assign(d, { used: [], last: null, out: null, turn: first, lastFirst: first, tt: DUEL.turn[0], end: Date.now() + (DUEL.turn[0] + DUEL.read) * 1000 });
+    Object.assign(g, { q: id, p: P.text, note: P.note || "", ph: "duel" });
+    await this.save();
+    this.broadcast(this.view());
+    this.broadcast(await this.roundMsg());
+    await this.schedule();
+  }
+  async duelGuess(ws, cid, text) {
+    const s = this.s, g = s.g, d = g.duel;
+    if (!text || Date.now() > d.end + 300) return;
+    const P = await this.getQ(g.q), m = P && match(P, text);
+    if (!m) { this.sendTo(ws, { t: "nope", text, why: "not" }); return; }
+    if (d.used.some((u) => u[0] === key(m.name))) { this.sendTo(ws, { t: "nope", text, why: "used", name: m.name }); return; }
+    const tier = rarity(m, this.st, P), pts = RT[tier].p;
+    d.used.push([key(m.name), m.name, tier, cid]);
+    if (d.used.length > 400) d.used.shift();
+    if (s.players[cid]) s.players[cid].score = (s.players[cid].score || 0) + pts;
+    d.tt = DUEL.turn[tier];
+    d.last = { id: cid, name: m.name, tier, pts, tt: d.tt };
+    d.turn = d.order.find((x) => x !== cid);
+    d.end = Date.now() + d.tt * 1000;
+    await this.save();
+    this.broadcast(this.view());
+    await this.schedule();
+  }
+  async duelTimeout() {
+    const g = this.s.g, d = g.duel, lost = d.turn, won = d.order.find((x) => x !== lost);
+    d.score[won]++;
+    d.out = { id: lost, won };
+    if (d.score[won] >= DUEL.win) { await this.duelEnd(won, "rallies"); return; }
+    g.ph = "rally"; d.end = Date.now() + DUEL.pause;
+    await this.push(); await this.schedule();
+  }
+  async duelEnd(won, why) {
+    const s = this.s, g = s.g, d = g.duel;
+    if (!d || g.ph === "final") return;
+    Object.assign(d, { winner: won, why, end: 0 });
+    g.ph = "final";
+    await this.push(); await this.schedule();
+    if (s.ranked && why !== "error") {
+      const lost = d.order.find((x) => x !== won), nick = (id) => s.players[id]?.nick || "player";
+      try { d.delta = await rankedResult(this.env, s.code, { pid: won, nick: nick(won) }, { pid: lost, nick: nick(lost) }); } catch { /* rating is best effort */ }
+      await this.push();
+    }
+  }
+
   /* ---------- time ---------- */
   async schedule() {
     const s = this.s, g = s.g, t = [];
     if (g.ph === "answer" && g.end) t.push(g.end + LATE);
     if ((g.ph === "pot" || g.ph === "boom") && g.pot?.end) t.push(g.pot.end + (g.ph === "pot" ? 400 : 0));
+    if ((g.ph === "duel" || g.ph === "rally") && g.duel?.end) t.push(g.duel.end + (g.ph === "duel" ? 400 : 0));
+    if (s.noShowAt) t.push(s.noShowAt);
+    if (s.forfeitAt) t.push(s.forfeitAt);
     if (s.hostGone) t.push(s.hostGone + HOST_GRACE);
     if (s.idleSince) t.push(s.idleSince + IDLE_CLEAR);
     if (t.length) await this.ctx.storage.setAlarm(Math.min(...t));
@@ -365,6 +468,15 @@ export class GameRoom extends DurableObject {
     if (s.idleSince && now >= s.idleSince + IDLE_CLEAR && !this.liveIds().size) { await this.ctx.storage.deleteAll(); this.s = null; return; }
     if (s.hostGone && now >= s.hostGone + HOST_GRACE && !this.liveIds().has(s.host)) { this.passHost(); await this.push(); }
     if (s.g.ph === "answer" && now >= s.g.end + LATE - 50) await this.close();
+    if (s.noShowAt && now >= s.noShowAt - 50 && s.g.ph === "lobby") { s.noShowAt = null; s.g.ph = "cancelled"; await this.push(); }
+    if (s.forfeitAt && now >= s.forfeitAt - 50) {
+      // A duel player gone this long (closed the app) loses the match.
+      s.forfeitAt = null;
+      const d = s.g.duel, live = this.liveIds();
+      if (d && ["duel", "rally"].includes(s.g.ph)) { const gone = d.order.filter((id) => !live.has(id)); if (gone.length === 1) await this.duelEnd(d.order.find((x) => x !== gone[0]), "left"); }
+    }
+    if (s.g.ph === "duel" && s.g.duel && now >= s.g.duel.end + 350) await this.duelTimeout();
+    else if (s.g.ph === "rally" && s.g.duel && now >= s.g.duel.end - 50) await this.duelRally();
     if (s.g.ph === "pot" && s.g.pot && now >= s.g.pot.end + 350) await this.potBoom();
     else if (s.g.ph === "boom" && s.g.pot && now >= s.g.pot.end - 50) await this.potNextQuestion();
     await this.schedule();
@@ -376,6 +488,7 @@ export class GameRoom extends DurableObject {
     for (const w of this.ctx.getWebSockets()) if (w !== ws && w.readyState === 1) live.add(this.idOf(w));
     if (live.has(id)) return;
     if (id === s.host) s.hostGone = Date.now();
+    if (s.mode === "duel" && s.g.duel && ["duel", "rally"].includes(s.g.ph) && !s.forfeitAt) s.forfeitAt = Date.now() + DUEL.forfeit;
     if (![...live].length) s.idleSince = Date.now();
     await this.save();
     this.broadcast(this.view());

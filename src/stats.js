@@ -23,6 +23,20 @@ export async function bumpStats(env, pid, keys) {
 // Static files (question library) from the Worker's assets.
 // The question library (index.json, q/<id>.json, build-log.json) lives in a Store instance, uploaded by the
 // GitHub build. Files still in the static assets are the fallback while the library fills.
+export const rankedStore = (env) => env.STORE.get(env.STORE.idFromName("ranked"));
+export const rankedResult = (env, code, win, lose) => rankedStore(env).rkResult(code, win, lose);
+// Duel questions: hand-picked ("extra") questions with plenty of answers, five topics apart, so a rally can
+// run long and neither player gets a niche topic.
+export async function duelQuestions(env, origin, n = 5) {
+  const idx = await asset(env, "/data/index.json", origin);
+  if (!idx) throw new Error("question library unavailable");
+  const playable = new Set((idx.topics || []).filter((t) => t.playable).map((t) => t.id));
+  const pool = (idx.questions || []).filter((q) => playable.has(q.topicId) && q.origin === "extra" && q.n >= 60 && !/^yc-/.test(q.id));
+  for (let i = pool.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [pool[i], pool[j]] = [pool[j], pool[i]]; }
+  const out = [], seen = new Set();
+  for (const q of pool) { if (seen.has(q.topicId)) continue; seen.add(q.topicId); out.push(q.id); if (out.length >= n) break; }
+  return out;
+}
 export const libStore = (env) => env.STORE.get(env.STORE.idFromName("lib"));
 export async function libFile(env, p) {
   const m = /^\/data\/(index|build-log|q\/[a-z0-9-]{1,60})\.json$/.exec(p);

@@ -34,6 +34,11 @@ let reported = new Set(), revTab = "", potSeen = {};
 let myMiss = [];
 let myAns = [], myLock = false, ansR = -1, justAdded = -1, showAll = false, pickTopics = null, hostPack = null, gameTiers = [], lastRevealR = -1;
 const newId = () => Array.from(crypto.getRandomValues(new Uint8Array(12)), (x) => "abcdefghijklmnopqrstuvwxyz0123456789"[x % 36]).join("");
+// A lasting player id for ranked duels (the rating is kept under it). Per-game ids stay separate.
+const PID = LS.get("ebk-pid") || (() => { const v = newId(); LS.set("ebk-pid", v); return v; })();
+let rk = null; // ranked menu / queue state while not in a room
+const RK_T = (r) => (r < 900 ? 0 : r < 1100 ? 1 : r < 1300 ? 2 : r < 1500 ? 3 : 4); // rating -> tier name and colour
+const duelLeft = () => { const g = G(); return g && g.duel && g.ph === "duel" ? Math.max(0, (g.duel.end - (Date.now() + off)) / 1000) : 0; };
 const lastGame = () => { try { const v = JSON.parse(LS.get("ebk-last") || "null"); return v && Date.now() - v.at < 3 * 3600e3 ? v : null; } catch { return null; } };
 const me = () => S && S.players.find((p) => p.id === C?.cid);
 const amHost = () => !!me()?.host;
@@ -95,6 +100,11 @@ function onState(m) {
     const lk = g.pot.last ? g.pot.qn + "|" + g.pot.used.length : "", bk = g.ph === "boom" || (g.ph === "final" && g.pot.boom) ? "b" + g.pot.qn + g.pot.boom?.id : "";
     if (lk && lk !== potSeen.last) { potSeen.last = lk; SND.play(g.pot.last.tier); }
     if (bk && bk !== potSeen.boom) { potSeen.boom = bk; SND.play(-1); }
+  }
+  if (g.duel) {
+    const d = g.duel, lk = d.last ? d.rally + "|" + d.used.length : "", ok = d.out ? "o" + d.rally : "";
+    if (lk && lk !== potSeen.dlast) { potSeen.dlast = lk; SND.play(d.last.tier); }
+    if (ok && ok !== potSeen.dout) { potSeen.dout = ok; SND.play(d.out.id === C?.cid ? -1 : 4); }
   }
   if (C) LS.set("ebk-last", JSON.stringify({ code: C.code, cid: C.cid, mode: C.mode, at: Date.now() }));
   if (g.q && !qcache.has(g.q) && !g.q.startsWith("pk-")) loadQ(g.q).then(() => render()).catch(() => {});
@@ -199,10 +209,11 @@ function render() { if (view !== "play") return; const s = screen(); if (s.sig !
   bindStage(); } dyn(); }
 
 function screen() {
-  if (!C) return home();
+  if (!C) return rk ? rankedScreen() : home();
   const g = G();
   if (!S) return { sig: "wait", html: `<div class="scr mid center"><h2>Joining…</h2></div>` };
   const host = amHost(), solo = S.mode !== "party";
+  if (S.mode === "duel") return duelScreen();
   if (g.ph === "lobby") {
     if (S.mode === "daily") return { sig: "dl", html: `<div class="scr mid center"><h2>Today's question</h2></div>` };
     const topics = host ? "" : (g.game === "potato" ? '<p class="label" style="margin:0 0 6px">Hot potato</p>' : "") + (g.pack ? `<div class="chips"><span class="chip on">${esc(g.pack.name)}</span></div>` : `<div class="chips">${(g.tp && g.tp.length ? g.tp : ["All topics"]).map((t) => `<span class="chip on">${esc(t)}</span>`).join("")}</div>`);
@@ -243,6 +254,7 @@ function home() {
  <div class="stack2"><input id="nick" maxlength="16" value="${esc(nick)}" placeholder="Your name" aria-label="Your name" autocomplete="nickname">
  <button data-act="create">Host a game</button>
  <div class="join"><input id="code" maxlength="4" placeholder="CODE" aria-label="Game code" autocomplete="off"><button class="ghost" data-act="join">Join</button></div>
+ <button class="duelb" data-act="ranked">Ranked 1v1</button>
  <button class="daily" data-act="daily">${dd ? `Daily #${dailyInfo.n} · ${dd.pts} pts` : `Daily challenge${dailyInfo ? " #" + dailyInfo.n : ""}`}</button>
  <button class="ghost" data-act="solo">Practice solo</button></div>
  <p class="note center" data-dyn="roomnote"></p></div>` };
@@ -324,6 +336,72 @@ function potScreen() {
    <div class="foot"><button type="button" class="ghost sm" data-act="leave">Leave</button></div></div>
    <div class="side"><div class="scroll"><div class="mchips">${used}</div></div></div></form>` };
 }
+/* ---------- ranked 1v1 ---------- */
+function rankedScreen() {
+  const m = rk.me, t = m ? RK_T(m.r) : 1;
+  if (rk.ph === "queue") {
+    return { sig: "rkq", html: `<div class="scr mid center"><h2>Finding an opponent…</h2><p class="big" data-dyn="rkwait">0:00</p>
+     <p class="note" data-dyn="rkn"></p><div class="foot"><button class="ghost" data-act="rkcancel">Cancel</button></div></div>` };
+  }
+  const top = rk.top ? (rk.top.length ? `<ol class="board">${rk.top.slice(0, 25).map((x, i) => `<li><span class="n">${i + 1}</span><span>${esc(x.nick)}</span><b>${x.r}</b></li>`).join("")}</ol>` : '<p class="note">No ranked games yet. Be the first.</p>') : '<p class="note">Loading…</p>';
+  return { sig: "rkm" + JSON.stringify([m, rk.top && rk.top.length]), html: `<div class="scr two"><div class="main">
+   <h2 class="center">Ranked 1v1</h2>
+   <div class="rkcard"><span class="mchip ${RT[t].c}">${RT[t].n}</span><span class="big">${m ? m.r : "…"}</span><small class="note" style="margin:0">${m && m.g ? `${m.w}–${m.g - m.w}${m.rank ? ` · #${m.rank} of ${m.players}` : ""}` : "Unranked: your first 10 games move your rating faster"}</small></div>
+   <p class="note center" style="margin:0">Take turns naming answers. Run out of time and you lose the rally. First to 3. The rarer your answer, the less time they get.</p>
+   <div class="foot"><button data-act="rkfind">Find a match</button><button class="ghost" data-act="rkfriend">Challenge a friend</button><button class="ghost sm" data-act="rkback">Back</button></div></div>
+   <div class="side"><p class="label" style="margin:0 0 6px">Leaderboard</p><div class="scroll">${top}</div></div></div>` };
+}
+async function rkLoad() {
+  try { const [a, b] = await Promise.all([fetch("/api/ranked/me?pid=" + PID).then((r) => r.json()), fetch("/api/ranked/top").then((r) => r.json())]); if (rk) { rk.me = a; rk.top = b; render(); } } catch { if (rk) { rk.top = []; render(); } }
+}
+async function rkQueue() {
+  rk = { ...(rk || {}), ph: "queue", since: Date.now() }; render();
+  while (rk && rk.ph === "queue") {
+    try {
+      const r = await fetch("/api/ranked/queue", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pid: PID, nick }) }).then((x) => x.json());
+      if (!rk || rk.ph !== "queue") break;
+      if (r.code) { rk = null; SND.play(4); await enter(r.code, { cid: PID, mode: "duel" }); return; }
+      rk.n = r.n || 1;
+    } catch { /* keep trying */ }
+    await new Promise((ok) => setTimeout(ok, 2000));
+  }
+}
+function rkCancel() { if (rk) rk.ph = "menu"; fetch("/api/ranked/leave", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ pid: PID }) }).catch(() => {}); render(); }
+const duelLink = () => location.origin + "/#duel=" + S.code;
+function duelScreen() {
+  const g = G(), d = g.duel, ranked = !!g.ranked, who = (id) => (id === C.cid ? "You" : esc(S.players.find((x) => x.id === id)?.nick || "Opponent"));
+  const opp = () => S.players.find((x) => x.id !== C.cid);
+  if (g.ph === "lobby") {
+    if (ranked) return { sig: "dl" + !!opp(), html: `<div class="scr mid center"><h2>Opponent found</h2><p class="note">${opp() ? `Waiting for ${esc(opp().nick)} to connect…` : "Waiting for your opponent to connect…"}</p><div class="foot"><button class="ghost sm" data-act="leave">Leave</button></div></div>` };
+    return { sig: "dlf" + S.players.length, html: `<div class="scr mid center"><h2>Challenge a friend</h2><p class="note" style="margin:0">Send them this link. The duel starts when they open it. It doesn't count toward your rating.</p>
+     <p class="linkbox">${esc(duelLink())}</p><div class="foot"><button data-act="duelshare">Share link</button><button class="ghost sm" data-act="leave">Cancel</button></div></div>` };
+  }
+  if (g.ph === "cancelled") return { sig: "dc", html: `<div class="scr mid center"><h2>Your opponent didn't show up</h2><p class="note">Nothing counted.</p><div class="foot"><button data-act="rkagain">Find another match</button><button class="ghost sm" data-act="leave">Home</button></div></div>` };
+  if (!d) return { sig: "dw", html: `<div class="scr mid center"><h2>Starting…</h2></div>` };
+  const pips = (id) => "●".repeat(d.score[id] || 0) + "○".repeat(Math.max(0, 3 - (d.score[id] || 0)));
+  const mineFirst = d.order.includes(C.cid) ? [C.cid, d.order.find((x) => x !== C.cid)] : d.order;
+  const sb = `<div class="dscore">${mineFirst.map((id, i) => (i ? '<span class="vs">vs</span>' : "") + `<div class="dp${id === d.turn && g.ph === "duel" ? " turn" : ""}"><b>${who(id)}</b><span class="pips" aria-label="${d.score[id] || 0} rallies">${pips(id)}</span></div>`).join("")}</div>`;
+  if (g.ph === "final") {
+    const won = d.winner === C.cid, me2 = d.delta && d.delta[C.cid], a = d.score[mineFirst[0]] || 0, b = d.score[mineFirst[1]] || 0;
+    const why = d.why === "left" ? `<p class="note" style="margin:0">${won ? "Your opponent left." : "You left the match."}</p>` : "";
+    const rate = ranked ? (me2 ? `<div class="rkcard"><span class="rkd ${me2.d >= 0 ? "up" : "down"}">${me2.d >= 0 ? "+" : ""}${me2.d}</span><span class="big">${me2.r}</span><span class="mchip ${RT[RK_T(me2.r)].c}">${RT[RK_T(me2.r)].n}</span></div>` : '<p class="note">Updating ratings…</p>') : "";
+    const foot = ranked ? '<button data-act="rkagain">Find another match</button><button class="ghost sm" data-act="leave">Home</button>' : '<button data-act="again">Rematch</button><button class="ghost sm" data-act="leave">Home</button>';
+    return { sig: "df" + d.winner + JSON.stringify(me2 || null), html: `<div class="scr mid center"><h2 class="big">${won ? "You win" : "You lose"} ${a}–${b}</h2>${why}${sb}${rate}<div class="foot">${foot}</div></div>` };
+  }
+  if (g.ph === "rally") {
+    const o = d.out;
+    return { sig: "dr" + d.rally, html: `<div class="scr mid center"><div class="bomb">${o.won === C.cid ? "🔥" : "💥"}</div><h2>${o.id === C.cid ? "You ran out of time" : who(o.id) + " ran out of time"}</h2><p class="note" style="margin:0">${esc(g.p)}</p>${sb}<p class="note">Next question…</p><div class="foot"><button class="ghost sm" data-act="leave">${ranked ? "Forfeit" : "Leave"}</button></div></div>` };
+  }
+  const mine = d.turn === C.cid, used = d.used.slice().reverse().map((u, i) => `<span class="mchip ${RT[u[2]].c}${i === 0 ? " new" : ""}">${esc(u[1])}</span>`).join("");
+  const last = d.last ? `<p class="potlast">${who(d.last.id)}: <b>${esc(d.last.name)}</b> <span class="mchip ${RT[d.last.tier].c}">${RT[d.last.tier].n}</span>${d.last.tt < 12 ? ` <span class="attack">→ ${d.last.id === C.cid ? "they get" : "you get"} ${d.last.tt}s</span>` : ""}</p>` : `<p class="potlast note">Rally ${d.rally} · ${d.turn === C.cid ? "you start" : who(d.turn) + " starts"}</p>`;
+  return { sig: "potduel" + d.rally + "|" + d.used.length + "|" + d.turn, html: `<form id="potF" class="scr two"><div class="main">${sb}<div class="prompt sm"><h2>${esc(g.p)}</h2>${g.note ? `<p class="qnote">${esc(g.note)}</p>` : ""}</div>
+   <div class="center"><div class="turnline">${mine ? "Your turn!" : who(d.turn) + "'s turn"}</div><div class="bar fuse" data-dyn="fuse"><i style="width:100%"></i></div></div>
+   ${last}
+   <div class="addrow"><input id="ans" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="send" placeholder="${mine ? "Type an answer" : "Get one ready…"}" aria-label="Your answer"><button id="addB" ${mine ? "" : "disabled"}>Go</button></div>
+   <p class="fb" id="fb" role="status" aria-live="polite"></p>
+   <div class="foot"><button type="button" class="ghost sm" data-act="leave">${ranked ? "Forfeit" : "Leave"}</button></div></div>
+   <div class="side"><div class="scroll"><div class="mchips">${used}</div></div></div></form>` };
+}
 const ordinal = (n) => n + (["th", "st", "nd", "rd"][(n % 100 - 20) % 10] || ["th", "st", "nd", "rd"][n % 100] || "th");
 const tierLine = (tiers, max) => tiers.slice().sort((a, b) => b - a).slice(0, max).map((t) => RT[t].e).join("");
 
@@ -349,6 +427,7 @@ async function share(text) {
 function dyn() {
   if (view !== "play") return;
   if (!C) {
+    const w = $("[data-dyn=rkwait]"); if (w && rk) { const t = Math.floor((Date.now() - rk.since) / 1000); w.textContent = Math.floor(t / 60) + ":" + String(t % 60).padStart(2, "0"); const n2 = $("[data-dyn=rkn]"); if (n2) n2.textContent = rk.n > 1 ? rk.n + " players looking" : ""; }
     const n = $("[data-dyn=roomnote]"); if (n) n.textContent = dbReady && !online ? "Can't reach the game server right now." : "";
     return;
   }
@@ -365,6 +444,7 @@ function dyn() {
     if (tc.innerHTML !== html) tc.innerHTML = html;
   }
   const fz = $("[data-dyn=fuse]");
+  if (fz && g.duel) { const d = g.duel, tot = d.used.length ? d.tt : d.tt + 4, w = Math.max(0, Math.min(1, duelLeft() / tot)); fz.firstElementChild.style.width = w * 100 + "%"; fz.classList.toggle("low", duelLeft() <= 3); }
   if (fz && g.pot) { const tot = (g.pot.used.length ? g.tt : g.tt + 4) || 10, w = Math.max(0, Math.min(1, potLeft() / tot)); fz.firstElementChild.style.width = w * 100 + "%"; fz.classList.toggle("low", potLeft() <= 3); }
   const t = $("[data-dyn=timer]"), lf = left();
   if (t) t.textContent = lf > 0 ? Math.floor(lf / 60) + ":" + String(lf % 60).padStart(2, "0") : "";
@@ -385,7 +465,7 @@ function dyn() {
     }
   }
 }
-setInterval(() => { const ph = G()?.ph; if (ph === "answer" || ph === "pot") dyn(); }, 100);
+setInterval(() => { const ph = G()?.ph; if (ph === "answer" || ph === "pot" || ph === "duel" || (!C && rk && rk.ph === "queue")) dyn(); }, 100);
 
 let sendT = null, buzzR = -1;
 const graceLeft = () => { const g = G(); return g && g.ph === "answer" ? g.end + 1200 - (Date.now() + off) : 0; };
@@ -396,8 +476,9 @@ let soundedRound = "";
 function bindStage() {
   const pf = $("#potF");
   if (pf) {
-    const i = $("#ans"); if (G().pot.turn === C.cid) i.focus();
-    pf.onsubmit = (e) => { e.preventDefault(); const t = clean(i.value).trim().slice(0, 40); if (!t) return; const p = G().pot; if (G().ph !== "pot" || p.turn !== C.cid) { fb("Wait for your turn", ""); return; } C.send({ t: "guess", text: t }); i.value = ""; };
+    const live = () => G().duel || G().pot;
+    const i = $("#ans"); if (live().turn === C.cid) i.focus();
+    pf.onsubmit = (e) => { e.preventDefault(); const t = clean(i.value).trim().slice(0, 40); if (!t) return; const p = live(); if (!["pot", "duel"].includes(G().ph) || p.turn !== C.cid) { fb("Wait for your turn", ""); return; } C.send({ t: "guess", text: t }); i.value = ""; };
   }
   const g = G();
   if (g && g.ph === "reveal" && S.mode === "party" && soundedRound !== g.r + "|" + (g.res || []).length) { soundedRound = g.r + "|" + (g.res || []).length; podiumSound(); }
@@ -435,11 +516,18 @@ $("#stage").addEventListener("click", async (e) => {
   if (b.dataset.report != null && g) { b.disabled = true; C.send({ t: "report", r: g.r, text: b.dataset.report }); return; }
   if (b.dataset.rm != null && g && g.ph === "answer" && !myLock) { myAns = myAns.filter((_, k) => k !== +b.dataset.rm); sendAns(); dyn(); return; }
   const a = b.dataset.act; if (!a) return;
-  if (["create", "solo", "join", "daily", "hostpack", "solopack", "rejoin"].includes(a)) {
+  if (["create", "solo", "join", "daily", "hostpack", "solopack", "rejoin", "ranked"].includes(a)) {
     const el = $("#nick"), n = ((el && el.value) || nick || "").trim();
-    if (!n && a !== "daily" && a !== "solo" && a !== "solopack") { toast("Pick a name first"); el && el.focus(); return; }
+    if (!n && a !== "daily" && a !== "solo" && a !== "solopack" && a !== "ranked") { toast("Pick a name first"); el && el.focus(); return; }
     nick = (n || "player").slice(0, 16); if (n) LS.set("dc-nick", nick);
   }
+  if (a === "ranked") { if (!online) { toast("Can't reach the game server right now"); return; } rk = { ph: "menu" }; sig = ""; render(); rkLoad(); return; }
+  if (a === "rkback") { rk = null; render(); return; }
+  if (a === "rkfind") { if (!(nick || "").trim() || nick === "player") { toast("Pick a name first"); rk = null; render(); setTimeout(() => $("#nick")?.focus(), 50); return; } rkQueue(); return; }
+  if (a === "rkcancel") { rkCancel(); return; }
+  if (a === "rkfriend") { rk = null; await enter("d" + newId().slice(0, 11), { create: true, mode: "duel", cid: PID }); return; }
+  if (a === "rkagain") { if (C) C.close(); C = null; S = null; LS.del("ebk-last"); rk = { ph: "menu" }; rkLoad(); rkQueue(); return; }
+  if (a === "duelshare") { share(`Duel me on Elite Ball Knowledge: ${duelLink()}`); return; }
   if (a === "done") { myLock = !myLock; sendAns(); dyn(); if (!myLock) $("#ans")?.focus(); return; }
   if (a === "create" || a === "hostpack") {
     if (!online) { toast("Can't reach the game server right now"); return; }
@@ -519,6 +607,8 @@ async function route() {
   const h = location.hash;
   if (h === "#make") show("make");
   else {
+    const dm = h.match(/^#duel=(d[a-z0-9]{11})$/i);
+    if (dm) { history.replaceState(null, "", location.pathname + location.search); show("play"); if (!nick) nick = "player"; await enter(dm[1].toLowerCase(), { cid: PID, mode: "duel" }); return; }
     const pm = h.match(/^#pack=([a-z0-9]{6})$/i);
     if (pm) { try { homePack = await loadPack(pm[1].toLowerCase()); } catch (e) { toast(e.message); homePack = null; } }
     show("play");

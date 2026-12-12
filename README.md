@@ -138,3 +138,17 @@ When a player types an answer that isn't on the list, the room logs it (`/api/mi
 reported answers, and answers several players typed, against the question's Wikidata definition or, for
 fan-wiki questions, that wiki's categories. Answers that fit are added for good (`build/learned.json`).
 Misses on hand-made lists go to the suggestions queue (`/api/suggestions`) for review.
+
+## Ranked 1v1 (duels)
+
+Best of 5 rallies (first to 3). In a rally both players take turns naming answers to one question; whoever runs
+out of time loses it. The next turn's time depends on how rare the last answer was: 12s after a Casual answer
+down to 6s after an Elite one. First turn alternates; questions are hand-picked ones with 60+ answers, one per topic.
+
+- Matchmaking: `POST /api/ranked/queue` (polled every 2s while waiting) pairs the closest ratings, widening the
+  window the longer anyone waits, then sets the room up (`GameRoom.initDuel`, an RPC call browsers can't reach).
+- Ratings: Elo from 1000 (K 40 for the first 10 games, then 24), kept in the Store's `ranked` instance under a
+  lasting player id (`ebk-pid` in the browser). Leaving, or being gone 45s mid-match, is a loss; an opponent who
+  never connects cancels the match. `GET /api/ranked/me?pid=`, `GET /api/ranked/top`.
+- "Challenge a friend" makes an unranked duel with a share link (`/#duel=<code>`).
+- Test: `node dev/test/duel.mjs`.
